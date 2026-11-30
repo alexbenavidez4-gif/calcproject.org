@@ -451,3 +451,14 @@ footer p{ max-width:640px; }
   .crumbs{ font-size:10px; }
 }
 @media print{ .content-card, .crumbs{ display:none !important; } }
+
+/* Quick-answer box and conversion chart (used on calculator and guide pages) */
+.quick-answer{ background:rgba(228,87,46,0.08); border-left:3px solid var(--orange); padding:14px 18px; margin:0 0 18px; font-size:0.98rem; line-height:1.6; border-radius:0 4px 4px 0; }
+.tbl-wrap{ overflow-x:auto; margin:12px 0 6px; }
+table.chart-tbl{ border-collapse:collapse; width:100%; font-size:0.9rem; }
+table.chart-tbl th, table.chart-tbl td{ border:1px solid #d6d2c4; padding:7px 4px; text-align:center; }
+table.chart-tbl th{ background:var(--navy); color:var(--chalk); font-weight:600; }
+table.chart-tbl td:first-child{ text-align:left; font-weight:600; padding-left:8px; }
+table.chart-tbl tbody tr:nth-child(even){ background:rgba(22,50,74,0.05); }
+@media (max-width:480px){ table.chart-tbl{ font-size:0.78rem; } table.chart-tbl th, table.chart-tbl td{ padding:6px 2px; } }
+table.chart-tbl th{ white-space:nowrap; }
