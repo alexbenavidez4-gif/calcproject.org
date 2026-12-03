@@ -81,6 +81,33 @@
     };
   }
 
+  function percentUp(v) {
+    if (!isNum(v.x) || !isNum(v.y)) return err('Enter both numbers.');
+    var dec = v.x / 100, add = v.y * dec, ans = v.y + add;
+    return {
+      answers: [{ label: fmt(v.y) + ' increased by ' + fmt(v.x) + '% =', value: fmt(ans) }, { label: 'Amount of the increase:', value: fmt(add) }],
+      steps: [
+        'Turn the percent into a decimal by dividing by 100: ' + fmt(v.x) + ' ÷ 100 = ' + fmt(dec) + '.',
+        'Find the amount of the increase: ' + fmt(v.y) + ' × ' + fmt(dec) + ' = ' + fmt(add) + '.',
+        'Add it to the original number: ' + fmt(v.y) + ' + ' + fmt(add) + ' = ' + fmt(ans) + '.',
+        'Shortcut: multiply by ' + fmt(1 + dec) + ' (that is 1 + ' + fmt(dec) + ') to get the new number in one step.'
+      ]
+    };
+  }
+  function percentDown(v) {
+    if (!isNum(v.x) || !isNum(v.y)) return err('Enter both numbers.');
+    var dec = v.x / 100, sub = v.y * dec, ans = v.y - sub;
+    return {
+      answers: [{ label: fmt(v.y) + ' decreased by ' + fmt(v.x) + '% =', value: fmt(ans) }, { label: 'Amount of the decrease:', value: fmt(sub) }],
+      steps: [
+        'Turn the percent into a decimal by dividing by 100: ' + fmt(v.x) + ' ÷ 100 = ' + fmt(dec) + '.',
+        'Find the amount of the decrease: ' + fmt(v.y) + ' × ' + fmt(dec) + ' = ' + fmt(sub) + '.',
+        'Subtract it from the original number: ' + fmt(v.y) + ' − ' + fmt(sub) + ' = ' + fmt(ans) + '.',
+        'Shortcut: multiply by ' + fmt(1 - dec) + ' (that is 1 − ' + fmt(dec) + ') to get the new number in one step.'
+      ]
+    };
+  }
+
   /* ---------- Fractions ---------- */
   function fraction(v) {
     var n1 = v.n1, d1 = v.d1, n2 = v.n2, d2 = v.d2, op = v.op;
@@ -865,7 +892,7 @@
   }
 
   var api = {
-    percentOf: percentOf, percentIs: percentIs, percentChange: percentChange,
+    percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
     pythagHyp: pythagHyp, pythagLeg: pythagLeg, slope: slope,
     gcdlcm: gcdlcm, stats: stats, trig: trig, trigAngle: trigAngle,

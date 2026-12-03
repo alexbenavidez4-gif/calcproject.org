@@ -112,7 +112,7 @@ nav.jump a:hover{border-color:var(--yellow); color:var(--yellow);}
 .ticket-head h2{ font-size:2rem; color:var(--navy); }
 .ticket-head p{ margin:6px 0 0; color:var(--graphite-soft); font-size:0.95rem; max-width:480px; }
 .ticket-body{ display:grid; grid-template-columns:1fr 1fr; gap:0; }
-@media (max-width:640px){ .ticket-body{grid-template-columns:1fr;} }
+@media (max-width:640px){ .ticket-body{grid-template-columns:minmax(0,1fr);} }
 .calc-inputs{ padding:24px 26px 28px; }
 .field{ margin-bottom:16px; }
 .field label{ display:block; font-size:0.82rem; font-weight:600; color:var(--graphite); margin-bottom:6px; }
