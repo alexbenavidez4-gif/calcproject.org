@@ -891,13 +891,179 @@
     ], steps: steps };
   }
 
+
+  /* ---------- Number theory & everyday math (new batch) ---------- */
+  function isPrimeN(n) {
+    n = Math.round(n);
+    if (n < 2) return false;
+    if (n % 2 === 0) return n === 2;
+    for (var i = 3; i * i <= n; i += 2) if (n % i === 0) return false;
+    return true;
+  }
+  function toRoman(v) {
+    var n = Math.round(v.num);
+    if (!isNum(n) || n < 1 || n > 3999) return err('Enter a whole number from 1 to 3,999.');
+    var table = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    var steps = [], out = '', rem = n;
+    table.forEach(function (p) {
+      var count = Math.floor(rem / p[0]);
+      if (count > 0) { steps.push(count + ' × ' + p[0] + ' (' + p[1] + ') = ' + new Array(count + 1).join(p[1])); out += new Array(count + 1).join(p[1]); rem -= count * p[0]; }
+    });
+    steps.push('Put the symbols together: ' + out + '.');
+    return { answers: [{ label: 'Roman numeral:', value: out }], steps: steps };
+  }
+  function fromRoman(v) {
+    var s = String(v.str || '').toUpperCase().replace(/[^IVXLCDM]/g, '');
+    if (!s) return err('Enter a Roman numeral using I, V, X, L, C, D, M.');
+    var map = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }, total = 0, steps = [];
+    for (var i = 0; i < s.length; i++) {
+      var a = map[s[i]], b = map[s[i + 1]] || 0;
+      if (a < b) { total -= a; steps.push(s[i] + ' before a bigger numeral, so subtract ' + a + '.'); }
+      else { total += a; steps.push(s[i] + ' adds ' + a + '.'); }
+    }
+    steps.push('Total: ' + total + '.');
+    return { answers: [{ label: 'Number:', value: commas(total) }], steps: steps };
+  }
+  function primeFactorization(v) {
+    var n = Math.round(v.n);
+    if (!isNum(n) || n < 2 || n > 1e12) return err('Enter a whole number from 2 up to a trillion.');
+    var pf = primeFactors(n), steps = ['Divide by the smallest prime that fits, and keep dividing until what is left is 1:'];
+    var remaining = n;
+    pf.forEach(function (p) { steps.push(commas(remaining) + ' ÷ ' + p + ' = ' + commas(remaining / p)); remaining /= p; });
+    var counts = {}, order = [];
+    pf.forEach(function (p) { if (!counts[p]) { counts[p] = 0; order.push(p); } counts[p]++; });
+    var expr = order.map(function (p) { return counts[p] > 1 ? p + '^' + counts[p] : String(p); }).join(' × ');
+    return { answers: [{ label: 'Prime factorization:', value: pf.join(' × ') }, { label: 'In exponent form:', value: expr }], steps: steps };
+  }
+  function primeCheck(v) {
+    var n = Math.round(v.n);
+    if (!isNum(n) || n < 1 || n > 1e12) return err('Enter a whole number from 1 up to a trillion.');
+    var steps = [];
+    if (n < 2) { steps.push(n + ' is less than 2, so by definition it is not prime.'); return { answers: [{ label: 'Is it prime?', value: 'No' }], steps: steps }; }
+    var prime = true, divisor = null;
+    for (var i = 2; i * i <= n; i++) { if (n % i === 0) { prime = false; divisor = i; break; } }
+    if (prime) steps.push('No whole number from 2 up to √' + n + ' (≈ ' + Math.floor(Math.sqrt(n)) + ') divides it evenly, so it is prime.');
+    else steps.push(n + ' ÷ ' + divisor + ' = ' + (n / divisor) + ', an even division, so it is not prime.');
+    var out = [{ label: 'Is it prime?', value: prime ? 'Yes' : 'No' }];
+    if (!prime) out.push({ label: 'Smallest factor found:', value: String(divisor) });
+    return { answers: out, steps: steps };
+  }
+  function factorialCalc(v) {
+    var n = Math.round(v.n);
+    if (!isNum(n) || n < 0 || n > 170) return err('Enter a whole number from 0 to 170 (170! is about the largest JavaScript can show exactly).');
+    var steps = [], r = 1;
+    var parts = [];
+    for (var i = 2; i <= n; i++) { r *= i; parts.push(i); }
+    steps.push(n + '! means multiplying every whole number from 1 up to ' + n + '.');
+    if (parts.length) steps.push('1 × ' + parts.join(' × ') + ' = ' + commas(r));
+    else steps.push('By definition, 0! = 1.');
+    return { answers: [{ label: n + '! =', value: commas(r) }], steps: steps };
+  }
+  function permCalc(v) {
+    var n = Math.round(v.n), r = Math.round(v.r);
+    if (!isNum(n) || !isNum(r) || n < 0 || r < 0 || n > 1000) return err('Enter whole numbers, with n from 0 to 1,000.');
+    if (r > n) return err('r cannot be bigger than n — you cannot choose more items than you have.');
+    var p = 1; for (var i = 0; i < r; i++) p *= (n - i);
+    var steps = ['Permutations count order, so P(n, r) = n! ÷ (n − r)!',
+      'P(' + n + ', ' + r + ') = ' + n + ' × ' + (n - 1) + ' × ... × ' + (n - r + 1) + ' = ' + commas(p)];
+    return { answers: [{ label: 'P(' + n + ', ' + r + ') =', value: commas(p) }], steps: steps };
+  }
+  function combCalc(v) {
+    var n = Math.round(v.n), r0 = Math.round(v.r), r = Math.min(r0, n - r0);
+    if (!isNum(n) || !isNum(r0) || n < 0 || r0 < 0 || n > 1000) return err('Enter whole numbers, with n from 0 to 1,000.');
+    if (r0 > n) return err('r cannot be bigger than n — you cannot choose more items than you have.');
+    var c = 1; for (var j = 0; j < r; j++) c = c * (n - r + j + 1) / (j + 1);
+    c = Math.round(c);
+    var steps = ['Combinations ignore order, so C(n, r) = n! ÷ (r! × (n − r)!)',
+      'C(' + n + ', ' + r0 + ') = ' + commas(c)];
+    return { answers: [{ label: 'C(' + n + ', ' + r0 + ') =', value: commas(c) }], steps: steps };
+  }
+  function moduloCalc(v) {
+    var a = v.a, b = v.b;
+    if (!isNum(a) || !isNum(b)) return err('Enter two numbers.');
+    if (b === 0) return err('Cannot divide by 0.');
+    var q = Math.floor(a / b), rem = a - q * b;
+    var steps = [a + ' ÷ ' + b + ' = ' + fmt(a / b) + ', and the whole-number part is ' + q + '.',
+      a + ' − (' + q + ' × ' + b + ') = ' + fmt(rem) + '.'];
+    return { answers: [{ label: a + ' mod ' + b + ' =', value: fmt(rem) }, { label: 'Whole quotient:', value: String(q) }], steps: steps };
+  }
+  function fibonacciCalc(v) {
+    var n = Math.round(v.n);
+    if (!isNum(n) || n < 1 || n > 1000) return err('Enter a whole number from 1 to 1,000 for which term you want.');
+    var a = 0, b = 1, seq = [0, 1], steps = ['The sequence starts 0, 1, and each term after is the sum of the two before it.'];
+    for (var i = 2; i <= n; i++) { var c = a + b; a = b; b = c; seq.push(c); }
+    var term = n === 0 ? 0 : (n === 1 ? 1 : seq[n]);
+    var shown = seq.slice(0, Math.min(seq.length, 15)).join(', ') + (seq.length > 15 ? ', ...' : '');
+    steps.push('First terms: ' + shown);
+    return { answers: [{ label: 'Term #' + n + ':', value: (term > 1e15 ? term.toExponential(6) : commas(term)) }], steps: steps };
+  }
+  function sciStdToSci(v) {
+    var x = v.x;
+    if (!isNum(x) || x === 0) return err('Enter a non-zero number.');
+    var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+    if (Math.abs(m) >= 10) { m /= 10; e += 1; } else if (Math.abs(m) < 1) { m *= 10; e -= 1; }
+    m = Math.round(m * 1e10) / 1e10;
+    var steps = ['Move the decimal point until only one non-zero digit is to its left: that takes ' + Math.abs(e) + ' place' + (Math.abs(e) === 1 ? '' : 's') + ' ' + (e >= 0 ? 'left' : 'right') + '.'];
+    return { answers: [{ label: 'Scientific notation:', value: m + ' × 10^' + e }], steps: steps };
+  }
+  function sciPartsToStd(v) {
+    var mant = v.m, exp = Math.round(v.e);
+    if (!isNum(mant) || !isNum(exp)) return err('Enter the mantissa and exponent.');
+    var val = mant * Math.pow(10, exp);
+    return { answers: [{ label: 'Standard form:', value: fmt(val) }], steps: ['Multiply the mantissa by 10 raised to the exponent: ' + mant + ' × 10^' + exp + ' = ' + fmt(val) + '.'] };
+  }
+  function roundingCalc(v) {
+    var x = v.x, d = Math.round(v.d);
+    if (!isNum(x)) return err('Enter a number.');
+    if (!isNum(d) || d < 0 || d > 15) return err('Enter decimal places from 0 to 15.');
+    var factor = Math.pow(10, d), r = Math.round(x * factor) / factor;
+    var steps = ['Look at digit ' + (d + 1) + ' place' + (d === 1 ? '' : 's') + ' after the decimal point to decide whether to round up or down.',
+      x + ' rounded to ' + d + ' decimal place' + (d === 1 ? '' : 's') + ' is ' + r + '.'];
+    return { answers: [{ label: 'Rounded:', value: String(r) }], steps: steps };
+  }
+  function sigFigsCalc(v) {
+    var x = v.x, s = Math.round(v.s);
+    if (!isNum(x) || x === 0) return err('Enter a non-zero number.');
+    if (!isNum(s) || s < 1 || s > 15) return err('Enter significant figures from 1 to 15.');
+    var neg = x < 0; x = Math.abs(x);
+    var e = Math.floor(Math.log10(x));
+    var factor = Math.pow(10, s - 1 - e);
+    var r = Math.round(x * factor) / factor;
+    if (neg) r = -r;
+    var steps = ['Count from the first non-zero digit: the first ' + s + ' significant figure' + (s === 1 ? '' : 's') + ' go up to the digit in the 10^' + (e - s + 1) + ' place.',
+      'Rounded to ' + s + ' significant figure' + (s === 1 ? '' : 's') + ': ' + r + '.'];
+    return { answers: [{ label: 'Rounded:', value: String(r) }], steps: steps };
+  }
+  function simplifyFrac(v) {
+    var n = Math.round(v.n), d = Math.round(v.d);
+    if (!isNum(n) || !isNum(d) || d === 0) return err('Enter whole numbers, with a bottom number that is not 0.');
+    var g = gcd(n, d);
+    var sn = n / g, sd = d / g;
+    if (sd < 0) { sn = -sn; sd = -sd; }
+    var steps = ['Greatest common factor of ' + n + ' and ' + d + ' is ' + g + ' (found with Euclid\'s method).',
+      n + ' ÷ ' + g + ' = ' + sn + ', and ' + d + ' ÷ ' + g + ' = ' + sd + '.'];
+    return { answers: [{ label: 'Simplified:', value: sn + '/' + sd }], steps: steps };
+  }
+  function ratioSimplify(v) {
+    var parts = String(v.list || '').split(/[\s,:;]+/).filter(function (p) { return p !== ''; }).map(Number);
+    if (parts.length < 2 || parts.some(function (p) { return !isFinite(p) || !Number.isInteger(p) || p < 0; })) return err('Enter two or more whole numbers, like 4:6 or 2, 3, 5.');
+    var g = parts[0];
+    for (var i = 1; i < parts.length; i++) g = gcd(g, parts[i]);
+    if (g === 0) return err('At least one number must be greater than 0.');
+    var simplified = parts.map(function (p) { return p / g; });
+    var steps = ['Greatest common factor of ' + parts.join(', ') + ' is ' + g + '.',
+      'Divide every term by ' + g + ': ' + parts.map(function (p, i) { return p + ' ÷ ' + g + ' = ' + simplified[i]; }).join('; ') + '.'];
+    return { answers: [{ label: 'Simplified ratio:', value: simplified.join(' : ') }], steps: steps };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
     pythagHyp: pythagHyp, pythagLeg: pythagLeg, slope: slope,
     gcdlcm: gcdlcm, stats: stats, trig: trig, trigAngle: trigAngle,
     derivative: derivative, integral: integral,
-    inflationCpi: inflationCpi, inflationRate: inflationRate, cToF: cToF, fToC: fToC, timeCalc: timeCalc, hoursShift: hoursShift, hoursWeek: hoursWeek, parseClock: parseClock, minToDec: minToDec, hmToDec: hmToDec, decToHm: decToHm
+    inflationCpi: inflationCpi, inflationRate: inflationRate, cToF: cToF, fToC: fToC, timeCalc: timeCalc, hoursShift: hoursShift, hoursWeek: hoursWeek, parseClock: parseClock, minToDec: minToDec, hmToDec: hmToDec, decToHm: decToHm,
+    toRoman: toRoman, fromRoman: fromRoman, primeFactorization: primeFactorization, primeCheck: primeCheck, factorialCalc: factorialCalc, permCalc: permCalc, combCalc: combCalc, moduloCalc: moduloCalc, fibonacciCalc: fibonacciCalc, sciStdToSci: sciStdToSci, sciPartsToStd: sciPartsToStd, roundingCalc: roundingCalc, sigFigsCalc: sigFigsCalc, simplifyFrac: simplifyFrac, ratioSimplify: ratioSimplify
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
