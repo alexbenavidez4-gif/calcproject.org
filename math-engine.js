@@ -2150,6 +2150,159 @@
     return { answers: [{ label: 'Resistance:', value: fmt(r) + ' Ω' }], steps: ['Resistance = voltage ÷ current = ' + fmt(volt) + ' ÷ ' + fmt(i) + ' = ' + fmt(r) + ' Ω.'] };
   }
 
+
+  /* ---------- Time, Date & Health ---------- */
+  function parseISODate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+    return d;
+  }
+  function fmtDateLong(d) { return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }); }
+  function fmtDateShort(d) { return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }); }
+  function addDaysUTC(d, n) { var r = new Date(d.getTime()); r.setUTCDate(r.getUTCDate() + Math.round(n)); return r; }
+  function daysBetweenUTC(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
+  function ymdBetweenUTC(a, b) {
+    var d1 = a, d2 = b, swapped = false;
+    if (d2 < d1) { var t = d1; d1 = d2; d2 = t; swapped = true; }
+    var y = d2.getUTCFullYear() - d1.getUTCFullYear(), m = d2.getUTCMonth() - d1.getUTCMonth(), d = d2.getUTCDate() - d1.getUTCDate();
+    if (d < 0) { m--; d += new Date(Date.UTC(d2.getUTCFullYear(), d2.getUTCMonth(), 0)).getUTCDate(); }
+    if (m < 0) { y--; m += 12; }
+    return { y: y, m: m, d: d, swapped: swapped };
+  }
+  function parseHM(s) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(s || ''));
+    if (!m) return null;
+    var h = +m[1], mi = +m[2];
+    if (h < 0 || h > 23 || mi < 0 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  function fmtHM24(mins) { mins = ((Math.round(mins) % 1440) + 1440) % 1440; return (Math.floor(mins / 60) < 10 ? '0' : '') + Math.floor(mins / 60) + ':' + (mins % 60 < 10 ? '0' : '') + (mins % 60); }
+  function fmtHM12(mins) { mins = ((Math.round(mins) % 1440) + 1440) % 1440; var h = Math.floor(mins / 60), m = mins % 60, ap = h < 12 ? 'AM' : 'PM'; return ((h + 11) % 12 + 1) + ':' + (m < 10 ? '0' : '') + m + ' ' + ap; }
+
+  function dateDiffCalc(v) {
+    var d1 = parseISODate(v.date1), d2 = parseISODate(v.date2);
+    if (!d1 || !d2) return err('Enter two valid dates.');
+    var days = Math.abs(daysBetweenUTC(d1, d2));
+    var ymd = ymdBetweenUTC(d1, d2);
+    var weeks = Math.floor(days / 7), wrem = days % 7;
+    return { answers: [{ label: 'Total days:', value: commas(days) }, { label: 'In years, months, days:', value: ymd.y + ' years, ' + ymd.m + ' months, ' + ymd.d + ' days' }, { label: 'In weeks:', value: weeks + ' weeks, ' + wrem + ' days' }],
+      steps: ['From ' + fmtDateShort(d1 < d2 ? d1 : d2) + ' to ' + fmtDateShort(d1 < d2 ? d2 : d1) + ' is ' + commas(days) + ' days.', 'Broken into calendar years, months, and days: ' + ymd.y + ' years, ' + ymd.m + ' months, and ' + ymd.d + ' days.'] };
+  }
+
+  function dateAddCalc(v) {
+    var d = parseISODate(v.date), n = v.days;
+    if (!d || !isNum(n)) return err('Enter a valid date and a number of days.');
+    var r = addDaysUTC(d, n);
+    return { answers: [{ label: 'Resulting date:', value: fmtDateLong(r) }],
+      steps: [(n >= 0 ? 'Adding ' : 'Subtracting ') + Math.abs(Math.round(n)) + (Math.abs(Math.round(n)) === 1 ? ' day' : ' days') + (n >= 0 ? ' to ' : ' from ') + fmtDateShort(d) + ' lands on ' + fmtDateLong(r) + '.'] };
+  }
+
+  function ageCalc(v) {
+    var birth = parseISODate(v.birth), asof = parseISODate(v.asof);
+    if (!birth) return err('Enter a valid birth date.');
+    if (!asof) asof = parseISODate(new Date().toISOString().slice(0, 10));
+    if (asof < birth) return err('The "as of" date needs to be on or after the birth date.');
+    var ymd = ymdBetweenUTC(birth, asof);
+    var totalDays = daysBetweenUTC(birth, asof);
+    return { answers: [{ label: 'Age:', value: ymd.y + ' years, ' + ymd.m + ' months, ' + ymd.d + ' days' }, { label: 'Total days alive:', value: commas(totalDays) }],
+      steps: ['From ' + fmtDateShort(birth) + ' to ' + fmtDateShort(asof) + ' is ' + ymd.y + ' years, ' + ymd.m + ' months, and ' + ymd.d + ' days (' + commas(totalDays) + ' days total).'] };
+  }
+
+  function militaryTimeCalc_to24(v) {
+    var h = Math.round(v.hour12), m = Math.round(v.minute), ap = String(v.ampm || '').toUpperCase();
+    if (!isNum(h) || h < 1 || h > 12 || !isNum(m) || m < 0 || m > 59 || (ap !== 'AM' && ap !== 'PM')) return err('Enter an hour from 1 to 12, a minute from 0 to 59, and AM or PM.');
+    var h24 = (ap === 'AM') ? (h === 12 ? 0 : h) : (h === 12 ? 12 : h + 12);
+    return { answers: [{ label: '24-hour (military) time:', value: fmtHM24(h24 * 60 + m) }],
+      steps: [h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap + ' converts to ' + fmtHM24(h24 * 60 + m) + ' in 24-hour time.'] };
+  }
+  function militaryTimeCalc_to12(v) {
+    var h = Math.round(v.hour24), m = Math.round(v.minute);
+    if (!isNum(h) || h < 0 || h > 23 || !isNum(m) || m < 0 || m > 59) return err('Enter an hour from 0 to 23 and a minute from 0 to 59.');
+    return { answers: [{ label: '12-hour time:', value: fmtHM12(h * 60 + m) }],
+      steps: [(h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ' in 24-hour time converts to ' + fmtHM12(h * 60 + m) + '.'] };
+  }
+
+  function timeZoneCalc(v) {
+    var mins = parseHM(v.time), from = v.fromOffset, to = v.toOffset;
+    if (mins === null || !isNum(from) || !isNum(to)) return err('Enter a valid time, and the UTC offset (in hours) for each time zone.');
+    var utcMins = mins - from * 60;
+    var destMins = utcMins + to * 60;
+    var dayShift = Math.floor(destMins / 1440);
+    var dayNote = dayShift === 0 ? 'the same day' : (dayShift > 0 ? (dayShift === 1 ? 'the next day' : dayShift + ' days later') : (dayShift === -1 ? 'the previous day' : Math.abs(dayShift) + ' days earlier'));
+    return { answers: [{ label: 'Converted time:', value: fmtHM24(destMins) + ' (' + dayNote + ')' }],
+      steps: ['Convert to UTC first: ' + fmtHM24(mins) + ' at UTC' + (from >= 0 ? '+' : '') + from + ' = ' + fmtHM24(utcMins) + ' UTC.', 'Then apply the destination offset: ' + fmtHM24(utcMins) + ' UTC + ' + to + ' hours = ' + fmtHM24(destMins) + ', ' + dayNote + '.'] };
+  }
+
+  function sunriseSunsetCalc(v) {
+    var lat = v.lat, lon = v.lon, utcOffset = isNum(v.utcOffset) ? v.utcOffset : 0, d = parseISODate(v.date);
+    if (!isNum(lat) || lat < -90 || lat > 90 || !isNum(lon) || lon < -180 || lon > 180 || !d) return err('Enter a latitude (-90 to 90), a longitude (-180 to 180), and a valid date.');
+    var start = Date.UTC(d.getUTCFullYear(), 0, 1);
+    var N = Math.floor((d.getTime() - start) / 86400000) + 1;
+    var rad = Math.PI / 180, deg = 180 / Math.PI;
+    function calcTime(isSunrise) {
+      var lngHour = lon / 15;
+      var t = N + ((isSunrise ? 6 : 18) - lngHour) / 24;
+      var M = (0.9856 * t) - 3.289;
+      var L = M + (1.916 * Math.sin(M * rad)) + (0.020 * Math.sin(2 * M * rad)) + 282.634;
+      L = ((L % 360) + 360) % 360;
+      var RA = deg * Math.atan(0.91764 * Math.tan(L * rad));
+      RA = ((RA % 360) + 360) % 360;
+      var Lquad = Math.floor(L / 90) * 90, RAquad = Math.floor(RA / 90) * 90;
+      RA = RA + (Lquad - RAquad);
+      RA = RA / 15;
+      var sinDec = 0.39782 * Math.sin(L * rad);
+      var cosDec = Math.cos(Math.asin(sinDec));
+      var zenith = 90.833;
+      var cosH = (Math.cos(zenith * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
+      if (cosH > 1) return null;   // sun never rises
+      if (cosH < -1) return null;  // sun never sets
+      var H = isSunrise ? 360 - deg * Math.acos(cosH) : deg * Math.acos(cosH);
+      H = H / 15;
+      var T = H + RA - (0.06571 * t) - 6.622;
+      var UT = T - lngHour;
+      UT = ((UT % 24) + 24) % 24;
+      return UT * 60;
+    }
+    var srUTC = calcTime(true), ssUTC = calcTime(false);
+    if (srUTC === null || ssUTC === null) {
+      return { answers: [{ label: 'Note:', value: 'The sun does not rise and set normally there on this date (polar day or night).' }], steps: ['At this latitude and time of year, the sun stays continuously above or below the horizon, so there is no ordinary sunrise or sunset.'] };
+    }
+    var srLocal = srUTC + utcOffset * 60, ssLocal = ssUTC + utcOffset * 60;
+    return { answers: [{ label: 'Sunrise:', value: fmtHM12(srLocal) }, { label: 'Sunset:', value: fmtHM12(ssLocal) }],
+      steps: ['Using the sunrise equation with latitude ' + fmt(lat) + '° and longitude ' + fmt(lon) + '° for day ' + N + ' of the year.', 'Sunrise works out to ' + fmtHM12(srLocal) + ' and sunset to ' + fmtHM12(ssLocal) + ', at UTC' + (utcOffset >= 0 ? '+' : '') + utcOffset + '.', 'This is an approximation (accurate to within a few minutes) and does not account for elevation or unusual local horizons.'] };
+  }
+
+  function bmiCalc(v) {
+    var w = v.weight, h = v.height;
+    if (!isNum(w) || w <= 0 || !isNum(h) || h <= 0) return err('Enter a weight and a height greater than 0.');
+    var hM = h / 100, bmi = w / (hM * hM);
+    var cat = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal weight' : bmi < 30 ? 'Overweight' : 'Obesity';
+    return { answers: [{ label: 'BMI:', value: fmt(bmi) }, { label: 'Category:', value: cat }],
+      steps: ['BMI = weight (kg) ÷ height (m)² = ' + fmt(w) + ' ÷ ' + fmt(hM) + '² = ' + fmt(bmi) + '.', 'Standard adult BMI categories: under 18.5 is underweight, 18.5–24.9 is normal, 25–29.9 is overweight, and 30 or above is obesity.'] };
+  }
+
+  function heartRateCalc(v) {
+    var age = v.age;
+    if (!isNum(age) || age <= 0 || age > 120) return err('Enter an age from 1 to 120.');
+    var maxHR = 220 - age, lo = maxHR * 0.5, hi = maxHR * 0.85;
+    return { answers: [{ label: 'Estimated maximum heart rate:', value: fmt(maxHR) + ' bpm' }, { label: 'Target zone (50–85%):', value: fmt(lo) + '–' + fmt(hi) + ' bpm' }],
+      steps: ['Estimated max heart rate = 220 − age = 220 − ' + age + ' = ' + fmt(maxHR) + ' bpm.', 'A common target training zone is 50–85% of that: ' + fmt(lo) + ' to ' + fmt(hi) + ' bpm.'] };
+  }
+
+  function dueDateCalc(v) {
+    var lmp = parseISODate(v.lmp);
+    if (!lmp) return err('Enter the first day of the last menstrual period.');
+    var due = addDaysUTC(lmp, 280);
+    var today = parseISODate(new Date().toISOString().slice(0, 10));
+    var daysSince = daysBetweenUTC(lmp, today);
+    var weeksNote = '';
+    if (daysSince >= 0 && daysSince <= 300) weeksNote = ' As of today, that\'s about ' + Math.floor(daysSince / 7) + ' weeks and ' + (daysSince % 7) + ' days along.';
+    return { answers: [{ label: 'Estimated due date:', value: fmtDateLong(due) }],
+      steps: ["Naegele's rule: due date = first day of last period + 280 days (40 weeks).", 'Last period started ' + fmtDateShort(lmp) + ', so the estimated due date is ' + fmtDateLong(due) + '.' + weeksNote] };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -2161,7 +2314,8 @@
     longDivision: longDivision, longMultiplication: longMultiplication, mixedNumCalc: mixedNumCalc, fracToDec: fracToDec, decToFrac: decToFrac, fracToPercent: fracToPercent, percentToFrac: percentToFrac, proportionSolve: proportionSolve, factorQuadratic: factorQuadratic, exponentsCalc: exponentsCalc, rootsCalc: rootsCalc, logCalc: logCalc, foilCalc: foilCalc, completeSquare: completeSquare, systemSolve: systemSolve, matrix2Add: matrix2Add, matrix2Sub: matrix2Sub, matrix2Mul: matrix2Mul, matrix2Det: matrix2Det, complexAdd: complexAdd, complexSub: complexSub, complexMul: complexMul, complexDiv: complexDiv,
     circleFromRadius: circleFromRadius, circleFromDiameter: circleFromDiameter, circleFromArea: circleFromArea, circleFromCircumference: circleFromCircumference, sphereCalc: sphereCalc, cylinderCalc: cylinderCalc, tankHoriz: tankHoriz, tankVert: tankVert, coneCalc: coneCalc, frustumCalc: frustumCalc, pyramidCalc: pyramidCalc, rectPrismCalc: rectPrismCalc, triPrismCalc: triPrismCalc, capsuleCalc: capsuleCalc, tubeCalc: tubeCalc, trapezoidCalc: trapezoidCalc, parallelogramCalc: parallelogramCalc, rhombusCalc: rhombusCalc, regularPolygonCalc: regularPolygonCalc, stadiumCalc: stadiumCalc, triangleSSS: triangleSSS, triangleSAS: triangleSAS, equilateralCalc: equilateralCalc, isoscelesCalc: isoscelesCalc, distance2D: distance2D, distance3D: distance3D, midpoint2D: midpoint2D, midpoint3D: midpoint3D,
     stdDevPop: stdDevPop, stdDevSamp: stdDevSamp, variancePop: variancePop, varianceSamp: varianceSamp, quartilesCalc: quartilesCalc, fiveNumberCalc: fiveNumberCalc, boxPlotCalc: boxPlotCalc, stemLeafCalc: stemLeafCalc, zScoreCalc: zScoreCalc, percentileCalc: percentileCalc, skewKurtCalc: skewKurtCalc, weightedAvgCalc: weightedAvgCalc, geoMeanCalc: geoMeanCalc, harmonicMeanCalc: harmonicMeanCalc, probabilitySingle: probabilitySingle, probabilityCombo: probabilityCombo, binomialCalc: binomialCalc, normalDistCalc: normalDistCalc,
-    molecularWeightCalc: molecularWeightCalc, densityCalc_density: densityCalc_density, densityCalc_mass: densityCalc_mass, densityCalc_volume: densityCalc_volume, molarityCalc_m: molarityCalc_m, molarityCalc_moles: molarityCalc_moles, molarityCalc_volume: molarityCalc_volume, speedCalc: speedCalc, distanceCalc: distanceCalc, timeFromSpeedCalc: timeFromSpeedCalc, velocityCalc: velocityCalc, accelerationCalc: accelerationCalc, forceCalc_f: forceCalc_f, forceCalc_m: forceCalc_m, forceCalc_a: forceCalc_a, momentumCalc_p: momentumCalc_p, momentumCalc_m: momentumCalc_m, momentumCalc_v: momentumCalc_v, kineticEnergyCalc_ke: kineticEnergyCalc_ke, kineticEnergyCalc_m: kineticEnergyCalc_m, kineticEnergyCalc_v: kineticEnergyCalc_v, potentialEnergyCalc_pe: potentialEnergyCalc_pe, potentialEnergyCalc_m: potentialEnergyCalc_m, potentialEnergyCalc_h: potentialEnergyCalc_h, workCalc: workCalc, powerCalc: powerCalc, frictionCalc_f: frictionCalc_f, frictionCalc_mu: frictionCalc_mu, frictionCalc_n: frictionCalc_n, pressureCalc_p: pressureCalc_p, pressureCalc_f: pressureCalc_f, pressureCalc_a: pressureCalc_a, idealGasCalc_p: idealGasCalc_p, idealGasCalc_v: idealGasCalc_v, idealGasCalc_n: idealGasCalc_n, idealGasCalc_t: idealGasCalc_t, ohmsLawCalc_v: ohmsLawCalc_v, ohmsLawCalc_i: ohmsLawCalc_i, ohmsLawCalc_r: ohmsLawCalc_r
+    molecularWeightCalc: molecularWeightCalc, densityCalc_density: densityCalc_density, densityCalc_mass: densityCalc_mass, densityCalc_volume: densityCalc_volume, molarityCalc_m: molarityCalc_m, molarityCalc_moles: molarityCalc_moles, molarityCalc_volume: molarityCalc_volume, speedCalc: speedCalc, distanceCalc: distanceCalc, timeFromSpeedCalc: timeFromSpeedCalc, velocityCalc: velocityCalc, accelerationCalc: accelerationCalc, forceCalc_f: forceCalc_f, forceCalc_m: forceCalc_m, forceCalc_a: forceCalc_a, momentumCalc_p: momentumCalc_p, momentumCalc_m: momentumCalc_m, momentumCalc_v: momentumCalc_v, kineticEnergyCalc_ke: kineticEnergyCalc_ke, kineticEnergyCalc_m: kineticEnergyCalc_m, kineticEnergyCalc_v: kineticEnergyCalc_v, potentialEnergyCalc_pe: potentialEnergyCalc_pe, potentialEnergyCalc_m: potentialEnergyCalc_m, potentialEnergyCalc_h: potentialEnergyCalc_h, workCalc: workCalc, powerCalc: powerCalc, frictionCalc_f: frictionCalc_f, frictionCalc_mu: frictionCalc_mu, frictionCalc_n: frictionCalc_n, pressureCalc_p: pressureCalc_p, pressureCalc_f: pressureCalc_f, pressureCalc_a: pressureCalc_a, idealGasCalc_p: idealGasCalc_p, idealGasCalc_v: idealGasCalc_v, idealGasCalc_n: idealGasCalc_n, idealGasCalc_t: idealGasCalc_t, ohmsLawCalc_v: ohmsLawCalc_v, ohmsLawCalc_i: ohmsLawCalc_i, ohmsLawCalc_r: ohmsLawCalc_r,
+    dateDiffCalc: dateDiffCalc, dateAddCalc: dateAddCalc, ageCalc: ageCalc, militaryTimeCalc_to24: militaryTimeCalc_to24, militaryTimeCalc_to12: militaryTimeCalc_to12, timeZoneCalc: timeZoneCalc, sunriseSunsetCalc: sunriseSunsetCalc, bmiCalc: bmiCalc, heartRateCalc: heartRateCalc, dueDateCalc: dueDateCalc
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
