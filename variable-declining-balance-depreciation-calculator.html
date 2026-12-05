@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variable Declining Balance (VDB) Depreciation Calculator</title>
+<meta name="description" content="Free variable declining balance depreciation calculator. Switches automatically from declining balance to straight-line so the asset fully depreciates by the end of its life.">
+<link rel="canonical" href="https://calcproject.org/variable-declining-balance-depreciation-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Variable Declining Balance (VDB) Depreciation Calculator">
+<meta property="og:description" content="Free variable declining balance depreciation calculator. Switches automatically from declining balance to straight-line so the asset fully depreciates by the end of its life.">
+<meta property="og:url" content="https://calcproject.org/variable-declining-balance-depreciation-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Financial, Accounting & Business", "item": "https://calcproject.org/financial-business-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Variable Declining Balance Depreciation Calculator", "item": "https://calcproject.org/variable-declining-balance-depreciation-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What makes variable declining balance different from regular declining balance?", "acceptedAnswer": {"@type": "Answer", "text": "It automatically switches to straight-line depreciation partway through the asset's life, once straight-line would give a bigger deduction than declining balance &mdash; guaranteeing the asset reaches salvage value exactly on schedule."}}, {"@type": "Question", "name": "When does the switch to straight-line usually happen?", "acceptedAnswer": {"@type": "Answer", "text": "Typically in the back half of the asset's useful life, once the declining-balance percentage on the shrinking book value falls below the straight-line amount on the years left."}}, {"@type": "Question", "name": "Is this the method used for U.S. tax depreciation (MACRS)?", "acceptedAnswer": {"@type": "Answer", "text": "MACRS uses this same declining-balance-with-switch-to-straight-line logic, though with its own conventions for the first and last partial years. This calculator shows the underlying math."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="financial-business-calculators.html">Financial, Accounting & Business</a> &rsaquo; <span>Variable Declining Balance Depreciation Calculator</span></nav>
+  <span class="eyebrow">Financial &middot; Estimates only</span>
+  <h1>Variable Declining Balance Depreciation Calculator</h1>
+  <p class="lead">Depreciation for a chosen year that switches from declining balance to straight-line automatically, so the asset fully depreciates to salvage value by the end of its useful life.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="calc" aria-label="Variable Declining Balance Depreciation Calculator">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Results update as you type.</p></div>
+      <div class="ticket-side">
+        <span class="stamp">Depreciation</span>
+      </div>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field-row"><div class="field"><label for="c-cost">Asset cost <span class="hint">($)</span></label><input type="number" id="c-cost" step="any" value="10000" inputmode="decimal"></div><div class="field"><label for="c-salvage">Salvage value <span class="hint">($)</span></label><input type="number" id="c-salvage" step="any" value="1000" inputmode="decimal"></div></div><div class="field-row"><div class="field"><label for="c-life">Useful life <span class="hint">(years)</span></label><input type="number" id="c-life" step="any" value="5" inputmode="decimal"></div><div class="field"><label for="c-period">Year number <span class="hint">(1, 2, 3...)</span></label><input type="number" id="c-period" step="any" value="5" inputmode="decimal"></div></div><div class="field-row"><div class="field"><label for="c-mult">Rate multiplier <span class="hint">(2 = double)</span></label><input type="number" id="c-mult" step="any" value="2" inputmode="decimal"></div></div>
+        <button type="button" class="calc-btn">Calculate</button>
+        <button type="button" class="btn-outline save-ticket-btn">Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" id="receipt" aria-live="polite"><div class="label">Result</div><p class="receipt-note">Your result shows here once the page finishes loading.</p></div></div>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>How to use this calculator</h2>
+    <ol><li>Fill in Asset cost, Salvage value, Useful life, the Year number you want, and the Rate multiplier.</li><li>The result updates as you type. Tap <strong>Calculate</strong> to run it again.</li><li>Tap <strong>Save or print results</strong> to keep a copy.</li></ol>
+
+    <h2>The formula</h2>
+    <p class="formula">Each year, this calculator compares declining-balance depreciation against the straight-line amount on the remaining book value and remaining years, and uses whichever is larger &mdash; capped so the asset never depreciates below salvage value. This matches Excel's VDB function.</p>
+    <h3>Worked example</h3>
+    <p>With the starting numbers on this page (Asset cost: 10000; Salvage value: 1000; Useful life: 5; Year number: 5; Rate multiplier: 2), the result is <strong>Year 5 depreciation $296.00</strong>, bringing the book value down to exactly the $1,000 salvage value &mdash; something plain declining balance can't do on its own.</p>
+    <h2>Good to know</h2>
+    <p>This method is also called 150% or 200% declining balance with switch to straight-line, and it's how many tax depreciation schedules (like MACRS) are actually built.</p>
+    <h2>Common questions</h2>
+      <h3>What makes variable declining balance different from regular declining balance?</h3><p>It automatically switches to straight-line depreciation partway through the asset's life, once straight-line would give a bigger deduction than declining balance &mdash; guaranteeing the asset reaches salvage value exactly on schedule.</p><h3>When does the switch to straight-line usually happen?</h3><p>Typically in the back half of the asset's useful life, once the declining-balance percentage on the shrinking book value falls below the straight-line amount on the years left.</p><h3>Is this the method used for U.S. tax depreciation (MACRS)?</h3><p>MACRS uses this same declining-balance-with-switch-to-straight-line logic, though with its own conventions for the first and last partial years. This calculator shows the underlying math.</p>
+
+    <h2>Related calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="straight-line-depreciation-calculator.html"><strong>Straight-Line Depreciation</strong><span>Equal depreciation expense every year of an asset's life.</span></a><a class="calc-card" href="declining-balance-depreciation-calculator.html"><strong>Declining Balance Depreciation</strong><span>Accelerated depreciation at a fixed percent of book value.</span></a><a class="calc-card" href="sum-of-years-digits-depreciation-calculator.html"><strong>Sum-of-Years' Digits Depreciation</strong><span>Accelerated depreciation weighted by the years remaining.</span></a><a class="calc-card" href="units-of-production-depreciation-calculator.html"><strong>Units of Production Depreciation</strong><span>Depreciation based on actual usage instead of time.</span></a><a class="calc-card" href="npv-calculator.html"><strong>Net Present Value (NPV) Calculator</strong><span>Today's value of a stream of future cash flows, minus the cost.</span></a><a class="calc-card" href="present-value-calculator.html"><strong>Present Value (PV) Calculator</strong><span>What a future lump sum is worth today.</span></a><a class="calc-card" href="annuity-calculator.html"><strong>Annuity Calculator</strong><span>Present and future value of a series of equal payments.</span></a></div>
+    <p class="cat-more"><a href="financial-business-calculators.html">More financial &amp; business calculators &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These results are estimates for planning only and are not financial, tax, or accounting advice. Confirm the numbers with a licensed accountant or financial professional before you decide.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a></p>
+  <p>Free online calculators. No sign-up, no app.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="about.html">About &amp; Contact</a></p>
+</footer>
+
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name your project <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Equipment purchase, Q3 forecast" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+    <button type="button" class="sd-clear" id="sd-clear">Start a new sheet with only this calculator</button>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script>
+window.CP_CALC = { id: "variable-declining-balance-depreciation", title: "Variable Declining Balance Depreciation Calculator", label: "Result", calc: function (v) {
+var H = window.CPH, R = function (rows, total, note) { return { rows: rows, total: total, note: note || "" }; };
+var life=v.life,rate=life?v.mult/life:0,period=Math.max(1,Math.round(v.period)),book=v.cost,dep=0,bs=book;
+for(var y=1;y<=period;y++){bs=book;var depDb=bs*rate,remLife=life-y+1,depSl=remLife?(bs-v.salvage)/remLife:0;dep=Math.max(depDb,depSl);dep=Math.min(dep,Math.max(bs-v.salvage,0));book=bs-dep;}
+return R([['Book value start of year',bs,'$'],['Book value end of year',book,'$'],['Straight-line rate used?',dep>bs*rate-1e-9?'No (declining balance)':'Yes (switched)','']],['Year '+period+' depreciation',dep,'$']);
+} };
+</script>
+<script src="calc.js"></script>
+</body>
+</html>

@@ -64,7 +64,7 @@
 <div class="ruler" role="presentation"></div>
 
 <main class="home-main">
-  <nav class="jump" aria-label="Calculator categories"><a href="#measure">Measuring &amp; Area</a><a href="#walls">Paint, Walls &amp; Insulation</a><a href="#floors">Flooring, Tile &amp; Stairs</a><a href="#concrete">Concrete &amp; Masonry</a><a href="#yard">Yard &amp; Garden</a><a href="#exterior">Decks, Fences &amp; Exterior</a><a href="#electrical">Electrical &amp; Cooling</a><a href="#math">Math Tools</a><a href="#money-time">Money, Time &amp; Conversions</a><a href="guides.html">Guides</a></nav>
+  <nav class="jump" aria-label="Calculator categories"><a href="#measure">Measuring &amp; Area</a><a href="#walls">Paint, Walls &amp; Insulation</a><a href="#floors">Flooring, Tile &amp; Stairs</a><a href="#concrete">Concrete &amp; Masonry</a><a href="#yard">Yard &amp; Garden</a><a href="#exterior">Decks, Fences &amp; Exterior</a><a href="#electrical">Electrical &amp; Cooling</a><a href="#math">Math Tools</a><a href="#money-time">Money, Time &amp; Conversions</a><a href="#financial">Financial &amp; Business</a><a href="guides.html">Guides</a></nav>
   <p class="search-empty" id="search-empty" hidden>No calculator matches that yet. <a href="about.html">Tell us what you need</a> and we will look at adding it.</p>
 
   <section class="cat" id="measure" aria-labelledby="h-measure">
@@ -127,6 +127,12 @@
     <p class="cat-more"><a href="money-time-conversion-calculators.html">All money, time &amp; conversion calculators &amp; guides &rarr;</a></p>
   </section>
 
+  <section class="cat" id="financial" aria-labelledby="h-financial">
+    <div class="cat-head"><h2 id="h-financial">Financial &amp; Business</h2><p>Depreciation schedules, present and future value, and other calculators for small-business accounting and investing.</p></div>
+    <div class="card-grid"><a class="calc-card" href="straight-line-depreciation-calculator.html"><strong>Straight-Line Depreciation Calculator</strong><span>Equal depreciation expense every year of an asset's life.</span></a><a class="calc-card" href="declining-balance-depreciation-calculator.html"><strong>Declining Balance Depreciation Calculator</strong><span>Accelerated depreciation at a fixed percent of book value.</span></a><a class="calc-card" href="variable-declining-balance-depreciation-calculator.html"><strong>Variable Declining Balance Depreciation Calculator</strong><span>Declining balance that switches to straight-line automatically.</span></a><a class="calc-card" href="sum-of-years-digits-depreciation-calculator.html"><strong>Sum-of-Years' Digits Depreciation Calculator</strong><span>Accelerated depreciation weighted by the years remaining.</span></a><a class="calc-card" href="units-of-production-depreciation-calculator.html"><strong>Units of Production Depreciation Calculator</strong><span>Depreciation based on actual usage instead of time.</span></a><a class="calc-card" href="npv-calculator.html"><strong>Net Present Value (NPV) Calculator</strong><span>Today's value of a stream of future cash flows, minus the cost.</span></a><a class="calc-card" href="present-value-calculator.html"><strong>Present Value (PV) Calculator</strong><span>What a future lump sum is worth today.</span></a><a class="calc-card" href="annuity-calculator.html"><strong>Annuity Calculator</strong><span>Present and future value of a series of equal payments.</span></a></div>
+    <p class="cat-more"><a href="financial-business-calculators.html">All financial &amp; business calculators &rarr;</a></p>
+  </section>
+
   <article class="content-card" style="margin-top:56px">
     <h2>How these calculators work</h2>
     <p>Each calculator takes the measurements you can get with a tape measure, such as length, width, height, or depth, and turns them into what the store sells: gallons, boxes, bags, sheets, boards, bundles, pallets, cubic yards, or tons. The formula and a worked example are shown on every page, so you can check the math yourself.</p>
@@ -147,7 +153,7 @@
 <div class="ruler" role="presentation"></div>
 
 <footer>
-  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a></p>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a></p>
   <p>Free online calculators. No sign-up, no app.</p>
   <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="about.html">About &amp; Contact</a></p>
 </footer>
@@ -156,11 +162,22 @@
 (function(){
   var box=document.getElementById('calc-search'), empty=document.getElementById('search-empty');
   var cards=[].slice.call(document.querySelectorAll('.cat .calc-card')), cats=[].slice.call(document.querySelectorAll('.cat'));
+  var trackTimer=null, lastTracked='';
   function run(){
     var q=box.value.trim().toLowerCase(), any=false;
     cards.forEach(function(c){ var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1; c.hidden=!hit; if(hit) any=true; });
     cats.forEach(function(s){ s.hidden=!s.querySelector('.calc-card:not([hidden])'); });
     empty.hidden=any;
+    // Track what people search for, so we know which calculators to build next.
+    // Waits until typing pauses, and only sends each distinct search once per visit.
+    clearTimeout(trackTimer);
+    trackTimer=setTimeout(function(){
+      var term=box.value.trim();
+      if(!term||term===lastTracked||typeof window.gtag!=='function') return;
+      lastTracked=term;
+      window.gtag('event','site_search',{search_term:term});
+      if(!any) window.gtag('event','search_no_results',{search_term:term});
+    },800);
   }
   box.addEventListener('input',run);
 })();
