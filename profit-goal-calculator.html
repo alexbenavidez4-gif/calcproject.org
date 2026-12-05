@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profit Goal Calculator</title>
+<meta name="description" content="Free profit goal calculator. Enter your cost and a target profit margin to find the selling price you need to charge.">
+<link rel="canonical" href="https://calcproject.org/profit-goal-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Profit Goal Calculator">
+<meta property="og:description" content="Free profit goal calculator. Enter your cost and a target profit margin to find the selling price you need to charge.">
+<meta property="og:url" content="https://calcproject.org/profit-goal-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Financial, Accounting & Business", "item": "https://calcproject.org/financial-business-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Profit Goal Calculator", "item": "https://calcproject.org/profit-goal-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is the required price calculated?", "acceptedAnswer": {"@type": "Answer", "text": "By dividing cost by (1 minus the desired margin as a decimal), since margin is profit over the selling price, not over cost."}}, {"@type": "Question", "name": "What happens if I enter a margin of 100% or more?", "acceptedAnswer": {"@type": "Answer", "text": "That's not possible to achieve from a positive cost &mdash; the calculator will flag that the margin needs to be below 100%."}}, {"@type": "Question", "name": "What price do I need to charge on a $50 cost to hit a 25% margin?", "acceptedAnswer": {"@type": "Answer", "text": "$66.67."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="financial-business-calculators.html">Financial, Accounting & Business</a> &rsaquo; <span>Profit Goal Calculator</span></nav>
+  <span class="eyebrow">Financial &middot; Estimates only</span>
+  <h1>Profit Goal Calculator</h1>
+  <p class="lead">The selling price you need to charge to hit a target profit margin, given your cost.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="calc" aria-label="Profit Goal Calculator">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Results update as you type.</p></div>
+      <div class="ticket-side">
+        <span class="stamp">Pricing</span>
+      </div>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field-row"><div class="field"><label for="c-cost">Cost <span class="hint">($)</span></label><input type="number" id="c-cost" step="any" value="50" inputmode="decimal"></div><div class="field"><label for="c-margin">Desired profit margin <span class="hint">(%)</span></label><input type="number" id="c-margin" step="any" value="25" inputmode="decimal"></div></div>
+        <button type="button" class="calc-btn">Calculate</button>
+        <button type="button" class="btn-outline save-ticket-btn">Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" id="receipt" aria-live="polite"><div class="label">Result</div><p class="receipt-note">Your result shows here once the page finishes loading.</p></div></div>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>How to use this calculator</h2>
+    <ol><li>Fill in Cost and Desired profit margin.</li><li>The result updates as you type. Tap <strong>Calculate</strong> to run it again.</li><li>Tap <strong>Save or print results</strong> to keep a copy.</li></ol>
+
+    <h2>The formula</h2>
+    <p class="formula">Required selling price = Cost &divide; (1 &minus; desired margin).</p>
+    <h3>Worked example</h3>
+    <p>With the starting numbers on this page (Cost: 50; Desired profit margin: 25), the result is <strong>Required selling price $66.67</strong>.</p>
+    <h2>Good to know</h2>
+    <p>This works backward from a target profit margin (profit as a percent of selling price), not from a target markup (profit as a percent of cost) &mdash; the two give different required prices for the same cost and percentage.</p>
+    <h2>Common questions</h2>
+      <h3>How is the required price calculated?</h3><p>By dividing cost by (1 minus the desired margin as a decimal), since margin is profit over the selling price, not over cost.</p><h3>What happens if I enter a margin of 100% or more?</h3><p>That's not possible to achieve from a positive cost &mdash; the calculator will flag that the margin needs to be below 100%.</p><h3>What price do I need to charge on a $50 cost to hit a 25% margin?</h3><p>$66.67.</p>
+
+    <h2>Related calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="straight-line-depreciation-calculator.html"><strong>Straight-Line Depreciation</strong><span>Equal depreciation expense every year of an asset's life.</span></a><a class="calc-card" href="declining-balance-depreciation-calculator.html"><strong>Declining Balance Depreciation</strong><span>Accelerated depreciation at a fixed percent of book value.</span></a><a class="calc-card" href="variable-declining-balance-depreciation-calculator.html"><strong>Variable Declining Balance Depreciation</strong><span>Declining balance that switches to straight-line automatically.</span></a><a class="calc-card" href="sum-of-years-digits-depreciation-calculator.html"><strong>Sum-of-Years' Digits Depreciation</strong><span>Accelerated depreciation weighted by the years remaining.</span></a><a class="calc-card" href="units-of-production-depreciation-calculator.html"><strong>Units of Production Depreciation</strong><span>Depreciation based on actual usage instead of time.</span></a><a class="calc-card" href="npv-calculator.html"><strong>Net Present Value (NPV) Calculator</strong><span>Today's value of a stream of future cash flows, minus the cost.</span></a><a class="calc-card" href="present-value-calculator.html"><strong>Present Value (PV) Calculator</strong><span>What a future lump sum is worth today.</span></a><a class="calc-card" href="annuity-calculator.html"><strong>Annuity Calculator</strong><span>Present and future value of a series of equal payments.</span></a><a class="calc-card" href="cash-flow-calculator.html"><strong>Cash Flow Calculator</strong><span>Net cash flow from inflows and outflows.</span></a><a class="calc-card" href="cagr-calculator.html"><strong>CAGR Calculator</strong><span>Compound annual growth rate between two values.</span></a><a class="calc-card" href="roi-calculator.html"><strong>ROI Calculator</strong><span>Return on investment from cost and final value.</span></a><a class="calc-card" href="rule-of-72-calculator.html"><strong>Rule of 72 Calculator</strong><span>How long it takes an investment to double.</span></a><a class="calc-card" href="ear-calculator.html"><strong>EAR Calculator</strong><span>Effective annual rate from a nominal rate and compounding.</span></a><a class="calc-card" href="nominal-interest-rate-calculator.html"><strong>Nominal Interest Rate Calculator</strong><span>Nominal rate from an effective annual rate.</span></a><a class="calc-card" href="periodic-interest-rate-calculator.html"><strong>Periodic Interest Rate Calculator</strong><span>The rate charged per compounding period.</span></a><a class="calc-card" href="apr-calculator.html"><strong>APR Calculator</strong><span>The true annual cost of a loan, including fees.</span></a><a class="calc-card" href="profit-margin-calculator.html"><strong>Profit Margin Calculator</strong><span>Profit and profit margin from revenue and cost.</span></a><a class="calc-card" href="markup-calculator.html"><strong>Markup Calculator</strong><span>Markup amount and percentage from cost and price.</span></a><a class="calc-card" href="sale-price-discount-calculator.html"><strong>Sale Price &amp; Discount Calculator</strong><span>Sale price and savings from an original price and discount.</span></a><a class="calc-card" href="break-even-point-calculator.html"><strong>Break-Even Point Calculator</strong><span>Units and revenue needed to cover fixed costs.</span></a><a class="calc-card" href="bid-ask-spread-calculator.html"><strong>Bid-Ask Spread Calculator</strong><span>The spread between a bid and ask price.</span></a><a class="calc-card" href="cd-calculator.html"><strong>CD Calculator</strong><span>Maturity value and interest on a certificate of deposit.</span></a><a class="calc-card" href="retirement-savings-drawdown-calculator.html"><strong>Retirement Savings Drawdown Calculator</strong><span>How long savings last with regular withdrawals.</span></a><a class="calc-card" href="federal-income-tax-estimator.html"><strong>Federal Income Tax Estimator</strong><span>A 2026 federal income tax estimate by filing status.</span></a><a class="calc-card" href="property-tax-calculator.html"><strong>Property Tax Calculator</strong><span>Annual property tax from assessed value and tax rate.</span></a><a class="calc-card" href="checkbook-balance-calculator.html"><strong>Checkbook Balance Calculator</strong><span>Ending balance from deposits and withdrawals.</span></a><a class="calc-card" href="numbers-to-words-converter.html"><strong>Numbers to Words Converter</strong><span>Spell out a dollar amount, for writing checks.</span></a><a class="calc-card" href="cash-money-counter.html"><strong>Cash/Money Counter</strong><span>Total value of a stack of bills and coins.</span></a><a class="calc-card" href="credit-card-payoff-calculator.html"><strong>Credit Card Payoff Calculator</strong><span>Months and interest to pay off a balance.</span></a><a class="calc-card" href="debt-consolidation-calculator.html"><strong>Debt Consolidation Calculator</strong><span>Compare a consolidation loan to your current rate.</span></a></div>
+    <p class="cat-more"><a href="financial-business-calculators.html">More financial &amp; business calculators &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These results are estimates for planning only and are not financial, tax, or accounting advice. Confirm the numbers with a licensed accountant or financial professional before you decide.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a></p>
+  <p>Free online calculators. No sign-up, no app.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="about.html">About &amp; Contact</a></p>
+</footer>
+
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name your project <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Equipment purchase, Q3 forecast" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+    <button type="button" class="sd-clear" id="sd-clear">Start a new sheet with only this calculator</button>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script>
+window.CP_CALC = { id: "profit-goal", title: "Profit Goal Calculator", label: "Result", calc: function (v) {
+var H = window.CPH, R = function (rows, total, note) { return { rows: rows, total: total, note: note || "" }; };
+var m=v.margin/100;if(m>=1){return {error:'Desired margin must be less than 100%.'};}var price=v.cost/(1-m);return R([['Cost',v.cost,'$'],['Desired margin',v.margin,'%']],['Required selling price',price,'$']);
+} };
+</script>
+<script src="calc.js"></script>
+</body>
+</html>
