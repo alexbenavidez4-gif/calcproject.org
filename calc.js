@@ -200,6 +200,20 @@ var CPCore = (function () {
     if (used) saveToSheet();
   }
 
+  // ---- Pick metric or imperial for a first-time visitor ----
+  function guessMetric() {
+    try {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var IMP_TZ = /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Adak|Menominee|Nome|Sitka|Yakutat|Metlakatla|Indiana|Kentucky|North_Dakota|Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Nipigon|Rainy_River|Swift_Current|Dawson|Dawson_Creek|Fort_Nelson|Cambridge_Bay|Rankin_Inlet|Resolute|Inuvik|Puerto_Rico)|US\/|Canada\/|Pacific\/(Honolulu|Guam|Pago_Pago|Saipan)|Africa\/Monrovia|Asia\/(Yangon|Rangoon))/;
+      if (tz) return !IMP_TZ.test(tz);
+      var lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      var m = /[-_]([A-Za-z]{2})\b/.exec(lang);
+      if (m) return ['US', 'CA', 'LR', 'MM', 'PR', 'GU', 'VI', 'AS', 'MP'].indexOf(m[1].toUpperCase()) === -1;
+    } catch (e) {}
+    return false;
+  }
+
   // ---- Imperial / Metric ----
   function setUnits(next, quiet) {
     if (next === sys) return;
@@ -367,7 +381,13 @@ var CPCore = (function () {
     if ($('save-dialog')) $('save-dialog').addEventListener('click', function (e) { if (e.target.id === 'save-dialog') e.target.close(); });
     window.addEventListener('beforeprint', buildSheet);
     window.addEventListener('afterprint', function () { if (window._origTitle) document.title = window._origTitle; });
-    if (box.querySelector('[data-unit-btn]') && getItem('local', STORE_UNITS) === 'metric') setUnits('metric', true); else calculate();
+    // Units: a visitor's own choice (the Imperial/Metric buttons) always wins. With no saved choice,
+    // open in metric for visitors outside the US and Canada. Uses the browser's time zone, then its
+    // language setting. Nothing is sent anywhere.
+    var hasToggle = !!box.querySelector('[data-unit-btn]');
+    var savedUnits = getItem('local', STORE_UNITS);
+    var wantMetric = savedUnits ? savedUnits === 'metric' : (hasToggle && guessMetric());
+    if (hasToggle && wantMetric) setUnits('metric', true); else calculate();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
