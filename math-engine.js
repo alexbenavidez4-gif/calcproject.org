@@ -1399,6 +1399,253 @@
     return { answers: [{ label: 'Result:', value: cplxStr(re, im) }], steps: steps };
   }
 
+
+  /* ---------- Geometry & Trigonometry ---------- */
+  var GPI = Math.PI;
+
+  function circleFromRadius(v) {
+    var r = v.r;
+    if (!isNum(r) || r <= 0) return err('Enter a radius greater than 0.');
+    var d = 2 * r, c = 2 * GPI * r, a = GPI * r * r;
+    return { answers: [{ label: 'Diameter:', value: fmt(d) }, { label: 'Circumference:', value: fmt(c) }, { label: 'Area:', value: fmt(a) }],
+      steps: ['Diameter = 2 × r = 2 × ' + fmt(r) + ' = ' + fmt(d) + '.', 'Circumference = 2πr = 2 × π × ' + fmt(r) + ' = ' + fmt(c) + '.', 'Area = πr² = π × ' + fmt(r) + '² = ' + fmt(a) + '.'] };
+  }
+  function circleFromDiameter(v) {
+    var d = v.d;
+    if (!isNum(d) || d <= 0) return err('Enter a diameter greater than 0.');
+    var r = d / 2, c = GPI * d, a = GPI * r * r;
+    return { answers: [{ label: 'Radius:', value: fmt(r) }, { label: 'Circumference:', value: fmt(c) }, { label: 'Area:', value: fmt(a) }],
+      steps: ['Radius = diameter ÷ 2 = ' + fmt(d) + ' ÷ 2 = ' + fmt(r) + '.', 'Circumference = πd = π × ' + fmt(d) + ' = ' + fmt(c) + '.', 'Area = πr² = π × ' + fmt(r) + '² = ' + fmt(a) + '.'] };
+  }
+  function circleFromArea(v) {
+    var a = v.a;
+    if (!isNum(a) || a <= 0) return err('Enter an area greater than 0.');
+    var r = Math.sqrt(a / GPI), d = 2 * r, c = 2 * GPI * r;
+    return { answers: [{ label: 'Radius:', value: fmt(r) }, { label: 'Diameter:', value: fmt(d) }, { label: 'Circumference:', value: fmt(c) }],
+      steps: ['Radius = √(area ÷ π) = √(' + fmt(a) + ' ÷ π) = ' + fmt(r) + '.', 'Diameter = 2 × r = ' + fmt(d) + '.', 'Circumference = 2πr = ' + fmt(c) + '.'] };
+  }
+  function circleFromCircumference(v) {
+    var c = v.c;
+    if (!isNum(c) || c <= 0) return err('Enter a circumference greater than 0.');
+    var r = c / (2 * GPI), d = 2 * r, a = GPI * r * r;
+    return { answers: [{ label: 'Radius:', value: fmt(r) }, { label: 'Diameter:', value: fmt(d) }, { label: 'Area:', value: fmt(a) }],
+      steps: ['Radius = circumference ÷ (2π) = ' + fmt(c) + ' ÷ 2π = ' + fmt(r) + '.', 'Diameter = 2 × r = ' + fmt(d) + '.', 'Area = πr² = ' + fmt(a) + '.'] };
+  }
+
+  function sphereCalc(v) {
+    var r = v.r;
+    if (!isNum(r) || r <= 0) return err('Enter a radius greater than 0.');
+    var vol = (4 / 3) * GPI * r * r * r, sa = 4 * GPI * r * r;
+    return { answers: [{ label: 'Volume:', value: fmt(vol) }, { label: 'Surface area:', value: fmt(sa) }],
+      steps: ['Volume = (4/3)πr³ = (4/3) × π × ' + fmt(r) + '³ = ' + fmt(vol) + '.', 'Surface area = 4πr² = 4 × π × ' + fmt(r) + '² = ' + fmt(sa) + '.'] };
+  }
+
+  function cylinderCalc(v) {
+    var r = v.r, h = v.h;
+    if (!isNum(r) || !isNum(h) || r <= 0 || h <= 0) return err('Enter a radius and height, both greater than 0.');
+    var vol = GPI * r * r * h, lateral = 2 * GPI * r * h, total = lateral + 2 * GPI * r * r;
+    return { answers: [{ label: 'Volume:', value: fmt(vol) }, { label: 'Lateral (side) area:', value: fmt(lateral) }, { label: 'Total surface area:', value: fmt(total) }],
+      steps: ['Volume = πr²h = π × ' + fmt(r) + '² × ' + fmt(h) + ' = ' + fmt(vol) + '.', 'Lateral area (the curved side) = 2πrh = ' + fmt(lateral) + '.', 'Total surface area = lateral area + the two circular ends (2πr²) = ' + fmt(lateral) + ' + ' + fmt(2 * GPI * r * r) + ' = ' + fmt(total) + '.'] };
+  }
+
+  function tankHoriz(v) {
+    var d = v.d, l = v.l;
+    if (!isNum(d) || !isNum(l) || d <= 0 || l <= 0) return err('Enter a diameter and length, both greater than 0.');
+    var r = d / 2, vol = GPI * r * r * l;
+    return { answers: [{ label: 'Total volume:', value: fmt(vol) + ' cubic units' }, { label: 'In gallons (US):', value: fmt(vol * 7.48052) }],
+      steps: ['A horizontal tank is a cylinder lying on its side — the full volume is the same as any cylinder: πr²l.', 'Radius = diameter ÷ 2 = ' + fmt(d) + ' ÷ 2 = ' + fmt(r) + '.', 'Volume = π × ' + fmt(r) + '² × ' + fmt(l) + ' = ' + fmt(vol) + ' cubic units.', 'This is the tank\'s full (100% full) capacity; the fill level at a partial depth is not a simple fraction of this for a horizontal tank.'] };
+  }
+  function tankVert(v) {
+    var d = v.d, h = v.h;
+    if (!isNum(d) || !isNum(h) || d <= 0 || h <= 0) return err('Enter a diameter and height, both greater than 0.');
+    var r = d / 2, vol = GPI * r * r * h;
+    return { answers: [{ label: 'Total volume:', value: fmt(vol) + ' cubic units' }, { label: 'In gallons (US):', value: fmt(vol * 7.48052) }],
+      steps: ['A vertical tank stands upright, so its volume is a straightforward cylinder: πr²h.', 'Radius = diameter ÷ 2 = ' + fmt(d) + ' ÷ 2 = ' + fmt(r) + '.', 'Volume = π × ' + fmt(r) + '² × ' + fmt(h) + ' = ' + fmt(vol) + ' cubic units.'] };
+  }
+
+  function coneCalc(v) {
+    var r = v.r, h = v.h;
+    if (!isNum(r) || !isNum(h) || r <= 0 || h <= 0) return err('Enter a radius and height, both greater than 0.');
+    var slant = Math.sqrt(r * r + h * h), vol = (1 / 3) * GPI * r * r * h, lateral = GPI * r * slant, total = lateral + GPI * r * r;
+    return { answers: [{ label: 'Slant height:', value: fmt(slant) }, { label: 'Volume:', value: fmt(vol) }, { label: 'Total surface area:', value: fmt(total) }],
+      steps: ['Slant height = √(r² + h²) = √(' + fmt(r) + '² + ' + fmt(h) + '²) = ' + fmt(slant) + '.', 'Volume = (1/3)πr²h = ' + fmt(vol) + '.', 'Surface area = πr(r + slant height) = π × ' + fmt(r) + ' × (' + fmt(r) + ' + ' + fmt(slant) + ') = ' + fmt(total) + '.'] };
+  }
+
+  function frustumCalc(v) {
+    var r1 = v.r1, r2 = v.r2, h = v.h;
+    if (!isNum(r1) || !isNum(r2) || !isNum(h) || r1 <= 0 || r2 <= 0 || h <= 0) return err('Enter both radii and the height, all greater than 0.');
+    var slant = Math.sqrt((r1 - r2) * (r1 - r2) + h * h);
+    var vol = (1 / 3) * GPI * h * (r1 * r1 + r1 * r2 + r2 * r2);
+    var lateral = GPI * (r1 + r2) * slant, total = lateral + GPI * r1 * r1 + GPI * r2 * r2;
+    return { answers: [{ label: 'Slant height:', value: fmt(slant) }, { label: 'Volume:', value: fmt(vol) }, { label: 'Total surface area:', value: fmt(total) }],
+      steps: ['A frustum is a cone with the tip cut off, leaving two circular faces of radius r1 and r2.', 'Slant height = √((r1 − r2)² + h²) = ' + fmt(slant) + '.', 'Volume = (1/3)πh(r1² + r1r2 + r2²) = ' + fmt(vol) + '.', 'Surface area = π(r1 + r2) × slant height + the two circular ends = ' + fmt(total) + '.'] };
+  }
+
+  function pyramidCalc(v) {
+    var s = v.s, h = v.h;
+    if (!isNum(s) || !isNum(h) || s <= 0 || h <= 0) return err('Enter a base side length and height, both greater than 0.');
+    var vol = (1 / 3) * s * s * h;
+    var slant = Math.sqrt((s / 2) * (s / 2) + h * h);
+    var lateral = 2 * s * slant, total = s * s + lateral;
+    return { answers: [{ label: 'Volume:', value: fmt(vol) }, { label: 'Slant height:', value: fmt(slant) }, { label: 'Total surface area:', value: fmt(total) }],
+      steps: ['Assumes a square base, side s, with the apex centered above it.', 'Volume = (1/3) × base area × height = (1/3) × ' + fmt(s) + '² × ' + fmt(h) + ' = ' + fmt(vol) + '.', 'Slant height = √((s/2)² + h²) = ' + fmt(slant) + '.', 'Surface area = base (s²) + 4 triangular sides (2 × s × slant height) = ' + fmt(s * s) + ' + ' + fmt(lateral) + ' = ' + fmt(total) + '.'] };
+  }
+
+  function rectPrismCalc(v) {
+    var l = v.l, w = v.w, h = v.h;
+    if (!isNum(l) || !isNum(w) || !isNum(h) || l <= 0 || w <= 0 || h <= 0) return err('Enter length, width, and height, all greater than 0.');
+    var vol = l * w * h, sa = 2 * (l * w + l * h + w * h);
+    return { answers: [{ label: 'Volume:', value: fmt(vol) }, { label: 'Surface area:', value: fmt(sa) }],
+      steps: ['Volume = l × w × h = ' + fmt(l) + ' × ' + fmt(w) + ' × ' + fmt(h) + ' = ' + fmt(vol) + '.', 'Surface area = 2(lw + lh + wh) = 2 × (' + fmt(l * w) + ' + ' + fmt(l * h) + ' + ' + fmt(w * h) + ') = ' + fmt(sa) + '.'] };
+  }
+
+  function triPrismCalc(v) {
+    var b = v.b, th = v.th, len = v.len;
+    if (!isNum(b) || !isNum(th) || !isNum(len) || b <= 0 || th <= 0 || len <= 0) return err('Enter the triangle\'s base, height, and the prism length, all greater than 0.');
+    var vol = 0.5 * b * th * len;
+    var leg = Math.sqrt((b / 2) * (b / 2) + th * th);
+    var triPerim = b + 2 * leg, sa = b * th + triPerim * len;
+    return { answers: [{ label: 'Volume:', value: fmt(vol) }, { label: 'Surface area:', value: fmt(sa) + ' (assumes an isosceles triangle)' }],
+      steps: ['Volume = triangle area × prism length = (1/2 × ' + fmt(b) + ' × ' + fmt(th) + ') × ' + fmt(len) + ' = ' + fmt(vol) + '.', 'Assuming the cross-section is an isosceles triangle, each slanted side = √((b/2)² + height²) = ' + fmt(leg) + '.', 'Surface area = the two triangular ends (' + fmt(b * th) + ') + the three rectangular sides (triangle perimeter × length = ' + fmt(triPerim) + ' × ' + fmt(len) + ') = ' + fmt(sa) + '.'] };
+  }
+
+  function capsuleCalc(v) {
+    var r = v.r, h = v.h;
+    if (!isNum(r) || !isNum(h) || r <= 0 || h < 0) return err('Enter a radius greater than 0 and a cylinder height of 0 or more.');
+    var cylVol = GPI * r * r * h, sphVol = (4 / 3) * GPI * r * r * r, vol = cylVol + sphVol;
+    var cylSA = 2 * GPI * r * h, sphSA = 4 * GPI * r * r, sa = cylSA + sphSA;
+    return { answers: [{ label: 'Volume:', value: fmt(vol) }, { label: 'Surface area:', value: fmt(sa) }],
+      steps: ['A capsule is a cylinder with a hemisphere capping each end — the two hemispheres together make one full sphere.', 'Cylinder volume = πr²h = ' + fmt(cylVol) + '. Sphere volume = (4/3)πr³ = ' + fmt(sphVol) + '.', 'Total volume = ' + fmt(cylVol) + ' + ' + fmt(sphVol) + ' = ' + fmt(vol) + '.', 'Total surface area = cylinder side (2πrh = ' + fmt(cylSA) + ') + sphere surface (4πr² = ' + fmt(sphSA) + ') = ' + fmt(sa) + '.'] };
+  }
+
+  function tubeCalc(v) {
+    var R = v.R, r = v.r, l = v.l;
+    if (!isNum(R) || !isNum(r) || !isNum(l) || R <= 0 || r < 0 || l <= 0) return err('Enter an outer radius and length greater than 0, and an inner radius of 0 or more.');
+    if (r >= R) return err('The inner radius must be smaller than the outer radius.');
+    var vol = GPI * (R * R - r * r) * l;
+    return { answers: [{ label: 'Volume (material):', value: fmt(vol) }],
+      steps: ['A tube is a cylinder with a smaller cylinder removed from its center.', 'Volume = π(R² − r²) × length = π × (' + fmt(R) + '² − ' + fmt(r) + '²) × ' + fmt(l) + ' = ' + fmt(vol) + '.'] };
+  }
+
+  function trapezoidCalc(v) {
+    var a = v.a, b = v.b, h = v.h, c = v.c, d = v.d;
+    if (![a, b, h].every(isNum) || a <= 0 || b <= 0 || h <= 0) return err('Enter both parallel sides and the height, all greater than 0.');
+    var area = ((a + b) / 2) * h;
+    var ans = [{ label: 'Area:', value: fmt(area) }];
+    var steps = ['Area = ((a + b) ÷ 2) × h = ((' + fmt(a) + ' + ' + fmt(b) + ') ÷ 2) × ' + fmt(h) + ' = ' + fmt(area) + '.'];
+    if (isNum(c) && isNum(d) && c > 0 && d > 0) {
+      var perim = a + b + c + d;
+      ans.push({ label: 'Perimeter:', value: fmt(perim) });
+      steps.push('Perimeter = a + b + c + d = ' + fmt(a) + ' + ' + fmt(b) + ' + ' + fmt(c) + ' + ' + fmt(d) + ' = ' + fmt(perim) + '.');
+    }
+    return { answers: ans, steps: steps };
+  }
+
+  function parallelogramCalc(v) {
+    var base = v.base, h = v.h, side = v.side;
+    if (!isNum(base) || !isNum(h) || base <= 0 || h <= 0) return err('Enter a base and height, both greater than 0.');
+    var area = base * h;
+    var ans = [{ label: 'Area:', value: fmt(area) }];
+    var steps = ['Area = base × height = ' + fmt(base) + ' × ' + fmt(h) + ' = ' + fmt(area) + '.'];
+    if (isNum(side) && side > 0) {
+      var perim = 2 * (base + side);
+      ans.push({ label: 'Perimeter:', value: fmt(perim) });
+      steps.push('Perimeter = 2 × (base + side) = 2 × (' + fmt(base) + ' + ' + fmt(side) + ') = ' + fmt(perim) + '.');
+    }
+    return { answers: ans, steps: steps };
+  }
+
+  function rhombusCalc(v) {
+    var d1 = v.d1, d2 = v.d2;
+    if (!isNum(d1) || !isNum(d2) || d1 <= 0 || d2 <= 0) return err('Enter both diagonals, greater than 0.');
+    var area = (d1 * d2) / 2, side = Math.sqrt((d1 / 2) * (d1 / 2) + (d2 / 2) * (d2 / 2)), perim = 4 * side;
+    return { answers: [{ label: 'Area:', value: fmt(area) }, { label: 'Side length:', value: fmt(side) }, { label: 'Perimeter:', value: fmt(perim) }],
+      steps: ['Area = (d1 × d2) ÷ 2 = (' + fmt(d1) + ' × ' + fmt(d2) + ') ÷ 2 = ' + fmt(area) + '.', 'The diagonals of a rhombus cross at right angles and bisect each other, so each side = √((d1/2)² + (d2/2)²) = ' + fmt(side) + '.', 'Perimeter = 4 × side = ' + fmt(perim) + '.'] };
+  }
+
+  function regularPolygonCalc(v) {
+    var n = v.n, s = v.s;
+    if (!isNum(n) || !isNum(s) || n < 3 || !Number.isInteger(n) || s <= 0) return err('Enter a whole number of sides (3 or more) and a side length greater than 0.');
+    var perim = n * s;
+    var area = (n * s * s) / (4 * Math.tan(GPI / n));
+    return { answers: [{ label: 'Perimeter:', value: fmt(perim) }, { label: 'Area:', value: fmt(area) }],
+      steps: ['Perimeter = number of sides × side length = ' + n + ' × ' + fmt(s) + ' = ' + fmt(perim) + '.', 'Area = (n × s²) ÷ (4 × tan(π ÷ n)) = (' + n + ' × ' + fmt(s) + '²) ÷ (4 × tan(π ÷ ' + n + ')) = ' + fmt(area) + '.'] };
+  }
+
+  function stadiumCalc(v) {
+    var l = v.l, r = v.r;
+    if (!isNum(l) || !isNum(r) || l <= 0 || r <= 0) return err('Enter the straight length and the end radius, both greater than 0.');
+    var area = l * 2 * r + GPI * r * r, perim = 2 * l + 2 * GPI * r;
+    return { answers: [{ label: 'Area:', value: fmt(area) }, { label: 'Perimeter:', value: fmt(perim) }],
+      steps: ['A stadium shape is a rectangle with a semicircle capping each end (like a running track).', 'Area = rectangle (length × 2r) + the two semicircles (one full circle, πr²) = ' + fmt(l * 2 * r) + ' + ' + fmt(GPI * r * r) + ' = ' + fmt(area) + '.', 'Perimeter = the two straight sides (2 × length) + the two semicircle arcs (one full circumference, 2πr) = ' + fmt(2 * l) + ' + ' + fmt(2 * GPI * r) + ' = ' + fmt(perim) + '.'] };
+  }
+
+  function triangleSSS(v) {
+    var a = v.a, b = v.b, c = v.c;
+    if (![a, b, c].every(isNum) || a <= 0 || b <= 0 || c <= 0) return err('Enter all three side lengths, greater than 0.');
+    if (a + b <= c || a + c <= b || b + c <= a) return err('These three lengths cannot form a triangle — any two sides must add up to more than the third.');
+    var A = Math.acos((b * b + c * c - a * a) / (2 * b * c)) * 180 / GPI;
+    var B = Math.acos((a * a + c * c - b * b) / (2 * a * c)) * 180 / GPI;
+    var C = 180 - A - B;
+    var s = (a + b + c) / 2, area = Math.sqrt(s * (s - a) * (s - b) * (s - c));
+    return { answers: [{ label: 'Angle A (opposite a):', value: fmt(A) + '°' }, { label: 'Angle B (opposite b):', value: fmt(B) + '°' }, { label: 'Angle C (opposite c):', value: fmt(C) + '°' }, { label: 'Area:', value: fmt(area) }],
+      steps: ['With all three sides known, use the Law of Cosines to find each angle: cos(A) = (b² + c² − a²) ÷ (2bc).', 'A = cos⁻¹((' + fmt(b) + '² + ' + fmt(c) + '² − ' + fmt(a) + '²) ÷ (2 × ' + fmt(b) + ' × ' + fmt(c) + ')) = ' + fmt(A) + '°.', 'B = cos⁻¹((' + fmt(a) + '² + ' + fmt(c) + '² − ' + fmt(b) + '²) ÷ (2 × ' + fmt(a) + ' × ' + fmt(c) + ')) = ' + fmt(B) + '°.', 'C = 180° − A − B = ' + fmt(C) + '°.', 'Area (Heron\'s formula): with s = (a+b+c)/2 = ' + fmt(s) + ', area = √(s(s−a)(s−b)(s−c)) = ' + fmt(area) + '.'] };
+  }
+  function triangleSAS(v) {
+    var a = v.a, b = v.b, C = v.C;
+    if (![a, b, C].every(isNum) || a <= 0 || b <= 0 || C <= 0 || C >= 180) return err('Enter both sides (greater than 0) and the included angle (between 0 and 180 degrees).');
+    var Crad = C * GPI / 180;
+    var c = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(Crad));
+    var A = Math.asin((a * Math.sin(Crad)) / c) * 180 / GPI;
+    var B = 180 - C - A;
+    var area = 0.5 * a * b * Math.sin(Crad);
+    return { answers: [{ label: 'Third side (c):', value: fmt(c) }, { label: 'Angle A (opposite a):', value: fmt(A) + '°' }, { label: 'Angle B (opposite b):', value: fmt(B) + '°' }, { label: 'Area:', value: fmt(area) }],
+      steps: ['With two sides and the angle between them, use the Law of Cosines to find the third side: c = √(a² + b² − 2ab·cos(C)).', 'c = √(' + fmt(a) + '² + ' + fmt(b) + '² − 2 × ' + fmt(a) + ' × ' + fmt(b) + ' × cos(' + fmt(C) + '°)) = ' + fmt(c) + '.', 'Then use the Law of Sines to find angle A: sin(A) = (a × sin(C)) ÷ c, so A = ' + fmt(A) + '°.', 'B = 180° − C − A = ' + fmt(B) + '°.', 'Area = (1/2)ab·sin(C) = ' + fmt(area) + '.'] };
+  }
+
+  function equilateralCalc(v) {
+    var s = v.s;
+    if (!isNum(s) || s <= 0) return err('Enter a side length greater than 0.');
+    var h = s * Math.sqrt(3) / 2, area = (Math.sqrt(3) / 4) * s * s, perim = 3 * s;
+    return { answers: [{ label: 'Height:', value: fmt(h) }, { label: 'Area:', value: fmt(area) }, { label: 'Perimeter:', value: fmt(perim) }],
+      steps: ['All three sides and angles are equal (each angle is 60°).', 'Height = s × (√3 ÷ 2) = ' + fmt(s) + ' × ' + fmt(Math.sqrt(3) / 2) + ' = ' + fmt(h) + '.', 'Area = (√3 ÷ 4) × s² = ' + fmt(area) + '.', 'Perimeter = 3 × s = ' + fmt(perim) + '.'] };
+  }
+
+  function isoscelesCalc(v) {
+    var b = v.b, a = v.a;
+    if (!isNum(b) || !isNum(a) || b <= 0 || a <= 0) return err('Enter the base and the length of the two equal sides, both greater than 0.');
+    if (a <= b / 2) return err('The equal sides must be longer than half the base, or this triangle can\'t close.');
+    var h = Math.sqrt(a * a - (b / 2) * (b / 2)), area = 0.5 * b * h, perim = b + 2 * a;
+    return { answers: [{ label: 'Height:', value: fmt(h) }, { label: 'Area:', value: fmt(area) }, { label: 'Perimeter:', value: fmt(perim) }],
+      steps: ['The height splits the base in half and forms a right triangle with the equal side as the hypotenuse.', 'Height = √(a² − (b/2)²) = √(' + fmt(a) + '² − ' + fmt(b / 2) + '²) = ' + fmt(h) + '.', 'Area = (1/2) × base × height = ' + fmt(area) + '.', 'Perimeter = base + 2 × equal side = ' + fmt(b) + ' + 2 × ' + fmt(a) + ' = ' + fmt(perim) + '.'] };
+  }
+
+  function distance2D(v) {
+    if (![v.x1, v.y1, v.x2, v.y2].every(isNum)) return err('Enter both points\' x and y coordinates.');
+    var dx = v.x2 - v.x1, dy = v.y2 - v.y1, dist = Math.sqrt(dx * dx + dy * dy);
+    return { answers: [{ label: 'Distance:', value: fmt(dist) }],
+      steps: ['Distance = √((x2 − x1)² + (y2 − y1)²) = √((' + fmt(dx) + ')² + (' + fmt(dy) + ')²) = ' + fmt(dist) + '.'] };
+  }
+  function distance3D(v) {
+    if (![v.x1, v.y1, v.z1, v.x2, v.y2, v.z2].every(isNum)) return err('Enter both points\' x, y, and z coordinates.');
+    var dx = v.x2 - v.x1, dy = v.y2 - v.y1, dz = v.z2 - v.z1, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    return { answers: [{ label: 'Distance:', value: fmt(dist) }],
+      steps: ['Distance = √((x2 − x1)² + (y2 − y1)² + (z2 − z1)²) = √((' + fmt(dx) + ')² + (' + fmt(dy) + ')² + (' + fmt(dz) + ')²) = ' + fmt(dist) + '.'] };
+  }
+
+  function midpoint2D(v) {
+    if (![v.x1, v.y1, v.x2, v.y2].every(isNum)) return err('Enter both points\' x and y coordinates.');
+    var mx = (v.x1 + v.x2) / 2, my = (v.y1 + v.y2) / 2;
+    return { answers: [{ label: 'Midpoint:', value: '(' + fmt(mx) + ', ' + fmt(my) + ')' }],
+      steps: ['Midpoint = ((x1 + x2) ÷ 2, (y1 + y2) ÷ 2) = ((' + fmt(v.x1) + ' + ' + fmt(v.x2) + ') ÷ 2, (' + fmt(v.y1) + ' + ' + fmt(v.y2) + ') ÷ 2) = (' + fmt(mx) + ', ' + fmt(my) + ').'] };
+  }
+  function midpoint3D(v) {
+    if (![v.x1, v.y1, v.z1, v.x2, v.y2, v.z2].every(isNum)) return err('Enter both points\' x, y, and z coordinates.');
+    var mx = (v.x1 + v.x2) / 2, my = (v.y1 + v.y2) / 2, mz = (v.z1 + v.z2) / 2;
+    return { answers: [{ label: 'Midpoint:', value: '(' + fmt(mx) + ', ' + fmt(my) + ', ' + fmt(mz) + ')' }],
+      steps: ['Midpoint = ((x1+x2)÷2, (y1+y2)÷2, (z1+z2)÷2) = (' + fmt(mx) + ', ' + fmt(my) + ', ' + fmt(mz) + ').'] };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -1407,7 +1654,8 @@
     derivative: derivative, integral: integral,
     inflationCpi: inflationCpi, inflationRate: inflationRate, cToF: cToF, fToC: fToC, timeCalc: timeCalc, hoursShift: hoursShift, hoursWeek: hoursWeek, parseClock: parseClock, minToDec: minToDec, hmToDec: hmToDec, decToHm: decToHm,
     toRoman: toRoman, fromRoman: fromRoman, primeFactorization: primeFactorization, primeCheck: primeCheck, factorialCalc: factorialCalc, permCalc: permCalc, combCalc: combCalc, moduloCalc: moduloCalc, fibonacciCalc: fibonacciCalc, sciStdToSci: sciStdToSci, sciPartsToStd: sciPartsToStd, roundingCalc: roundingCalc, sigFigsCalc: sigFigsCalc, simplifyFrac: simplifyFrac, ratioSimplify: ratioSimplify,
-    longDivision: longDivision, longMultiplication: longMultiplication, mixedNumCalc: mixedNumCalc, fracToDec: fracToDec, decToFrac: decToFrac, fracToPercent: fracToPercent, percentToFrac: percentToFrac, proportionSolve: proportionSolve, factorQuadratic: factorQuadratic, exponentsCalc: exponentsCalc, rootsCalc: rootsCalc, logCalc: logCalc, foilCalc: foilCalc, completeSquare: completeSquare, systemSolve: systemSolve, matrix2Add: matrix2Add, matrix2Sub: matrix2Sub, matrix2Mul: matrix2Mul, matrix2Det: matrix2Det, complexAdd: complexAdd, complexSub: complexSub, complexMul: complexMul, complexDiv: complexDiv
+    longDivision: longDivision, longMultiplication: longMultiplication, mixedNumCalc: mixedNumCalc, fracToDec: fracToDec, decToFrac: decToFrac, fracToPercent: fracToPercent, percentToFrac: percentToFrac, proportionSolve: proportionSolve, factorQuadratic: factorQuadratic, exponentsCalc: exponentsCalc, rootsCalc: rootsCalc, logCalc: logCalc, foilCalc: foilCalc, completeSquare: completeSquare, systemSolve: systemSolve, matrix2Add: matrix2Add, matrix2Sub: matrix2Sub, matrix2Mul: matrix2Mul, matrix2Det: matrix2Det, complexAdd: complexAdd, complexSub: complexSub, complexMul: complexMul, complexDiv: complexDiv,
+    circleFromRadius: circleFromRadius, circleFromDiameter: circleFromDiameter, circleFromArea: circleFromArea, circleFromCircumference: circleFromCircumference, sphereCalc: sphereCalc, cylinderCalc: cylinderCalc, tankHoriz: tankHoriz, tankVert: tankVert, coneCalc: coneCalc, frustumCalc: frustumCalc, pyramidCalc: pyramidCalc, rectPrismCalc: rectPrismCalc, triPrismCalc: triPrismCalc, capsuleCalc: capsuleCalc, tubeCalc: tubeCalc, trapezoidCalc: trapezoidCalc, parallelogramCalc: parallelogramCalc, rhombusCalc: rhombusCalc, regularPolygonCalc: regularPolygonCalc, stadiumCalc: stadiumCalc, triangleSSS: triangleSSS, triangleSAS: triangleSAS, equilateralCalc: equilateralCalc, isoscelesCalc: isoscelesCalc, distance2D: distance2D, distance3D: distance3D, midpoint2D: midpoint2D, midpoint3D: midpoint3D
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

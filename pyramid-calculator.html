@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pyramid Calculator: Volume &amp; Surface Area (Square Base)</title>
+<meta name="description" content="Free pyramid calculator for a square-based pyramid. Find the volume, slant height, and surface area, with the steps shown.">
+<link rel="canonical" href="https://calcproject.org/pyramid-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Pyramid Calculator: Volume &amp; Surface Area (Square Base)">
+<meta property="og:description" content="Free pyramid calculator for a square-based pyramid. Find the volume, slant height, and surface area, with the steps shown.">
+<meta property="og:url" content="https://calcproject.org/pyramid-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pyramid Calculator", "url": "https://calcproject.org/pyramid-calculator.html", "description": "Free pyramid calculator for a square-based pyramid. Find the volume, slant height, and surface area, with the steps shown.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Math Tools", "item": "https://calcproject.org/math-tools.html"}, {"@type": "ListItem", "position": 3, "name": "Pyramid Calculator", "item": "https://calcproject.org/pyramid-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this work for a pyramid with a non-square base?", "acceptedAnswer": {"@type": "Answer", "text": "No &mdash; this calculator assumes a square base with the apex centered directly above its middle, like the Great Pyramid of Giza."}}, {"@type": "Question", "name": "What's the volume formula?", "acceptedAnswer": {"@type": "Answer", "text": "Volume = (1/3) &times; base area &times; height, the same idea as a cone but with a square base instead of a circle."}}, {"@type": "Question", "name": "What's slant height here?", "acceptedAnswer": {"@type": "Answer", "text": "The distance from the apex straight down the middle of one triangular face to the midpoint of that face's base edge."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="math-tools.html">Math Tools</a> &rsaquo; <span>Pyramid Calculator</span></nav>
+  <span class="eyebrow">Math &middot; Every step shown</span>
+  <h1>Pyramid Calculator</h1>
+  <p class="lead">Find the volume and surface area of a square-based pyramid from its base side and height.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="pyramid" data-tid="pyramid">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: 3D geometry</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="pyramid-p-s">Base side length</label><input type="number" id="pyramid-p-s" data-f="s" step="any" value="6" autocomplete="off"></div><div class="field"><label for="pyramid-p-h">Height (straight up from the center)</label><input type="number" id="pyramid-p-h" data-f="h" step="any" value="4" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p>Assumes a square base with the apex centered above it. Volume = (1/3) &times; s&sup2; &times; h. Slant height = &radic;((s/2)&sup2; + h&sup2;). Surface area = s&sup2; + 4 triangular faces.</p><p>Example: base side 6, height 4 gives a volume of 48, a slant height of 5, and a surface area of 96.</p><p><strong>Does this work for a pyramid with a non-square base?</strong><br>No &mdash; this calculator assumes a square base with the apex centered directly above its middle, like the Great Pyramid of Giza.</p><p><strong>What's the volume formula?</strong><br>Volume = (1/3) &times; base area &times; height, the same idea as a cone but with a square base instead of a circle.</p><p><strong>What's slant height here?</strong><br>The distance from the apex straight down the middle of one triangular face to the midpoint of that face's base edge.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More math calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="roman-numeral-converter.html"><strong>Roman Numeral Converter</strong><span>Convert between numbers and Roman numerals, both ways.</span></a><a class="calc-card" href="prime-factorization-calculator.html"><strong>Prime Factorization Calculator</strong><span>Break a number down into its prime factors.</span></a><a class="calc-card" href="prime-number-calculator.html"><strong>Prime Number Calculator</strong><span>Check whether a number is prime.</span></a><a class="calc-card" href="factorial-calculator.html"><strong>Factorial Calculator</strong><span>Multiply a number by every whole number below it.</span></a><a class="calc-card" href="permutations-combinations-calculator.html"><strong>Permutations &amp; Combinations Calculator</strong><span>Count arrangements or selections from a group.</span></a><a class="calc-card" href="modulo-calculator.html"><strong>Modulo Calculator</strong><span>The remainder after division.</span></a><a class="calc-card" href="fibonacci-calculator.html"><strong>Fibonacci Sequence Calculator</strong><span>Find any term in the Fibonacci sequence.</span></a><a class="calc-card" href="scientific-notation-calculator.html"><strong>Scientific Notation Calculator</strong><span>Convert between standard and scientific notation.</span></a></div>
+    <p class="cat-more"><a href="math-tools.html#snap">Snap a photo of a problem &rarr;</a> &nbsp; <a href="math-tools.html">All math tools &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer, so you can learn the steps and check your own work. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="about.html">About &amp; Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>
