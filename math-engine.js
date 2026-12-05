@@ -1840,6 +1840,316 @@
       steps: ['Convert to a z-score: (' + fmt(x) + ' − ' + fmt(mean) + ') ÷ ' + fmt(sd) + ' = ' + fmt(z) + '.', 'Look up (or compute) the area under the normal curve to the left of that z-score: ' + fmt(below * 100) + '%.', 'The area to the right is the rest: 100% − ' + fmt(below * 100) + '% = ' + fmt(above * 100) + '%.'] };
   }
 
+
+  /* ---------- Physics & Chemistry ---------- */
+  var ATOMIC_WEIGHTS = {
+    H:1.008,He:4.0026,Li:6.94,Be:9.0122,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.180,
+    Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.948,K:39.098,Ca:40.078,
+    Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,
+    Ga:69.723,Ge:72.630,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,
+    Nb:92.906,Mo:95.95,Tc:98,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,
+    Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,
+    Pm:145,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,
+    Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,
+    Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,
+    Pa:231.04,U:238.03,Np:237,Pu:244,Am:243,Cm:247,Bk:247,Cf:251,Es:252,Fm:257,
+    Md:258,No:259,Lr:262,Rf:267,Db:268,Sg:271,Bh:272,Hs:270,Mt:276,Ds:281,
+    Rg:280,Cn:285,Nh:286,Fl:289,Mc:290,Lv:293,Ts:294,Og:294
+  };
+  function parseFormula(s) {
+    s = String(s || '').replace(/\s+/g, '');
+    var i = 0;
+    function parseGroup() {
+      var counts = {};
+      while (i < s.length && s[i] !== ')') {
+        if (s[i] === '(' || s[i] === '[') {
+          i++;
+          var inner = parseGroup();
+          if (i >= s.length || (s[i] !== ')' && s[i] !== ']')) throw new Error('mismatched parentheses');
+          i++;
+          var numStart = i;
+          while (i < s.length && /[0-9]/.test(s[i])) i++;
+          var mult = numStart === i ? 1 : parseInt(s.slice(numStart, i), 10);
+          for (var el in inner) counts[el] = (counts[el] || 0) + inner[el] * mult;
+        } else {
+          var m = /^[A-Z][a-z]?/.exec(s.slice(i));
+          if (!m) throw new Error('unrecognized character "' + s[i] + '"');
+          var el2 = m[0];
+          if (!ATOMIC_WEIGHTS.hasOwnProperty(el2)) throw new Error('"' + el2 + '" is not a known element symbol');
+          i += el2.length;
+          var numStart2 = i;
+          while (i < s.length && /[0-9]/.test(s[i])) i++;
+          var cnt = numStart2 === i ? 1 : parseInt(s.slice(numStart2, i), 10);
+          counts[el2] = (counts[el2] || 0) + cnt;
+        }
+      }
+      return counts;
+    }
+    if (!s) throw new Error('empty formula');
+    var counts = parseGroup();
+    if (i !== s.length) throw new Error('unexpected character at position ' + (i + 1));
+    return counts;
+  }
+
+  function molecularWeightCalc(v) {
+    var counts;
+    try { counts = parseFormula(v.formula); } catch (e) { return err('Could not read that formula: ' + e.message + '. Use element symbols with capital first letters, like Ca(OH)2 or C6H12O6.'); }
+    var els = Object.keys(counts);
+    if (!els.length) return err('Enter a chemical formula, like H2O or C6H12O6.');
+    var total = 0, parts = [];
+    els.forEach(function (el) {
+      var w = ATOMIC_WEIGHTS[el] * counts[el];
+      total += w;
+      parts.push(el + ': ' + fmt(ATOMIC_WEIGHTS[el]) + ' × ' + counts[el] + ' = ' + fmt(w));
+    });
+    return { answers: [{ label: 'Molecular weight:', value: fmt(total) + ' g/mol' }],
+      steps: ['Add up the atomic weight of each element, times how many atoms of it appear.'].concat(parts).concat(['Total = ' + fmt(total) + ' g/mol.']) };
+  }
+
+  function densityCalc_density(v) {
+    var m = v.mass, vol = v.volume;
+    if (!isNum(m) || !isNum(vol) || vol <= 0) return err('Enter a mass and a volume greater than 0.');
+    var d = m / vol;
+    return { answers: [{ label: 'Density:', value: fmt(d) + ' kg/m³' }], steps: ['Density = mass ÷ volume = ' + fmt(m) + ' ÷ ' + fmt(vol) + ' = ' + fmt(d) + ' kg/m³.'] };
+  }
+  function densityCalc_mass(v) {
+    var d = v.density, vol = v.volume;
+    if (!isNum(d) || !isNum(vol) || vol <= 0) return err('Enter a density and a volume greater than 0.');
+    var m = d * vol;
+    return { answers: [{ label: 'Mass:', value: fmt(m) + ' kg' }], steps: ['Mass = density × volume = ' + fmt(d) + ' × ' + fmt(vol) + ' = ' + fmt(m) + ' kg.'] };
+  }
+  function densityCalc_volume(v) {
+    var d = v.density, m = v.mass;
+    if (!isNum(d) || !isNum(m) || d <= 0) return err('Enter a mass and a density greater than 0.');
+    var vol = m / d;
+    return { answers: [{ label: 'Volume:', value: fmt(vol) + ' m³' }], steps: ['Volume = mass ÷ density = ' + fmt(m) + ' ÷ ' + fmt(d) + ' = ' + fmt(vol) + ' m³.'] };
+  }
+
+  function molarityCalc_m(v) {
+    var mol = v.moles, vol = v.volume;
+    if (!isNum(mol) || !isNum(vol) || vol <= 0) return err('Enter the moles of solute and a volume greater than 0.');
+    var M = mol / vol;
+    return { answers: [{ label: 'Molarity:', value: fmt(M) + ' mol/L' }], steps: ['Molarity = moles of solute ÷ liters of solution = ' + fmt(mol) + ' ÷ ' + fmt(vol) + ' = ' + fmt(M) + ' mol/L.'] };
+  }
+  function molarityCalc_moles(v) {
+    var M = v.molarity, vol = v.volume;
+    if (!isNum(M) || !isNum(vol) || vol < 0) return err('Enter a molarity and a volume (0 or more).');
+    var mol = M * vol;
+    return { answers: [{ label: 'Moles of solute:', value: fmt(mol) + ' mol' }], steps: ['Moles = molarity × liters of solution = ' + fmt(M) + ' × ' + fmt(vol) + ' = ' + fmt(mol) + ' mol.'] };
+  }
+  function molarityCalc_volume(v) {
+    var M = v.molarity, mol = v.moles;
+    if (!isNum(M) || !isNum(mol) || M <= 0) return err('Enter the moles of solute and a molarity greater than 0.');
+    var vol = mol / M;
+    return { answers: [{ label: 'Volume of solution:', value: fmt(vol) + ' L' }], steps: ['Volume = moles of solute ÷ molarity = ' + fmt(mol) + ' ÷ ' + fmt(M) + ' = ' + fmt(vol) + ' L.'] };
+  }
+
+  function speedCalc(v) {
+    var d = v.distance, t = v.time;
+    if (!isNum(d) || !isNum(t) || t <= 0) return err('Enter a distance and a time greater than 0.');
+    var s = d / t;
+    return { answers: [{ label: 'Speed:', value: fmt(s) + ' m/s' }], steps: ['Speed = distance ÷ time = ' + fmt(d) + ' ÷ ' + fmt(t) + ' = ' + fmt(s) + ' m/s.'] };
+  }
+  function distanceCalc(v) {
+    var s = v.speed, t = v.time;
+    if (!isNum(s) || !isNum(t) || t < 0) return err('Enter a speed and a time (0 or more).');
+    var d = s * t;
+    return { answers: [{ label: 'Distance:', value: fmt(d) + ' m' }], steps: ['Distance = speed × time = ' + fmt(s) + ' × ' + fmt(t) + ' = ' + fmt(d) + ' m.'] };
+  }
+  function timeFromSpeedCalc(v) {
+    var d = v.distance, s = v.speed;
+    if (!isNum(d) || !isNum(s) || s <= 0) return err('Enter a distance and a speed greater than 0.');
+    var t = d / s;
+    return { answers: [{ label: 'Time:', value: fmt(t) + ' s' }], steps: ['Time = distance ÷ speed = ' + fmt(d) + ' ÷ ' + fmt(s) + ' = ' + fmt(t) + ' s.'] };
+  }
+
+  function velocityCalc(v) {
+    var u = v.u, a = v.a, t = v.t;
+    if (!isNum(u) || !isNum(a) || !isNum(t)) return err('Enter the initial velocity, acceleration, and time.');
+    var vf = u + a * t;
+    return { answers: [{ label: 'Final velocity:', value: fmt(vf) + ' m/s' }], steps: ['Final velocity = initial velocity + acceleration × time = ' + fmt(u) + ' + ' + fmt(a) + ' × ' + fmt(t) + ' = ' + fmt(vf) + ' m/s.'] };
+  }
+
+  function accelerationCalc(v) {
+    var u = v.u, vf = v.v, t = v.t;
+    if (!isNum(u) || !isNum(vf) || !isNum(t) || t <= 0) return err('Enter the initial velocity, final velocity, and a time greater than 0.');
+    var a = (vf - u) / t;
+    return { answers: [{ label: 'Acceleration:', value: fmt(a) + ' m/s²' }], steps: ['Acceleration = (final velocity − initial velocity) ÷ time = (' + fmt(vf) + ' − ' + fmt(u) + ') ÷ ' + fmt(t) + ' = ' + fmt(a) + ' m/s².'] };
+  }
+
+  function forceCalc_f(v) {
+    var m = v.mass, a = v.a;
+    if (!isNum(m) || !isNum(a)) return err('Enter a mass and an acceleration.');
+    var f = m * a;
+    return { answers: [{ label: 'Force:', value: fmt(f) + ' N' }], steps: ['Force = mass × acceleration = ' + fmt(m) + ' × ' + fmt(a) + ' = ' + fmt(f) + ' N.'] };
+  }
+  function forceCalc_m(v) {
+    var f = v.force, a = v.a;
+    if (!isNum(f) || !isNum(a) || a === 0) return err('Enter a force and an acceleration that is not 0.');
+    var m = f / a;
+    return { answers: [{ label: 'Mass:', value: fmt(m) + ' kg' }], steps: ['Mass = force ÷ acceleration = ' + fmt(f) + ' ÷ ' + fmt(a) + ' = ' + fmt(m) + ' kg.'] };
+  }
+  function forceCalc_a(v) {
+    var f = v.force, m = v.mass;
+    if (!isNum(f) || !isNum(m) || m <= 0) return err('Enter a force and a mass greater than 0.');
+    var a = f / m;
+    return { answers: [{ label: 'Acceleration:', value: fmt(a) + ' m/s²' }], steps: ['Acceleration = force ÷ mass = ' + fmt(f) + ' ÷ ' + fmt(m) + ' = ' + fmt(a) + ' m/s².'] };
+  }
+
+  function momentumCalc_p(v) {
+    var m = v.mass, vel = v.v;
+    if (!isNum(m) || !isNum(vel)) return err('Enter a mass and a velocity.');
+    var p = m * vel;
+    return { answers: [{ label: 'Momentum:', value: fmt(p) + ' kg·m/s' }], steps: ['Momentum = mass × velocity = ' + fmt(m) + ' × ' + fmt(vel) + ' = ' + fmt(p) + ' kg·m/s.'] };
+  }
+  function momentumCalc_m(v) {
+    var p = v.momentum, vel = v.v;
+    if (!isNum(p) || !isNum(vel) || vel === 0) return err('Enter a momentum and a velocity that is not 0.');
+    var m = p / vel;
+    return { answers: [{ label: 'Mass:', value: fmt(m) + ' kg' }], steps: ['Mass = momentum ÷ velocity = ' + fmt(p) + ' ÷ ' + fmt(vel) + ' = ' + fmt(m) + ' kg.'] };
+  }
+  function momentumCalc_v(v) {
+    var p = v.momentum, m = v.mass;
+    if (!isNum(p) || !isNum(m) || m <= 0) return err('Enter a momentum and a mass greater than 0.');
+    var vel = p / m;
+    return { answers: [{ label: 'Velocity:', value: fmt(vel) + ' m/s' }], steps: ['Velocity = momentum ÷ mass = ' + fmt(p) + ' ÷ ' + fmt(m) + ' = ' + fmt(vel) + ' m/s.'] };
+  }
+
+  function kineticEnergyCalc_ke(v) {
+    var m = v.mass, vel = v.v;
+    if (!isNum(m) || !isNum(vel) || m < 0) return err('Enter a mass (0 or more) and a velocity.');
+    var ke = 0.5 * m * vel * vel;
+    return { answers: [{ label: 'Kinetic energy:', value: fmt(ke) + ' J' }], steps: ['Kinetic energy = ½ × mass × velocity² = ½ × ' + fmt(m) + ' × ' + fmt(vel) + '² = ' + fmt(ke) + ' J.'] };
+  }
+  function kineticEnergyCalc_m(v) {
+    var ke = v.ke, vel = v.v;
+    if (!isNum(ke) || !isNum(vel) || vel === 0 || ke < 0) return err('Enter a kinetic energy (0 or more) and a velocity that is not 0.');
+    var m = 2 * ke / (vel * vel);
+    return { answers: [{ label: 'Mass:', value: fmt(m) + ' kg' }], steps: ['Mass = 2 × kinetic energy ÷ velocity² = 2 × ' + fmt(ke) + ' ÷ ' + fmt(vel) + '² = ' + fmt(m) + ' kg.'] };
+  }
+  function kineticEnergyCalc_v(v) {
+    var ke = v.ke, m = v.mass;
+    if (!isNum(ke) || !isNum(m) || m <= 0 || ke < 0) return err('Enter a kinetic energy (0 or more) and a mass greater than 0.');
+    var vel = Math.sqrt(2 * ke / m);
+    return { answers: [{ label: 'Speed:', value: fmt(vel) + ' m/s' }], steps: ['Speed = √(2 × kinetic energy ÷ mass) = √(2 × ' + fmt(ke) + ' ÷ ' + fmt(m) + ') = ' + fmt(vel) + ' m/s.'] };
+  }
+
+  function potentialEnergyCalc_pe(v) {
+    var m = v.mass, h = v.h, g = isNum(v.g) ? v.g : 9.80665;
+    if (!isNum(m) || !isNum(h)) return err('Enter a mass and a height.');
+    var pe = m * g * h;
+    return { answers: [{ label: 'Potential energy:', value: fmt(pe) + ' J' }], steps: ['Potential energy = mass × gravity × height = ' + fmt(m) + ' × ' + fmt(g) + ' × ' + fmt(h) + ' = ' + fmt(pe) + ' J.'] };
+  }
+  function potentialEnergyCalc_m(v) {
+    var pe = v.pe, h = v.h, g = isNum(v.g) ? v.g : 9.80665;
+    if (!isNum(pe) || !isNum(h) || h === 0) return err('Enter a potential energy and a height that is not 0.');
+    var m = pe / (g * h);
+    return { answers: [{ label: 'Mass:', value: fmt(m) + ' kg' }], steps: ['Mass = potential energy ÷ (gravity × height) = ' + fmt(pe) + ' ÷ (' + fmt(g) + ' × ' + fmt(h) + ') = ' + fmt(m) + ' kg.'] };
+  }
+  function potentialEnergyCalc_h(v) {
+    var pe = v.pe, m = v.mass, g = isNum(v.g) ? v.g : 9.80665;
+    if (!isNum(pe) || !isNum(m) || m <= 0) return err('Enter a potential energy and a mass greater than 0.');
+    var h = pe / (g * m);
+    return { answers: [{ label: 'Height:', value: fmt(h) + ' m' }], steps: ['Height = potential energy ÷ (mass × gravity) = ' + fmt(pe) + ' ÷ (' + fmt(m) + ' × ' + fmt(g) + ') = ' + fmt(h) + ' m.'] };
+  }
+
+  function workCalc(v) {
+    var f = v.force, d = v.d, ang = isNum(v.angle) ? v.angle : 0;
+    if (!isNum(f) || !isNum(d)) return err('Enter a force and a distance.');
+    var rad = ang * Math.PI / 180;
+    var w = f * d * Math.cos(rad);
+    return { answers: [{ label: 'Work:', value: fmt(w) + ' J' }], steps: ['Work = force × distance × cos(angle) = ' + fmt(f) + ' × ' + fmt(d) + ' × cos(' + fmt(ang) + '°) = ' + fmt(w) + ' J.'] };
+  }
+  function powerCalc(v) {
+    var w = v.work, t = v.time;
+    if (!isNum(w) || !isNum(t) || t <= 0) return err('Enter a work (energy) value and a time greater than 0.');
+    var p = w / t;
+    return { answers: [{ label: 'Power:', value: fmt(p) + ' W' }], steps: ['Power = work ÷ time = ' + fmt(w) + ' ÷ ' + fmt(t) + ' = ' + fmt(p) + ' W.'] };
+  }
+
+  function frictionCalc_f(v) {
+    var mu = v.mu, n = v.normal;
+    if (!isNum(mu) || !isNum(n) || mu < 0 || n < 0) return err('Enter a coefficient of friction and a normal force, both 0 or more.');
+    var f = mu * n;
+    return { answers: [{ label: 'Friction force:', value: fmt(f) + ' N' }], steps: ['Friction force = coefficient of friction × normal force = ' + fmt(mu) + ' × ' + fmt(n) + ' = ' + fmt(f) + ' N.'] };
+  }
+  function frictionCalc_mu(v) {
+    var f = v.friction, n = v.normal;
+    if (!isNum(f) || !isNum(n) || n <= 0) return err('Enter a friction force and a normal force greater than 0.');
+    var mu = f / n;
+    return { answers: [{ label: 'Coefficient of friction:', value: fmt(mu) }], steps: ['Coefficient of friction = friction force ÷ normal force = ' + fmt(f) + ' ÷ ' + fmt(n) + ' = ' + fmt(mu) + '.'] };
+  }
+  function frictionCalc_n(v) {
+    var f = v.friction, mu = v.mu;
+    if (!isNum(f) || !isNum(mu) || mu <= 0) return err('Enter a friction force and a coefficient of friction greater than 0.');
+    var n = f / mu;
+    return { answers: [{ label: 'Normal force:', value: fmt(n) + ' N' }], steps: ['Normal force = friction force ÷ coefficient of friction = ' + fmt(f) + ' ÷ ' + fmt(mu) + ' = ' + fmt(n) + ' N.'] };
+  }
+
+  function pressureCalc_p(v) {
+    var f = v.force, a = v.area;
+    if (!isNum(f) || !isNum(a) || a <= 0) return err('Enter a force and an area greater than 0.');
+    var p = f / a;
+    return { answers: [{ label: 'Pressure:', value: fmt(p) + ' Pa' }], steps: ['Pressure = force ÷ area = ' + fmt(f) + ' ÷ ' + fmt(a) + ' = ' + fmt(p) + ' Pa.'] };
+  }
+  function pressureCalc_f(v) {
+    var p = v.pressure, a = v.area;
+    if (!isNum(p) || !isNum(a) || a < 0) return err('Enter a pressure and an area (0 or more).');
+    var f = p * a;
+    return { answers: [{ label: 'Force:', value: fmt(f) + ' N' }], steps: ['Force = pressure × area = ' + fmt(p) + ' × ' + fmt(a) + ' = ' + fmt(f) + ' N.'] };
+  }
+  function pressureCalc_a(v) {
+    var p = v.pressure, f = v.force;
+    if (!isNum(p) || !isNum(f) || p <= 0) return err('Enter a force and a pressure greater than 0.');
+    var a = f / p;
+    return { answers: [{ label: 'Area:', value: fmt(a) + ' m²' }], steps: ['Area = force ÷ pressure = ' + fmt(f) + ' ÷ ' + fmt(p) + ' = ' + fmt(a) + ' m².'] };
+  }
+
+  var GAS_R = 8.314462618;
+  function idealGasCalc_p(v) {
+    var n = v.n, t = v.t, vol = v.v;
+    if (!isNum(n) || !isNum(t) || !isNum(vol) || vol <= 0) return err('Enter moles, temperature (Kelvin), and a volume greater than 0.');
+    var p = n * GAS_R * t / vol;
+    return { answers: [{ label: 'Pressure:', value: fmt(p) + ' Pa' }], steps: ['Ideal gas law: PV = nRT, so P = nRT ÷ V.', 'P = ' + fmt(n) + ' × ' + GAS_R + ' × ' + fmt(t) + ' ÷ ' + fmt(vol) + ' = ' + fmt(p) + ' Pa.'] };
+  }
+  function idealGasCalc_v(v) {
+    var n = v.n, t = v.t, p = v.p;
+    if (!isNum(n) || !isNum(t) || !isNum(p) || p <= 0) return err('Enter moles, temperature (Kelvin), and a pressure greater than 0.');
+    var vol = n * GAS_R * t / p;
+    return { answers: [{ label: 'Volume:', value: fmt(vol) + ' m³' }], steps: ['Ideal gas law: PV = nRT, so V = nRT ÷ P.', 'V = ' + fmt(n) + ' × ' + GAS_R + ' × ' + fmt(t) + ' ÷ ' + fmt(p) + ' = ' + fmt(vol) + ' m³.'] };
+  }
+  function idealGasCalc_n(v) {
+    var p = v.p, vol = v.v, t = v.t;
+    if (!isNum(p) || !isNum(vol) || !isNum(t) || t <= 0) return err('Enter a pressure, a volume, and a temperature (Kelvin) greater than 0.');
+    var n = p * vol / (GAS_R * t);
+    return { answers: [{ label: 'Moles:', value: fmt(n) + ' mol' }], steps: ['Ideal gas law: PV = nRT, so n = PV ÷ RT.', 'n = ' + fmt(p) + ' × ' + fmt(vol) + ' ÷ (' + GAS_R + ' × ' + fmt(t) + ') = ' + fmt(n) + ' mol.'] };
+  }
+  function idealGasCalc_t(v) {
+    var p = v.p, vol = v.v, n = v.n;
+    if (!isNum(p) || !isNum(vol) || !isNum(n) || n <= 0) return err('Enter a pressure, a volume, and an amount of moles greater than 0.');
+    var t = p * vol / (GAS_R * n);
+    return { answers: [{ label: 'Temperature:', value: fmt(t) + ' K' }], steps: ['Ideal gas law: PV = nRT, so T = PV ÷ nR.', 'T = ' + fmt(p) + ' × ' + fmt(vol) + ' ÷ (' + fmt(n) + ' × ' + GAS_R + ') = ' + fmt(t) + ' K.'] };
+  }
+
+  function ohmsLawCalc_v(v) {
+    var i = v.i, r = v.r;
+    if (!isNum(i) || !isNum(r)) return err('Enter a current and a resistance.');
+    var volt = i * r;
+    return { answers: [{ label: 'Voltage:', value: fmt(volt) + ' V' }], steps: ['Voltage = current × resistance = ' + fmt(i) + ' × ' + fmt(r) + ' = ' + fmt(volt) + ' V.'] };
+  }
+  function ohmsLawCalc_i(v) {
+    var volt = v.v, r = v.r;
+    if (!isNum(volt) || !isNum(r) || r <= 0) return err('Enter a voltage and a resistance greater than 0.');
+    var i = volt / r;
+    return { answers: [{ label: 'Current:', value: fmt(i) + ' A' }], steps: ['Current = voltage ÷ resistance = ' + fmt(volt) + ' ÷ ' + fmt(r) + ' = ' + fmt(i) + ' A.'] };
+  }
+  function ohmsLawCalc_r(v) {
+    var volt = v.v, i = v.i;
+    if (!isNum(volt) || !isNum(i) || i === 0) return err('Enter a voltage and a current that is not 0.');
+    var r = volt / i;
+    return { answers: [{ label: 'Resistance:', value: fmt(r) + ' Ω' }], steps: ['Resistance = voltage ÷ current = ' + fmt(volt) + ' ÷ ' + fmt(i) + ' = ' + fmt(r) + ' Ω.'] };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -1850,7 +2160,8 @@
     toRoman: toRoman, fromRoman: fromRoman, primeFactorization: primeFactorization, primeCheck: primeCheck, factorialCalc: factorialCalc, permCalc: permCalc, combCalc: combCalc, moduloCalc: moduloCalc, fibonacciCalc: fibonacciCalc, sciStdToSci: sciStdToSci, sciPartsToStd: sciPartsToStd, roundingCalc: roundingCalc, sigFigsCalc: sigFigsCalc, simplifyFrac: simplifyFrac, ratioSimplify: ratioSimplify,
     longDivision: longDivision, longMultiplication: longMultiplication, mixedNumCalc: mixedNumCalc, fracToDec: fracToDec, decToFrac: decToFrac, fracToPercent: fracToPercent, percentToFrac: percentToFrac, proportionSolve: proportionSolve, factorQuadratic: factorQuadratic, exponentsCalc: exponentsCalc, rootsCalc: rootsCalc, logCalc: logCalc, foilCalc: foilCalc, completeSquare: completeSquare, systemSolve: systemSolve, matrix2Add: matrix2Add, matrix2Sub: matrix2Sub, matrix2Mul: matrix2Mul, matrix2Det: matrix2Det, complexAdd: complexAdd, complexSub: complexSub, complexMul: complexMul, complexDiv: complexDiv,
     circleFromRadius: circleFromRadius, circleFromDiameter: circleFromDiameter, circleFromArea: circleFromArea, circleFromCircumference: circleFromCircumference, sphereCalc: sphereCalc, cylinderCalc: cylinderCalc, tankHoriz: tankHoriz, tankVert: tankVert, coneCalc: coneCalc, frustumCalc: frustumCalc, pyramidCalc: pyramidCalc, rectPrismCalc: rectPrismCalc, triPrismCalc: triPrismCalc, capsuleCalc: capsuleCalc, tubeCalc: tubeCalc, trapezoidCalc: trapezoidCalc, parallelogramCalc: parallelogramCalc, rhombusCalc: rhombusCalc, regularPolygonCalc: regularPolygonCalc, stadiumCalc: stadiumCalc, triangleSSS: triangleSSS, triangleSAS: triangleSAS, equilateralCalc: equilateralCalc, isoscelesCalc: isoscelesCalc, distance2D: distance2D, distance3D: distance3D, midpoint2D: midpoint2D, midpoint3D: midpoint3D,
-    stdDevPop: stdDevPop, stdDevSamp: stdDevSamp, variancePop: variancePop, varianceSamp: varianceSamp, quartilesCalc: quartilesCalc, fiveNumberCalc: fiveNumberCalc, boxPlotCalc: boxPlotCalc, stemLeafCalc: stemLeafCalc, zScoreCalc: zScoreCalc, percentileCalc: percentileCalc, skewKurtCalc: skewKurtCalc, weightedAvgCalc: weightedAvgCalc, geoMeanCalc: geoMeanCalc, harmonicMeanCalc: harmonicMeanCalc, probabilitySingle: probabilitySingle, probabilityCombo: probabilityCombo, binomialCalc: binomialCalc, normalDistCalc: normalDistCalc
+    stdDevPop: stdDevPop, stdDevSamp: stdDevSamp, variancePop: variancePop, varianceSamp: varianceSamp, quartilesCalc: quartilesCalc, fiveNumberCalc: fiveNumberCalc, boxPlotCalc: boxPlotCalc, stemLeafCalc: stemLeafCalc, zScoreCalc: zScoreCalc, percentileCalc: percentileCalc, skewKurtCalc: skewKurtCalc, weightedAvgCalc: weightedAvgCalc, geoMeanCalc: geoMeanCalc, harmonicMeanCalc: harmonicMeanCalc, probabilitySingle: probabilitySingle, probabilityCombo: probabilityCombo, binomialCalc: binomialCalc, normalDistCalc: normalDistCalc,
+    molecularWeightCalc: molecularWeightCalc, densityCalc_density: densityCalc_density, densityCalc_mass: densityCalc_mass, densityCalc_volume: densityCalc_volume, molarityCalc_m: molarityCalc_m, molarityCalc_moles: molarityCalc_moles, molarityCalc_volume: molarityCalc_volume, speedCalc: speedCalc, distanceCalc: distanceCalc, timeFromSpeedCalc: timeFromSpeedCalc, velocityCalc: velocityCalc, accelerationCalc: accelerationCalc, forceCalc_f: forceCalc_f, forceCalc_m: forceCalc_m, forceCalc_a: forceCalc_a, momentumCalc_p: momentumCalc_p, momentumCalc_m: momentumCalc_m, momentumCalc_v: momentumCalc_v, kineticEnergyCalc_ke: kineticEnergyCalc_ke, kineticEnergyCalc_m: kineticEnergyCalc_m, kineticEnergyCalc_v: kineticEnergyCalc_v, potentialEnergyCalc_pe: potentialEnergyCalc_pe, potentialEnergyCalc_m: potentialEnergyCalc_m, potentialEnergyCalc_h: potentialEnergyCalc_h, workCalc: workCalc, powerCalc: powerCalc, frictionCalc_f: frictionCalc_f, frictionCalc_mu: frictionCalc_mu, frictionCalc_n: frictionCalc_n, pressureCalc_p: pressureCalc_p, pressureCalc_f: pressureCalc_f, pressureCalc_a: pressureCalc_a, idealGasCalc_p: idealGasCalc_p, idealGasCalc_v: idealGasCalc_v, idealGasCalc_n: idealGasCalc_n, idealGasCalc_t: idealGasCalc_t, ohmsLawCalc_v: ohmsLawCalc_v, ohmsLawCalc_i: ohmsLawCalc_i, ohmsLawCalc_r: ohmsLawCalc_r
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
