@@ -122,6 +122,12 @@ nav.jump a:hover{border-color:var(--yellow); color:var(--yellow);}
     border:1.5px solid rgba(42,42,40,0.25); border-radius:var(--radius); background:#fff; color:var(--graphite);
   }
 .field input:focus{ outline:2px solid var(--navy); outline-offset:1px; }
+.field textarea{
+    width:100%; padding:10px 12px; font-family:'IBM Plex Mono',monospace; font-size:0.95rem;
+    border:1.5px solid rgba(42,42,40,0.25); border-radius:var(--radius); background:#fff; color:var(--graphite);
+    resize:vertical;
+  }
+.field textarea:focus{ outline:2px solid var(--navy); outline-offset:1px; }
 .field-row{display:flex; gap:12px;}
 .field-row .field{flex:1;}
 .mini-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace;}

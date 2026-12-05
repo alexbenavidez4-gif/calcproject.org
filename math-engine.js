@@ -2303,6 +2303,138 @@
       steps: ["Naegele's rule: due date = first day of last period + 280 days (40 weeks).", 'Last period started ' + fmtDateShort(lmp) + ', so the estimated due date is ' + fmtDateLong(due) + '.' + weeksNote] };
   }
 
+
+  /* ---------- Unit Conversions & Utilities ---------- */
+  var UNIT_LABELS = {
+    speed: { 'm/s': 'm/s', 'km/h': 'km/h', 'mph': 'mph', 'knot': 'knots', 'ft/s': 'ft/s' },
+    weight: { 'kg': 'kilograms', 'g': 'grams', 'mg': 'milligrams', 'lb': 'pounds', 'oz': 'ounces', 'tonne': 'metric tons', 'uston': 'US tons', 'stone': 'stone' },
+    pressure: { 'Pa': 'pascals', 'kPa': 'kilopascals', 'bar': 'bar', 'atm': 'atmospheres', 'psi': 'psi', 'mmHg': 'mmHg', 'torr': 'torr' },
+    energy: { 'J': 'joules', 'kJ': 'kilojoules', 'cal': 'calories', 'kcal': 'kilocalories (food Calories)', 'Wh': 'watt-hours', 'kWh': 'kilowatt-hours', 'BTU': 'BTU' },
+    power: { 'W': 'watts', 'kW': 'kilowatts', 'hp': 'horsepower', 'BTUh': 'BTU/hour' },
+    force: { 'N': 'newtons', 'kN': 'kilonewtons', 'lbf': 'pound-force', 'dyn': 'dynes', 'kgf': 'kilogram-force' },
+    datastorage: { 'bit': 'bits', 'byte': 'bytes', 'KB': 'kilobytes (KiB)', 'MB': 'megabytes (MiB)', 'GB': 'gigabytes (GiB)', 'TB': 'terabytes (TiB)' },
+    bandwidth: { 'bps': 'bits/second', 'Kbps': 'kilobits/second', 'Mbps': 'megabits/second', 'Gbps': 'gigabits/second', 'Bps': 'bytes/second', 'KBps': 'kilobytes/second', 'MBps': 'megabytes/second', 'GBps': 'gigabytes/second' },
+    angle: { 'deg': 'degrees', 'rad': 'radians', 'grad': 'gradians', 'arcmin': 'arcminutes', 'arcsec': 'arcseconds', 'rev': 'revolutions' },
+    cooking: { 'tsp': 'teaspoons', 'tbsp': 'tablespoons', 'cup': 'cups', 'flOz': 'fluid ounces', 'pint': 'pints', 'quart': 'quarts', 'gallon': 'gallons', 'mL': 'milliliters', 'L': 'liters' }
+  };
+  var FACTORS = {
+    speed: { 'm/s': 1, 'km/h': 1 / 3.6, 'mph': 0.44704, 'knot': 0.514444, 'ft/s': 0.3048 },
+    weight: { 'kg': 1, 'g': 0.001, 'mg': 0.000001, 'lb': 0.45359237, 'oz': 0.028349523125, 'tonne': 1000, 'uston': 907.18474, 'stone': 6.35029318 },
+    pressure: { 'Pa': 1, 'kPa': 1000, 'bar': 100000, 'atm': 101325, 'psi': 6894.757293168, 'mmHg': 133.322387415, 'torr': 133.3223684 },
+    energy: { 'J': 1, 'kJ': 1000, 'cal': 4.184, 'kcal': 4184, 'Wh': 3600, 'kWh': 3600000, 'BTU': 1055.05585262 },
+    power: { 'W': 1, 'kW': 1000, 'hp': 745.699871582, 'BTUh': 0.29307107 },
+    force: { 'N': 1, 'kN': 1000, 'lbf': 4.4482216153, 'dyn': 0.00001, 'kgf': 9.80665 },
+    datastorage: { 'bit': 1, 'byte': 8, 'KB': 8 * 1024, 'MB': 8 * 1024 * 1024, 'GB': 8 * 1024 * 1024 * 1024, 'TB': 8 * 1024 * 1024 * 1024 * 1024 },
+    bandwidth: { 'bps': 1, 'Kbps': 1000, 'Mbps': 1e6, 'Gbps': 1e9, 'Bps': 8, 'KBps': 8000, 'MBps': 8e6, 'GBps': 8e9 },
+    angle: { 'deg': 1, 'rad': 180 / Math.PI, 'grad': 0.9, 'arcmin': 1 / 60, 'arcsec': 1 / 3600, 'rev': 360 },
+    cooking: { 'tsp': 4.92892159375, 'tbsp': 14.78676478125, 'cup': 236.5882365, 'flOz': 29.5735295625, 'pint': 473.176473, 'quart': 946.352946, 'gallon': 3785.411784, 'mL': 1, 'L': 1000 }
+  };
+  function convertFactor(category, value, from, to) {
+    var table = FACTORS[category], labels = UNIT_LABELS[category];
+    if (!isNum(value) || !table[from] || !table[to]) return err('Enter a value and choose valid units.');
+    var base = value * table[from];
+    var result = base / table[to];
+    return { answers: [{ label: 'Result:', value: fmt(result) + ' ' + to }],
+      steps: [fmt(value) + ' ' + labels[from] + ' = ' + fmt(result) + ' ' + labels[to] + '.', 'Converted by changing to a common base unit, then dividing by the target unit\'s size.'] };
+  }
+
+  function speedConvert(v) { return convertFactor('speed', v.value, v.from, v.to); }
+  function weightConvert(v) { return convertFactor('weight', v.value, v.from, v.to); }
+  function pressureConvert(v) { return convertFactor('pressure', v.value, v.from, v.to); }
+  function energyConvert(v) { return convertFactor('energy', v.value, v.from, v.to); }
+  function powerConvert(v) { return convertFactor('power', v.value, v.from, v.to); }
+  function forceConvert(v) { return convertFactor('force', v.value, v.from, v.to); }
+  function dataStorageConvert(v) { return convertFactor('datastorage', v.value, v.from, v.to); }
+  function bandwidthConvert(v) { return convertFactor('bandwidth', v.value, v.from, v.to); }
+  function angleConvert(v) { return convertFactor('angle', v.value, v.from, v.to); }
+  function cookingConvert(v) { return convertFactor('cooking', v.value, v.from, v.to); }
+
+  function fuelEconomyConvert(v) {
+    var val = v.value, from = v.from, to = v.to;
+    if (!isNum(val) || val <= 0) return err('Enter a fuel economy value greater than 0.');
+    var toKmL = { 'mpgUS': function (x) { return x * 1.609344 / 3.785411784; }, 'mpgImp': function (x) { return x * 1.609344 / 4.54609; }, 'kmL': function (x) { return x; }, 'L100km': function (x) { return 100 / x; }, 'miL': function (x) { return x * 1.609344; } };
+    var fromKmL = { 'mpgUS': function (x) { return x * 3.785411784 / 1.609344; }, 'mpgImp': function (x) { return x * 4.54609 / 1.609344; }, 'kmL': function (x) { return x; }, 'L100km': function (x) { return 100 / x; }, 'miL': function (x) { return x / 1.609344; } };
+    if (!toKmL[from] || !fromKmL[to]) return err('Choose valid units.');
+    var kmL = toKmL[from](val);
+    var result = fromKmL[to](kmL);
+    var labels = { mpgUS: 'US mpg', mpgImp: 'imperial mpg', kmL: 'km/L', L100km: 'L/100km', miL: 'mi/L' };
+    return { answers: [{ label: 'Result:', value: fmt(result) + ' ' + labels[to] }],
+      steps: [fmt(val) + ' ' + labels[from] + ' is about ' + fmt(kmL) + ' km/L, which converts to ' + fmt(result) + ' ' + labels[to] + '.', 'L/100km is an inverse measure (distance per fuel vs. fuel per distance), so it\'s converted by dividing 100 by the km/L value, not by a simple multiplication.'] };
+  }
+
+  function shoeSizeConvert(v) {
+    var size = v.size, from = v.from;
+    if (!isNum(size)) return err('Enter a shoe size.');
+    var toUSMens = { usm: function (x) { return x; }, usw: function (x) { return x - 1.5; }, uk: function (x) { return x + 1; }, eu: function (x) { return x - 33; } };
+    if (!toUSMens[from]) return err('Choose a valid size system.');
+    var usm = toUSMens[from](size);
+    var usw = usm + 1.5, uk = usm - 1, eu = usm + 33;
+    return { answers: [{ label: 'US Men\'s:', value: fmt(usm) }, { label: 'US Women\'s:', value: fmt(usw) }, { label: 'UK:', value: fmt(uk) }, { label: 'EU:', value: fmt(eu) }],
+      steps: ['These use commonly published approximate size-chart relationships: US Women\'s ≈ US Men\'s + 1.5, UK ≈ US Men\'s − 1, and EU ≈ US Men\'s + 33.', 'Exact sizing varies by brand and shoe last, so treat this as a starting point and try shoes on when possible.'] };
+  }
+
+  function randomNumberCalc(v) {
+    var lo = v.min, hi = v.max, count = Math.round(v.count), allowDup = v.allowDup !== 'no';
+    if (!isNum(lo) || !isNum(hi) || lo > hi) return err('Enter a minimum and a maximum, with minimum no greater than maximum.');
+    if (!isNum(count) || count < 1 || count > 100) return err('Enter a count from 1 to 100.');
+    var range = Math.floor(hi) - Math.ceil(lo) + 1;
+    if (!allowDup && count > range) return err('You asked for ' + count + ' unique numbers, but the range only has ' + range + '.');
+    var results = [];
+    if (allowDup) {
+      for (var i = 0; i < count; i++) results.push(Math.floor(Math.random() * range) + Math.ceil(lo));
+    } else {
+      var pool = []; for (var j = Math.ceil(lo); j <= Math.floor(hi); j++) pool.push(j);
+      for (var k = pool.length - 1; k > 0; k--) { var r = Math.floor(Math.random() * (k + 1)); var t = pool[k]; pool[k] = pool[r]; pool[r] = t; }
+      results = pool.slice(0, count);
+    }
+    return { answers: [{ label: count === 1 ? 'Random number:' : 'Random numbers:', value: results.join(', ') }],
+      steps: ['Picked ' + count + ' random whole number' + (count === 1 ? '' : 's') + ' between ' + fmt(lo) + ' and ' + fmt(hi) + (allowDup ? ', repeats allowed' : ', all different') + '.'] };
+  }
+
+  function diceRollCalc(v) {
+    var numDice = Math.round(v.numDice), sides = Math.round(v.sides);
+    if (!isNum(numDice) || numDice < 1 || numDice > 50 || !isNum(sides) || sides < 2 || sides > 1000) return err('Enter 1 to 50 dice, with 2 to 1000 sides each.');
+    var rolls = [], total = 0;
+    for (var i = 0; i < numDice; i++) { var r = Math.floor(Math.random() * sides) + 1; rolls.push(r); total += r; }
+    return { answers: [{ label: 'Rolls:', value: rolls.join(', ') }, { label: 'Total:', value: String(total) }],
+      steps: ['Rolled ' + numDice + ' ' + sides + '-sided ' + (numDice === 1 ? 'die' : 'dice') + ': ' + rolls.join(', ') + '.', 'Sum of all rolls: ' + total + '.'] };
+  }
+  function coinFlipCalc(v) {
+    var n = Math.round(v.flips);
+    if (!isNum(n) || n < 1 || n > 100) return err('Enter a number of flips from 1 to 100.');
+    var results = [], heads = 0;
+    for (var i = 0; i < n; i++) { var h = Math.random() < 0.5; results.push(h ? 'Heads' : 'Tails'); if (h) heads++; }
+    return { answers: [{ label: 'Results:', value: results.join(', ') }, { label: 'Heads / Tails:', value: heads + ' / ' + (n - heads) }],
+      steps: ['Flipped a coin ' + n + ' time' + (n === 1 ? '' : 's') + ': ' + results.join(', ') + '.'] };
+  }
+
+  function wordCharCountCalc(v) {
+    var text = String(v.text || '');
+    if (!text.trim()) return err('Enter some text to count.');
+    var chars = text.length;
+    var charsNoSpaces = text.replace(/\s/g, '').length;
+    var words = (text.match(/\S+/g) || []).length;
+    var sentences = (text.match(/[.!?]+(\s|$)/g) || []).length || (text.trim() ? 1 : 0);
+    var paragraphs = text.split(/\n\s*\n/).filter(function (p) { return p.trim() !== ''; }).length || (text.trim() ? 1 : 0);
+    return { answers: [{ label: 'Words:', value: commas(words) }, { label: 'Characters (with spaces):', value: commas(chars) }, { label: 'Characters (no spaces):', value: commas(charsNoSpaces) }, { label: 'Sentences (approx.):', value: commas(sentences) }, { label: 'Paragraphs:', value: commas(paragraphs) }],
+      steps: ['Words are counted as groups of characters separated by whitespace: ' + commas(words) + ' words.', 'Characters are counted both including and excluding spaces: ' + commas(chars) + ' and ' + commas(charsNoSpaces) + '.', 'Sentences are estimated by counting ., !, and ? marks, and paragraphs by counting blank-line breaks.'] };
+  }
+
+  function battingAverageCalc(v) {
+    var hits = v.hits, atBats = v.atBats;
+    if (!isNum(hits) || !isNum(atBats) || atBats <= 0 || hits < 0 || hits > atBats) return err('Enter hits (0 or more) and at-bats greater than 0, with hits no more than at-bats.');
+    var avg = hits / atBats;
+    return { answers: [{ label: 'Batting average:', value: avg.toFixed(3).replace(/^0/, '') }],
+      steps: ['Batting average = hits ÷ at-bats = ' + hits + ' ÷ ' + atBats + ' = ' + avg.toFixed(3).replace(/^0/, '') + '.'] };
+  }
+  function eraCalc(v) {
+    var earnedRuns = v.earnedRuns, inningsPitched = v.inningsPitched;
+    if (!isNum(earnedRuns) || !isNum(inningsPitched) || inningsPitched <= 0 || earnedRuns < 0) return err('Enter earned runs (0 or more) and innings pitched greater than 0.');
+    var era = (earnedRuns * 9) / inningsPitched;
+    return { answers: [{ label: 'ERA:', value: fmt(era) }],
+      steps: ['ERA = (earned runs × 9) ÷ innings pitched = (' + earnedRuns + ' × 9) ÷ ' + inningsPitched + ' = ' + fmt(era) + '.'] };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -2315,7 +2447,8 @@
     circleFromRadius: circleFromRadius, circleFromDiameter: circleFromDiameter, circleFromArea: circleFromArea, circleFromCircumference: circleFromCircumference, sphereCalc: sphereCalc, cylinderCalc: cylinderCalc, tankHoriz: tankHoriz, tankVert: tankVert, coneCalc: coneCalc, frustumCalc: frustumCalc, pyramidCalc: pyramidCalc, rectPrismCalc: rectPrismCalc, triPrismCalc: triPrismCalc, capsuleCalc: capsuleCalc, tubeCalc: tubeCalc, trapezoidCalc: trapezoidCalc, parallelogramCalc: parallelogramCalc, rhombusCalc: rhombusCalc, regularPolygonCalc: regularPolygonCalc, stadiumCalc: stadiumCalc, triangleSSS: triangleSSS, triangleSAS: triangleSAS, equilateralCalc: equilateralCalc, isoscelesCalc: isoscelesCalc, distance2D: distance2D, distance3D: distance3D, midpoint2D: midpoint2D, midpoint3D: midpoint3D,
     stdDevPop: stdDevPop, stdDevSamp: stdDevSamp, variancePop: variancePop, varianceSamp: varianceSamp, quartilesCalc: quartilesCalc, fiveNumberCalc: fiveNumberCalc, boxPlotCalc: boxPlotCalc, stemLeafCalc: stemLeafCalc, zScoreCalc: zScoreCalc, percentileCalc: percentileCalc, skewKurtCalc: skewKurtCalc, weightedAvgCalc: weightedAvgCalc, geoMeanCalc: geoMeanCalc, harmonicMeanCalc: harmonicMeanCalc, probabilitySingle: probabilitySingle, probabilityCombo: probabilityCombo, binomialCalc: binomialCalc, normalDistCalc: normalDistCalc,
     molecularWeightCalc: molecularWeightCalc, densityCalc_density: densityCalc_density, densityCalc_mass: densityCalc_mass, densityCalc_volume: densityCalc_volume, molarityCalc_m: molarityCalc_m, molarityCalc_moles: molarityCalc_moles, molarityCalc_volume: molarityCalc_volume, speedCalc: speedCalc, distanceCalc: distanceCalc, timeFromSpeedCalc: timeFromSpeedCalc, velocityCalc: velocityCalc, accelerationCalc: accelerationCalc, forceCalc_f: forceCalc_f, forceCalc_m: forceCalc_m, forceCalc_a: forceCalc_a, momentumCalc_p: momentumCalc_p, momentumCalc_m: momentumCalc_m, momentumCalc_v: momentumCalc_v, kineticEnergyCalc_ke: kineticEnergyCalc_ke, kineticEnergyCalc_m: kineticEnergyCalc_m, kineticEnergyCalc_v: kineticEnergyCalc_v, potentialEnergyCalc_pe: potentialEnergyCalc_pe, potentialEnergyCalc_m: potentialEnergyCalc_m, potentialEnergyCalc_h: potentialEnergyCalc_h, workCalc: workCalc, powerCalc: powerCalc, frictionCalc_f: frictionCalc_f, frictionCalc_mu: frictionCalc_mu, frictionCalc_n: frictionCalc_n, pressureCalc_p: pressureCalc_p, pressureCalc_f: pressureCalc_f, pressureCalc_a: pressureCalc_a, idealGasCalc_p: idealGasCalc_p, idealGasCalc_v: idealGasCalc_v, idealGasCalc_n: idealGasCalc_n, idealGasCalc_t: idealGasCalc_t, ohmsLawCalc_v: ohmsLawCalc_v, ohmsLawCalc_i: ohmsLawCalc_i, ohmsLawCalc_r: ohmsLawCalc_r,
-    dateDiffCalc: dateDiffCalc, dateAddCalc: dateAddCalc, ageCalc: ageCalc, militaryTimeCalc_to24: militaryTimeCalc_to24, militaryTimeCalc_to12: militaryTimeCalc_to12, timeZoneCalc: timeZoneCalc, sunriseSunsetCalc: sunriseSunsetCalc, bmiCalc: bmiCalc, heartRateCalc: heartRateCalc, dueDateCalc: dueDateCalc
+    dateDiffCalc: dateDiffCalc, dateAddCalc: dateAddCalc, ageCalc: ageCalc, militaryTimeCalc_to24: militaryTimeCalc_to24, militaryTimeCalc_to12: militaryTimeCalc_to12, timeZoneCalc: timeZoneCalc, sunriseSunsetCalc: sunriseSunsetCalc, bmiCalc: bmiCalc, heartRateCalc: heartRateCalc, dueDateCalc: dueDateCalc,
+    speedConvert: speedConvert, weightConvert: weightConvert, pressureConvert: pressureConvert, energyConvert: energyConvert, powerConvert: powerConvert, forceConvert: forceConvert, dataStorageConvert: dataStorageConvert, bandwidthConvert: bandwidthConvert, angleConvert: angleConvert, cookingConvert: cookingConvert, fuelEconomyConvert: fuelEconomyConvert, shoeSizeConvert: shoeSizeConvert, randomNumberCalc: randomNumberCalc, diceRollCalc: diceRollCalc, coinFlipCalc: coinFlipCalc, wordCharCountCalc: wordCharCountCalc, battingAverageCalc: battingAverageCalc, eraCalc: eraCalc
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
