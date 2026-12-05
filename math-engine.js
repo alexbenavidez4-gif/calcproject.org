@@ -1056,6 +1056,349 @@
     return { answers: [{ label: 'Simplified ratio:', value: simplified.join(' : ') }], steps: steps };
   }
 
+
+  /* ---------- Long division ---------- */
+  function longDivision(v) {
+    var a = v.a, b = v.b;
+    if (!isNum(a) || !isNum(b)) return err('Enter both numbers.');
+    if (b === 0) return err('You cannot divide by 0.');
+    var steps = [], ans = [];
+    var dec = a / b;
+    if (Number.isInteger(a) && Number.isInteger(b)) {
+      var neg = (a < 0) !== (b < 0);
+      var A = Math.abs(a), B = Math.abs(b);
+      var q = Math.floor(A / B), r = A - q * B;
+      var qs = neg ? -q : q;
+      steps.push(commas(B) + ' fits into ' + commas(A) + ' ' + q + ' time(s), since ' + commas(B) + ' × ' + q + ' = ' + commas(B * q) + '.');
+      steps.push('What is left over: ' + commas(A) + ' − ' + commas(B * q) + ' = ' + r + '.');
+      ans.push({ label: 'Quotient:', value: commas(qs) + (r ? ' remainder ' + r : '') });
+      if (r !== 0) {
+        steps.push('As a decimal, keep dividing the remainder: ' + fmt(a) + ' ÷ ' + fmt(b) + ' = ' + fmt(dec) + '.');
+        ans.push({ label: 'As a decimal:', value: fmt(dec) });
+      }
+    } else {
+      steps.push(fmt(a) + ' ÷ ' + fmt(b) + ' = ' + fmt(dec) + '.');
+      ans.push({ label: 'Answer:', value: fmt(dec) });
+    }
+    return { answers: ans, steps: steps };
+  }
+
+  /* ---------- Long multiplication ---------- */
+  function longMultiplication(v) {
+    var a = v.a, b = v.b;
+    if (!isNum(a) || !isNum(b)) return err('Enter both numbers.');
+    var neg = (a < 0) !== (b < 0);
+    var A = Math.abs(a), B = Math.abs(b);
+    var steps = [];
+    if (!Number.isInteger(A) || !Number.isInteger(B)) {
+      var p = a * b;
+      steps.push('Multiply: ' + fmt(a) + ' × ' + fmt(b) + ' = ' + fmt(p) + '.');
+      return { answers: [{ label: 'Product:', value: fmt(p) }], steps: steps };
+    }
+    var bStr = String(B), parts = [];
+    for (var i = 0; i < bStr.length; i++) {
+      var digit = Number(bStr[bStr.length - 1 - i]);
+      if (digit === 0) continue;
+      var placeVal = digit * Math.pow(10, i);
+      parts.push({ placeVal: placeVal, partial: A * placeVal });
+    }
+    if (!parts.length) {
+      steps.push('Anything multiplied by 0 is 0.');
+      return { answers: [{ label: 'Product:', value: '0' }], steps: steps };
+    }
+    steps.push('Multiply ' + commas(A) + ' by each place value of ' + commas(B) + '.');
+    var total = 0;
+    parts.forEach(function (p) {
+      steps.push(commas(A) + ' × ' + commas(p.placeVal) + ' = ' + commas(p.partial) + '.');
+      total += p.partial;
+    });
+    steps.push('Add the partial products: ' + parts.map(function (p) { return commas(p.partial); }).join(' + ') + ' = ' + commas(total) + '.');
+    return { answers: [{ label: 'Product:', value: commas(neg ? -total : total) }], steps: steps };
+  }
+
+  /* ---------- Mixed numbers (reuses the fraction engine) ---------- */
+  function mixedNumCalc(v) { return fraction(v); }
+
+  /* ---------- Fraction <-> decimal ---------- */
+  function fracToDec(v) {
+    var n = v.n, d = v.d;
+    if (!isNum(n) || !isNum(d)) return err('Enter the top and bottom numbers.');
+    if (d === 0) return err('The bottom number (denominator) cannot be 0.');
+    var dec = n / d;
+    var steps = ['Divide the top by the bottom: ' + fmt(n) + ' ÷ ' + fmt(d) + ' = ' + fmt(dec) + '.'];
+    var rdv = Math.abs(d), g = gcd(Math.abs(n) || 1, rdv) || 1;
+    var t = rdv / g;
+    while (t % 2 === 0) t /= 2;
+    while (t % 5 === 0) t /= 5;
+    if (t !== 1) steps.push('This decimal repeats forever, since the simplified denominator has a prime factor other than 2 or 5 — the value above is rounded.');
+    return { answers: [{ label: 'Decimal:', value: fmt(dec) }], steps: steps };
+  }
+  function decToFrac(v) {
+    var x = v.x;
+    if (!isNum(x)) return err('Enter a decimal number.');
+    var neg = x < 0, ax = Math.abs(x);
+    var str = String(ax), dotIdx = str.indexOf('.');
+    if (dotIdx === -1) return { answers: [{ label: 'Fraction:', value: (neg ? '-' : '') + ax + '/1' }], steps: ['That is a whole number, so it is already ' + ax + '/1.'] };
+    var decs = str.length - dotIdx - 1, denom = Math.pow(10, decs), numer = Math.round(ax * denom);
+    var steps = ['Write ' + fmt(ax) + ' over a power of 10 with as many zeros as decimal places: ' + numer + '/' + denom + '.'];
+    var g = gcd(numer, denom) || 1, sn = numer / g, sd = denom / g;
+    steps.push(g > 1 ? 'Simplify by dividing top and bottom by their greatest common factor, ' + g + ': ' + sn + '/' + sd + '.' : 'That fraction is already in lowest terms.');
+    var ans = [{ label: 'Fraction:', value: (neg ? '-' : '') + sn + '/' + sd }];
+    if (sd !== 1 && sn > sd) {
+      var whole = Math.trunc(sn / sd), rem = sn % sd;
+      ans.push({ label: 'Mixed number:', value: (neg ? '-' : '') + whole + ' ' + rem + '/' + sd });
+    }
+    return { answers: ans, steps: steps };
+  }
+
+  /* ---------- Fraction <-> percent ---------- */
+  function fracToPercent(v) {
+    var n = v.n, d = v.d;
+    if (!isNum(n) || !isNum(d)) return err('Enter the top and bottom numbers.');
+    if (d === 0) return err('The bottom number cannot be 0.');
+    var p = (n / d) * 100;
+    return { answers: [{ label: 'Percent:', value: fmt(p) + '%' }], steps: ['Divide the top by the bottom, then multiply by 100: (' + fmt(n) + ' ÷ ' + fmt(d) + ') × 100 = ' + fmt(p) + '%.'] };
+  }
+  function percentToFrac(v) {
+    var p = v.p;
+    if (!isNum(p)) return err('Enter a percent.');
+    var steps = [], neg = p < 0, ap = Math.abs(p);
+    var str = String(ap), dotIdx = str.indexOf('.'), numer, denom;
+    if (dotIdx === -1) { numer = ap; denom = 100; steps.push('Write the percent over 100: ' + ap + '/100.'); }
+    else {
+      var decs = str.length - dotIdx - 1, mul = Math.pow(10, decs);
+      numer = Math.round(ap * mul); denom = 100 * mul;
+      steps.push('Write the percent over 100: ' + fmt(ap) + '/100.');
+      steps.push('Clear the decimal point by multiplying top and bottom by ' + mul + ': ' + numer + '/' + denom + '.');
+    }
+    var g = gcd(numer, denom) || 1, sn = numer / g, sd = denom / g;
+    steps.push(g > 1 ? 'Simplify by dividing by the greatest common factor, ' + g + ': ' + sn + '/' + sd + '.' : 'That fraction is already in lowest terms.');
+    return { answers: [{ label: 'Fraction:', value: (neg ? '-' : '') + sn + '/' + sd }], steps: steps };
+  }
+
+  /* ---------- Proportion ---------- */
+  function proportionSolve(v) {
+    var keys = ['a', 'b', 'c', 'd'], missing = null, vals = {};
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!isNum(v[k])) {
+        if (missing) return err('Leave exactly one box empty — the one you want to solve for.');
+        missing = k;
+      } else vals[k] = v[k];
+    }
+    if (!missing) return err('Leave exactly one box empty — the one you want to solve for.');
+    var a = vals.a, b = vals.b, c = vals.c, d = vals.d, steps = [], x;
+    steps.push('Set up the proportion a/b = c/d, and cross multiply: a × d = b × c.');
+    if (missing === 'a') { if (d === 0) return err('d cannot be 0.'); x = (b * c) / d; steps.push('Solve for a: a = (b × c) ÷ d = (' + fmt(b) + ' × ' + fmt(c) + ') ÷ ' + fmt(d) + ' = ' + fmt(x) + '.'); }
+    else if (missing === 'b') { if (c === 0) return err('c cannot be 0.'); x = (a * d) / c; steps.push('Solve for b: b = (a × d) ÷ c = (' + fmt(a) + ' × ' + fmt(d) + ') ÷ ' + fmt(c) + ' = ' + fmt(x) + '.'); }
+    else if (missing === 'c') { if (b === 0) return err('b cannot be 0.'); x = (a * d) / b; steps.push('Solve for c: c = (a × d) ÷ b = (' + fmt(a) + ' × ' + fmt(d) + ') ÷ ' + fmt(b) + ' = ' + fmt(x) + '.'); }
+    else { if (a === 0) return err('a cannot be 0.'); x = (b * c) / a; steps.push('Solve for d: d = (b × c) ÷ a = (' + fmt(b) + ' × ' + fmt(c) + ') ÷ ' + fmt(a) + ' = ' + fmt(x) + '.'); }
+    return { answers: [{ label: missing + ' =', value: fmt(x) }], steps: steps };
+  }
+
+  /* ---------- Factoring a quadratic ---------- */
+  function factorQuadratic(v) {
+    var a = v.a, b = v.b, c = v.c;
+    if (!isNum(a) || !isNum(b) || !isNum(c)) return err('Enter a, b and c.');
+    if (a === 0) return err('"a" cannot be 0 — that is a linear expression, not a quadratic.');
+    var steps = ['Match your expression to ax² + bx + c: a = ' + fmt(a) + ', b = ' + fmt(b) + ', c = ' + fmt(c) + '.'];
+    var D = b * b - 4 * a * c;
+    steps.push('Find the discriminant: D = b² − 4ac = ' + fmt(D) + '.');
+    if (D < 0) {
+      steps.push('D is negative, so this expression has no real factors — it does not factor over the real numbers.');
+      return { answers: [{ label: 'Factored form:', value: 'Does not factor over the reals' }], steps: steps };
+    }
+    var sq = Math.sqrt(D), r1n = -b + sq, r2n = -b - sq, dAll = 2 * a;
+    var perfectSq = Number.isInteger(a) && Number.isInteger(b) && Number.isInteger(c) && Number.isInteger(sq);
+    var r1Str, r2Str;
+    if (perfectSq) {
+      r1Str = frac(r1n, dAll); r2Str = frac(r2n, dAll);
+      steps.push('The discriminant is a perfect square, so the roots are rational: x = ' + r1Str + ' and x = ' + r2Str + '.');
+    } else {
+      r1Str = fmt(r1n / dAll); r2Str = fmt(r2n / dAll);
+      steps.push('x = (' + fmt(-b) + ' ± √' + fmt(D) + ') ÷ ' + fmt(dAll) + ', giving x = ' + r1Str + ' and x = ' + r2Str + '.');
+    }
+    function termStr(rStr) {
+      var rNum = Number(rStr);
+      if (rNum === 0) return 'x';
+      var absStr = rStr.charAt(0) === '-' ? rStr.slice(1) : rStr;
+      return rNum > 0 ? ('x − ' + absStr) : ('x + ' + absStr);
+    }
+    var factored = (a === 1 ? '' : (a === -1 ? '-' : fmt(a))) + '(' + termStr(r1Str) + ')(' + termStr(r2Str) + ')';
+    steps.push('Write the factored form: a(x − x1)(x − x2) = ' + factored + '.');
+    return { answers: [{ label: 'Factored form:', value: factored }, { label: 'Roots:', value: 'x = ' + r1Str + ', x = ' + r2Str }], steps: steps };
+  }
+
+  /* ---------- Exponents ---------- */
+  function exponentsCalc(v) {
+    var b = v.b, e = v.e;
+    if (!isNum(b) || !isNum(e)) return err('Enter the base and the exponent.');
+    var result = Math.pow(b, e), steps = [];
+    if (Number.isInteger(e) && e >= 0) {
+      steps.push(fmt(b) + '^' + fmt(e) + ' means ' + fmt(b) + ' multiplied by itself ' + e + ' time(s).');
+      if (e === 0) steps.push('Anything (other than 0) to the power 0 is 1.');
+      else if (e <= 10) steps.push(Array(e).fill(fmt(b)).join(' × ') + ' = ' + fmt(result) + '.');
+    } else if (Number.isInteger(e) && e < 0) {
+      steps.push('A negative exponent means the reciprocal: ' + fmt(b) + '^' + fmt(e) + ' = 1 ÷ ' + fmt(b) + '^' + fmt(-e) + '.');
+      steps.push('= 1 ÷ ' + fmt(Math.pow(b, -e)) + ' = ' + fmt(result) + '.');
+    } else {
+      steps.push('A fractional exponent is a root: ' + fmt(b) + '^' + fmt(e) + ' = ' + fmt(result) + '.');
+    }
+    return { answers: [{ label: 'Result:', value: fmt(result) }], steps: steps };
+  }
+
+  /* ---------- Roots / radicals ---------- */
+  function rootsCalc(v) {
+    var n = v.n, x = v.x;
+    if (!isNum(n) || !isNum(x)) return err('Enter the root index and the number.');
+    if (n === 0) return err('The root index cannot be 0.');
+    if (x < 0 && n % 2 === 0) return err('An even root of a negative number is not a real number.');
+    var result = x < 0 ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n);
+    var steps = ['Find the ' + (n === 2 ? 'square root' : (n === 3 ? 'cube root' : fmt(n) + 'th root')) + ' of ' + fmt(x) + ': ' + fmt(x) + '^(1/' + fmt(n) + ') = ' + fmt(result) + '.'];
+    var ans = [{ label: 'Result:', value: fmt(result) }];
+    if (n === 2 && Number.isInteger(x) && x >= 0) {
+      var outside = 1, inside = x;
+      for (var p = 2; p * p <= inside; p++) { while (inside % (p * p) === 0) { inside /= (p * p); outside *= p; } }
+      if (outside > 1 && inside !== x) {
+        ans.push({ label: 'Simplified radical:', value: outside + '√' + inside });
+        steps.push('Simplified form: √' + commas(x) + ' = ' + outside + '√' + inside + ', since ' + outside + '² × ' + inside + ' = ' + commas(x) + '.');
+      }
+    }
+    return { answers: ans, steps: steps };
+  }
+
+  /* ---------- Logarithm ---------- */
+  function logCalc(v) {
+    var b = v.b, x = v.x;
+    if (!isNum(b) || !isNum(x)) return err('Enter the base and the number.');
+    if (b <= 0 || b === 1) return err('The base must be positive and not equal to 1.');
+    if (x <= 0) return err('You can only take the log of a positive number.');
+    var result = Math.log(x) / Math.log(b);
+    var steps = ['log base ' + fmt(b) + ' of ' + fmt(x) + ' asks: ' + fmt(b) + ' to what power gives ' + fmt(x) + '?',
+      'Using the change-of-base formula: log' + fmt(b) + '(' + fmt(x) + ') = ln(' + fmt(x) + ') ÷ ln(' + fmt(b) + ') = ' + fmt(result) + '.',
+      'Check: ' + fmt(b) + '^' + fmt(result) + ' ≈ ' + fmt(Math.pow(b, result)) + '.'];
+    return { answers: [{ label: 'log base ' + fmt(b) + ' of ' + fmt(x) + ':', value: fmt(result) }], steps: steps };
+  }
+
+  /* ---------- FOIL ---------- */
+  function trinomialStr(A, B, C) {
+    var s = '';
+    function addTerm(coef, label) {
+      if (coef === 0) return;
+      var sign = coef < 0 ? ' − ' : (s ? ' + ' : '');
+      var mag = Math.abs(coef);
+      var magStr = (label && mag === 1) ? '' : fmt(mag);
+      s += sign + magStr + label;
+    }
+    addTerm(A, 'x²'); addTerm(B, 'x'); addTerm(C, '');
+    if (s === '') s = '0';
+    return s.replace(/^ − /, '-');
+  }
+  function foilCalc(v) {
+    var a = v.a, b = v.b, c = v.c, d = v.d;
+    if (![a, b, c, d].every(isNum)) return err('Enter a, b, c and d for (ax + b)(cx + d).');
+    var A = a * c, B = a * d + b * c, C = b * d;
+    var steps = ['FOIL stands for First, Outer, Inner, Last — multiply each pair of terms.',
+      'First: ' + fmt(a) + 'x × ' + fmt(c) + 'x = ' + fmt(A) + 'x².',
+      'Outer: ' + fmt(a) + 'x × ' + fmt(d) + ' = ' + fmt(a * d) + 'x.',
+      'Inner: ' + fmt(b) + ' × ' + fmt(c) + 'x = ' + fmt(b * c) + 'x.',
+      'Last: ' + fmt(b) + ' × ' + fmt(d) + ' = ' + fmt(C) + '.',
+      'Combine the two middle (x) terms: ' + fmt(a * d) + 'x + ' + fmt(b * c) + 'x = ' + fmt(B) + 'x.'];
+    return { answers: [{ label: 'Expanded:', value: trinomialStr(A, B, C) }], steps: steps };
+  }
+
+  /* ---------- Completing the square ---------- */
+  function completeSquare(v) {
+    var a = v.a, b = v.b, c = v.c;
+    if (!isNum(a) || !isNum(b) || !isNum(c)) return err('Enter a, b and c.');
+    if (a === 0) return err('"a" cannot be 0.');
+    var h = -b / (2 * a), k = c - a * h * h;
+    var steps = ['Start with ax² + bx + c = ' + fmt(a) + 'x² + ' + fmt(b) + 'x + ' + fmt(c) + '.',
+      'Factor a out of the first two terms and find h = −b ÷ (2a) = ' + fmt(-b) + ' ÷ ' + fmt(2 * a) + ' = ' + fmt(h) + '.',
+      'Find k = c − a·h² = ' + fmt(c) + ' − ' + fmt(a) + ' × ' + fmt(h) + '² = ' + fmt(k) + '.'];
+    var form = (a === 1 ? '' : (a === -1 ? '-' : fmt(a))) + '(x ' + (h >= 0 ? '− ' + fmt(h) : '+ ' + fmt(-h)) + ')² ' + (k >= 0 ? '+ ' + fmt(k) : '− ' + fmt(-k));
+    steps.push('Vertex form: ' + form + '.');
+    return { answers: [{ label: 'Vertex form:', value: form }, { label: 'Vertex (h, k):', value: '(' + fmt(h) + ', ' + fmt(k) + ')' }], steps: steps };
+  }
+
+  /* ---------- System of two linear equations ---------- */
+  function systemSolve(v) {
+    var a1 = v.a1, b1 = v.b1, c1 = v.c1, a2 = v.a2, b2 = v.b2, c2 = v.c2;
+    if (![a1, b1, c1, a2, b2, c2].every(isNum)) return err('Enter all six numbers.');
+    var steps = ['Set up the two equations: ' + fmt(a1) + 'x + ' + fmt(b1) + 'y = ' + fmt(c1) + ' and ' + fmt(a2) + 'x + ' + fmt(b2) + 'y = ' + fmt(c2) + '.'];
+    var D = a1 * b2 - a2 * b1;
+    steps.push('Find the main determinant: D = a1×b2 − a2×b1 = ' + fmt(a1) + '×' + fmt(b2) + ' − ' + fmt(a2) + '×' + fmt(b1) + ' = ' + fmt(D) + '.');
+    if (D === 0) {
+      var Dx0 = c1 * b2 - c2 * b1, Dy0 = a1 * c2 - a2 * c1;
+      if (Dx0 === 0 && Dy0 === 0) { steps.push('D is 0 and the equations are multiples of each other, so there are infinitely many solutions.'); return { answers: [{ label: 'Solution:', value: 'Infinitely many solutions' }], steps: steps }; }
+      steps.push('D is 0 but the equations are not proportional, so the lines are parallel and never meet.');
+      return { answers: [{ label: 'Solution:', value: 'No solution (parallel lines)' }], steps: steps };
+    }
+    var Dx = c1 * b2 - c2 * b1, Dy = a1 * c2 - a2 * c1, x = Dx / D, y = Dy / D;
+    steps.push('Find Dx (swap in the answer column for x): Dx = c1×b2 − c2×b1 = ' + fmt(Dx) + '.');
+    steps.push('Find Dy (swap in the answer column for y): Dy = a1×c2 − a2×c1 = ' + fmt(Dy) + '.');
+    steps.push('x = Dx ÷ D = ' + fmt(Dx) + ' ÷ ' + fmt(D) + ' = ' + fmt(x) + '. y = Dy ÷ D = ' + fmt(Dy) + ' ÷ ' + fmt(D) + ' = ' + fmt(y) + '.');
+    return { answers: [{ label: 'x =', value: fmt(x) }, { label: 'y =', value: fmt(y) }], steps: steps };
+  }
+
+  /* ---------- 2x2 Matrix ---------- */
+  function matrixStr(r11, r12, r21, r22) { return '[' + fmt(r11) + ', ' + fmt(r12) + '; ' + fmt(r21) + ', ' + fmt(r22) + ']'; }
+  function matrix2AddSub(v, sign) {
+    var keys = ['a11', 'a12', 'a21', 'a22', 'b11', 'b12', 'b21', 'b22'];
+    for (var i = 0; i < keys.length; i++) if (!isNum(v[keys[i]])) return err('Fill in all 8 numbers.');
+    var r11 = v.a11 + sign * v.b11, r12 = v.a12 + sign * v.b12, r21 = v.a21 + sign * v.b21, r22 = v.a22 + sign * v.b22;
+    var steps = [(sign === 1 ? 'Add' : 'Subtract') + ' matching positions: top-left ' + fmt(v.a11) + (sign === 1 ? ' + ' : ' − ') + fmt(v.b11) + ' = ' + fmt(r11) + ', and so on for each spot.'];
+    return { answers: [{ label: 'Result:', value: matrixStr(r11, r12, r21, r22) }], steps: steps };
+  }
+  function matrix2Add(v) { return matrix2AddSub(v, 1); }
+  function matrix2Sub(v) { return matrix2AddSub(v, -1); }
+  function matrix2Mul(v) {
+    var keys = ['a11', 'a12', 'a21', 'a22', 'b11', 'b12', 'b21', 'b22'];
+    for (var i = 0; i < keys.length; i++) if (!isNum(v[keys[i]])) return err('Fill in all 8 numbers.');
+    var r11 = v.a11 * v.b11 + v.a12 * v.b21, r12 = v.a11 * v.b12 + v.a12 * v.b22;
+    var r21 = v.a21 * v.b11 + v.a22 * v.b21, r22 = v.a21 * v.b12 + v.a22 * v.b22;
+    var steps = ['Multiply each row of the first matrix by each column of the second.',
+      'Top-left: ' + fmt(v.a11) + '×' + fmt(v.b11) + ' + ' + fmt(v.a12) + '×' + fmt(v.b21) + ' = ' + fmt(r11) + '.',
+      'Top-right: ' + fmt(v.a11) + '×' + fmt(v.b12) + ' + ' + fmt(v.a12) + '×' + fmt(v.b22) + ' = ' + fmt(r12) + '.',
+      'Bottom-left: ' + fmt(v.a21) + '×' + fmt(v.b11) + ' + ' + fmt(v.a22) + '×' + fmt(v.b21) + ' = ' + fmt(r21) + '.',
+      'Bottom-right: ' + fmt(v.a21) + '×' + fmt(v.b12) + ' + ' + fmt(v.a22) + '×' + fmt(v.b22) + ' = ' + fmt(r22) + '.'];
+    return { answers: [{ label: 'Product:', value: matrixStr(r11, r12, r21, r22) }], steps: steps };
+  }
+  function matrix2Det(v) {
+    var keys = ['a11', 'a12', 'a21', 'a22'];
+    for (var i = 0; i < keys.length; i++) if (!isNum(v[keys[i]])) return err('Fill in all 4 numbers.');
+    var d = v.a11 * v.a22 - v.a12 * v.a21;
+    return { answers: [{ label: 'Determinant:', value: fmt(d) }], steps: ['Determinant of a 2×2 matrix: ad − bc = ' + fmt(v.a11) + '×' + fmt(v.a22) + ' − ' + fmt(v.a12) + '×' + fmt(v.a21) + ' = ' + fmt(d) + '.'] };
+  }
+
+  /* ---------- Complex numbers ---------- */
+  function cplxStr(re, im) { if (im === 0) return fmt(re); return fmt(re) + (im >= 0 ? ' + ' : ' − ') + fmt(Math.abs(im)) + 'i'; }
+  function complexAdd(v) {
+    if (![v.a, v.b, v.c, v.d].every(isNum)) return err('Enter both complex numbers.');
+    var re = v.a + v.c, im = v.b + v.d;
+    return { answers: [{ label: 'Result:', value: cplxStr(re, im) }], steps: ['Add real parts: ' + fmt(v.a) + ' + ' + fmt(v.c) + ' = ' + fmt(re) + '. Add imaginary parts: ' + fmt(v.b) + ' + ' + fmt(v.d) + ' = ' + fmt(im) + '.'] };
+  }
+  function complexSub(v) {
+    if (![v.a, v.b, v.c, v.d].every(isNum)) return err('Enter both complex numbers.');
+    var re = v.a - v.c, im = v.b - v.d;
+    return { answers: [{ label: 'Result:', value: cplxStr(re, im) }], steps: ['Subtract real parts: ' + fmt(v.a) + ' − ' + fmt(v.c) + ' = ' + fmt(re) + '. Subtract imaginary parts: ' + fmt(v.b) + ' − ' + fmt(v.d) + ' = ' + fmt(im) + '.'] };
+  }
+  function complexMul(v) {
+    if (![v.a, v.b, v.c, v.d].every(isNum)) return err('Enter both complex numbers.');
+    var re = v.a * v.c - v.b * v.d, im = v.a * v.d + v.b * v.c;
+    return { answers: [{ label: 'Result:', value: cplxStr(re, im) }], steps: ['Multiply using FOIL and i² = −1: (' + fmt(v.a) + ' + ' + fmt(v.b) + 'i)(' + fmt(v.c) + ' + ' + fmt(v.d) + 'i) = (' + fmt(v.a) + '×' + fmt(v.c) + ' − ' + fmt(v.b) + '×' + fmt(v.d) + ') + (' + fmt(v.a) + '×' + fmt(v.d) + ' + ' + fmt(v.b) + '×' + fmt(v.c) + ')i.'] };
+  }
+  function complexDiv(v) {
+    if (![v.a, v.b, v.c, v.d].every(isNum)) return err('Enter both complex numbers.');
+    if (v.c === 0 && v.d === 0) return err('You cannot divide by 0 + 0i.');
+    var denom = v.c * v.c + v.d * v.d;
+    var re = (v.a * v.c + v.b * v.d) / denom, im = (v.b * v.c - v.a * v.d) / denom;
+    var steps = ['Multiply top and bottom by the conjugate of the bottom, ' + fmt(v.c) + ' − ' + fmt(v.d) + 'i.',
+      'Bottom becomes c² + d² = ' + fmt(v.c) + '² + ' + fmt(v.d) + '² = ' + fmt(denom) + '.',
+      'Top becomes (' + fmt(v.a) + '×' + fmt(v.c) + ' + ' + fmt(v.b) + '×' + fmt(v.d) + ') + (' + fmt(v.b) + '×' + fmt(v.c) + ' − ' + fmt(v.a) + '×' + fmt(v.d) + ')i = ' + fmt(v.a * v.c + v.b * v.d) + ' + ' + fmt(v.b * v.c - v.a * v.d) + 'i.'];
+    return { answers: [{ label: 'Result:', value: cplxStr(re, im) }], steps: steps };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -1063,7 +1406,8 @@
     gcdlcm: gcdlcm, stats: stats, trig: trig, trigAngle: trigAngle,
     derivative: derivative, integral: integral,
     inflationCpi: inflationCpi, inflationRate: inflationRate, cToF: cToF, fToC: fToC, timeCalc: timeCalc, hoursShift: hoursShift, hoursWeek: hoursWeek, parseClock: parseClock, minToDec: minToDec, hmToDec: hmToDec, decToHm: decToHm,
-    toRoman: toRoman, fromRoman: fromRoman, primeFactorization: primeFactorization, primeCheck: primeCheck, factorialCalc: factorialCalc, permCalc: permCalc, combCalc: combCalc, moduloCalc: moduloCalc, fibonacciCalc: fibonacciCalc, sciStdToSci: sciStdToSci, sciPartsToStd: sciPartsToStd, roundingCalc: roundingCalc, sigFigsCalc: sigFigsCalc, simplifyFrac: simplifyFrac, ratioSimplify: ratioSimplify
+    toRoman: toRoman, fromRoman: fromRoman, primeFactorization: primeFactorization, primeCheck: primeCheck, factorialCalc: factorialCalc, permCalc: permCalc, combCalc: combCalc, moduloCalc: moduloCalc, fibonacciCalc: fibonacciCalc, sciStdToSci: sciStdToSci, sciPartsToStd: sciPartsToStd, roundingCalc: roundingCalc, sigFigsCalc: sigFigsCalc, simplifyFrac: simplifyFrac, ratioSimplify: ratioSimplify,
+    longDivision: longDivision, longMultiplication: longMultiplication, mixedNumCalc: mixedNumCalc, fracToDec: fracToDec, decToFrac: decToFrac, fracToPercent: fracToPercent, percentToFrac: percentToFrac, proportionSolve: proportionSolve, factorQuadratic: factorQuadratic, exponentsCalc: exponentsCalc, rootsCalc: rootsCalc, logCalc: logCalc, foilCalc: foilCalc, completeSquare: completeSquare, systemSolve: systemSolve, matrix2Add: matrix2Add, matrix2Sub: matrix2Sub, matrix2Mul: matrix2Mul, matrix2Det: matrix2Det, complexAdd: complexAdd, complexSub: complexSub, complexMul: complexMul, complexDiv: complexDiv
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

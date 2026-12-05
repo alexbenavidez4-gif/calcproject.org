@@ -124,6 +124,8 @@ nav.jump a:hover{border-color:var(--yellow); color:var(--yellow);}
 .field input:focus{ outline:2px solid var(--navy); outline-offset:1px; }
 .field-row{display:flex; gap:12px;}
 .field-row .field{flex:1;}
+.mini-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace;}
+.mini-row input{width:4.5em; flex:none;}
 .calc-btn{
     margin-top:6px; width:100%; padding:13px 16px; background:var(--orange); color:var(--chalk); border:none;
     border-radius:var(--radius); font-family:'IBM Plex Mono',monospace; font-size:0.85rem; letter-spacing:0.1em;
