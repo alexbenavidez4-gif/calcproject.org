@@ -1646,6 +1646,200 @@
       steps: ['Midpoint = ((x1+x2)÷2, (y1+y2)÷2, (z1+z2)÷2) = (' + fmt(mx) + ', ' + fmt(my) + ', ' + fmt(mz) + ').'] };
   }
 
+
+  /* ---------- Statistics & Probability ---------- */
+  function meanOf(arr) { return arr.reduce(function (a, b) { return a + b; }, 0) / arr.length; }
+  function sortedCopy(arr) { return arr.slice().sort(function (a, b) { return a - b; }); }
+  function medianOfSorted(arr) {
+    var n = arr.length, mid = Math.floor(n / 2);
+    return n % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+  }
+  function quartilesOf(sorted) {
+    var n = sorted.length, mid = Math.floor(n / 2);
+    var lower = sorted.slice(0, mid);
+    var upper = n % 2 ? sorted.slice(mid + 1) : sorted.slice(mid);
+    return { q1: medianOfSorted(lower), q2: medianOfSorted(sorted), q3: medianOfSorted(upper) };
+  }
+  function erfApprox(x) {
+    var sign = x < 0 ? -1 : 1; x = Math.abs(x);
+    var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+    var t = 1 / (1 + p * x);
+    var y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+  function ncdfApprox(z) { return 0.5 * (1 + erfApprox(z / Math.sqrt(2))); }
+  function nCrBig(n, r0) {
+    var r = Math.min(r0, n - r0), c = 1;
+    for (var j = 0; j < r; j++) c = c * (n - r + j + 1) / (j + 1);
+    return Math.round(c);
+  }
+
+  function stdDevPop(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 2) return err('Enter two or more numbers, separated by commas or spaces.');
+    var mean = meanOf(arr);
+    var sq = arr.map(function (x) { return (x - mean) * (x - mean); });
+    var sumSq = sq.reduce(function (a, b) { return a + b; }, 0);
+    var variance = sumSq / arr.length, sd = Math.sqrt(variance);
+    return { answers: [{ label: 'Population standard deviation:', value: fmt(sd) }, { label: 'Population variance:', value: fmt(variance) }, { label: 'Mean:', value: fmt(mean) }],
+      steps: ['Mean = (' + arr.join(' + ') + ') ÷ ' + arr.length + ' = ' + fmt(mean) + '.', 'Find each value\'s squared difference from the mean, then average all of those: variance = ' + fmt(sumSq) + ' ÷ ' + arr.length + ' = ' + fmt(variance) + '.', 'Standard deviation is the square root of variance: √' + fmt(variance) + ' = ' + fmt(sd) + '.'] };
+  }
+  function stdDevSamp(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 2) return err('Enter two or more numbers, separated by commas or spaces.');
+    var mean = meanOf(arr);
+    var sq = arr.map(function (x) { return (x - mean) * (x - mean); });
+    var sumSq = sq.reduce(function (a, b) { return a + b; }, 0);
+    var variance = sumSq / (arr.length - 1), sd = Math.sqrt(variance);
+    return { answers: [{ label: 'Sample standard deviation:', value: fmt(sd) }, { label: 'Sample variance:', value: fmt(variance) }, { label: 'Mean:', value: fmt(mean) }],
+      steps: ['Mean = (' + arr.join(' + ') + ') ÷ ' + arr.length + ' = ' + fmt(mean) + '.', 'Find each value\'s squared difference from the mean, sum them, then divide by n − 1 (not n) since this is a sample: variance = ' + fmt(sumSq) + ' ÷ ' + (arr.length - 1) + ' = ' + fmt(variance) + '.', 'Standard deviation is the square root of variance: √' + fmt(variance) + ' = ' + fmt(sd) + '.'] };
+  }
+  function variancePop(v) {
+    var r = stdDevPop(v);
+    if (r.error) return r;
+    return { answers: [{ label: 'Population variance:', value: r.answers[1].value }, { label: 'Population standard deviation:', value: r.answers[0].value }, { label: 'Mean:', value: r.answers[2].value }], steps: r.steps };
+  }
+  function varianceSamp(v) {
+    var r = stdDevSamp(v);
+    if (r.error) return r;
+    return { answers: [{ label: 'Sample variance:', value: r.answers[1].value }, { label: 'Sample standard deviation:', value: r.answers[0].value }, { label: 'Mean:', value: r.answers[2].value }], steps: r.steps };
+  }
+
+  function quartilesCalc(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 4) return err('Enter four or more numbers, separated by commas or spaces.');
+    var sorted = sortedCopy(arr), q = quartilesOf(sorted), iqr = q.q3 - q.q1;
+    return { answers: [{ label: 'Q1 (lower quartile):', value: fmt(q.q1) }, { label: 'Q2 (median):', value: fmt(q.q2) }, { label: 'Q3 (upper quartile):', value: fmt(q.q3) }, { label: 'Interquartile range (IQR):', value: fmt(iqr) }],
+      steps: ['Sort the data: ' + sorted.join(', ') + '.', 'Q2 is the median of the whole set: ' + fmt(q.q2) + '.', 'Q1 is the median of the lower half, and Q3 is the median of the upper half (excluding the middle value if the count is odd).', 'IQR = Q3 − Q1 = ' + fmt(q.q3) + ' − ' + fmt(q.q1) + ' = ' + fmt(iqr) + '.'] };
+  }
+
+  function fiveNumberCalc(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 4) return err('Enter four or more numbers, separated by commas or spaces.');
+    var sorted = sortedCopy(arr), q = quartilesOf(sorted);
+    return { answers: [{ label: 'Minimum:', value: fmt(sorted[0]) }, { label: 'Q1:', value: fmt(q.q1) }, { label: 'Median (Q2):', value: fmt(q.q2) }, { label: 'Q3:', value: fmt(q.q3) }, { label: 'Maximum:', value: fmt(sorted[sorted.length - 1]) }],
+      steps: ['Sort the data: ' + sorted.join(', ') + '.', 'Minimum and maximum are the first and last values. Q1, the median (Q2), and Q3 split the sorted data into quarters.'] };
+  }
+
+  function boxPlotCalc(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 4) return err('Enter four or more numbers, separated by commas or spaces.');
+    var sorted = sortedCopy(arr), q = quartilesOf(sorted), iqr = q.q3 - q.q1;
+    var lowFence = q.q1 - 1.5 * iqr, highFence = q.q3 + 1.5 * iqr;
+    var outliers = sorted.filter(function (x) { return x < lowFence || x > highFence; });
+    var whiskLow = sorted.filter(function (x) { return x >= lowFence; })[0];
+    var whiskHigh = sorted.filter(function (x) { return x <= highFence; }).slice(-1)[0];
+    var ans = [{ label: 'Minimum:', value: fmt(sorted[0]) }, { label: 'Q1:', value: fmt(q.q1) }, { label: 'Median:', value: fmt(q.q2) }, { label: 'Q3:', value: fmt(q.q3) }, { label: 'Maximum:', value: fmt(sorted[sorted.length - 1]) },
+      { label: 'Whisker range:', value: fmt(whiskLow) + ' to ' + fmt(whiskHigh) }, { label: 'Outliers:', value: outliers.length ? outliers.map(fmt).join(', ') : 'None' }];
+    return { answers: ans, steps: ['Sort the data and find the five-number summary (min, Q1, median, Q3, max).', 'IQR = Q3 − Q1 = ' + fmt(iqr) + '.', 'A box plot draws a box from Q1 to Q3 with a line at the median, then whiskers out to the farthest point within 1.5 × IQR of each quartile.', 'Fences: below ' + fmt(lowFence) + ' or above ' + fmt(highFence) + ' counts as an outlier, plotted as a separate dot instead of extending the whisker.'] };
+  }
+
+  function stemLeafCalc(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 2) return err('Enter two or more whole numbers, separated by commas or spaces.');
+    if (arr.some(function (x) { return x < 0 || !Number.isInteger(x); })) return err('This calculator works with non-negative whole numbers (0 or more).');
+    var sorted = sortedCopy(arr);
+    var stems = {};
+    sorted.forEach(function (x) { var stem = Math.floor(x / 10), leaf = x % 10; (stems[stem] = stems[stem] || []).push(leaf); });
+    var stemKeys = Object.keys(stems).map(Number).sort(function (a, b) { return a - b; });
+    var lines = stemKeys.map(function (s) { return s + ' | ' + stems[s].join(' '); });
+    return { answers: [{ label: 'Stem-and-leaf plot:', value: lines.join('<br>') }, { label: 'Key:', value: 'stem | leaf, e.g. "3 | 4" means 34' }],
+      steps: ['Sort the data: ' + sorted.join(', ') + '.', 'Each stem is the tens digit (or higher) and each leaf is the ones digit — group every value under its stem.', 'The plot above shows the shape of the data: longer rows mean more values fall in that range.'] };
+  }
+
+  function zScoreCalc(v) {
+    var x = v.x, mean = v.mean, sd = v.sd;
+    if (!isNum(x) || !isNum(mean) || !isNum(sd)) return err('Enter the value, the mean, and the standard deviation.');
+    if (sd <= 0) return err('The standard deviation must be greater than 0.');
+    var z = (x - mean) / sd;
+    return { answers: [{ label: 'Z-score:', value: fmt(z) }],
+      steps: ['Z-score = (value − mean) ÷ standard deviation = (' + fmt(x) + ' − ' + fmt(mean) + ') ÷ ' + fmt(sd) + ' = ' + fmt(z) + '.', (z >= 0 ? 'A positive z-score means the value is above the mean.' : 'A negative z-score means the value is below the mean.') + ' Here it is ' + fmt(Math.abs(z)) + ' standard deviation(s) away.'] };
+  }
+
+  function percentileCalc(v) {
+    var arr = parseList(v.list), x = v.x;
+    if (!arr || arr.length < 2 || !isNum(x)) return err('Enter two or more numbers for the dataset, and the value to rank.');
+    var below = arr.filter(function (n) { return n < x; }).length;
+    var equal = arr.filter(function (n) { return n === x; }).length;
+    var pct = ((below + 0.5 * equal) / arr.length) * 100;
+    return { answers: [{ label: 'Percentile rank:', value: fmt(pct) + '%' }],
+      steps: [fmt(below) + ' of ' + arr.length + ' values are below ' + fmt(x) + ', and ' + equal + ' equal it.', 'Percentile = (values below + 0.5 × values equal) ÷ total × 100 = (' + below + ' + 0.5 × ' + equal + ') ÷ ' + arr.length + ' × 100 = ' + fmt(pct) + '%.'] };
+  }
+
+  function skewKurtCalc(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 3) return err('Enter three or more numbers, separated by commas or spaces.');
+    var n = arr.length, mean = meanOf(arr);
+    var m2 = arr.reduce(function (s, x) { return s + Math.pow(x - mean, 2); }, 0) / n;
+    var m3 = arr.reduce(function (s, x) { return s + Math.pow(x - mean, 3); }, 0) / n;
+    var m4 = arr.reduce(function (s, x) { return s + Math.pow(x - mean, 4); }, 0) / n;
+    var skew = m3 / Math.pow(m2, 1.5);
+    var kurt = m4 / (m2 * m2) - 3;
+    return { answers: [{ label: 'Skewness:', value: fmt(skew) }, { label: 'Excess kurtosis:', value: fmt(kurt) }],
+      steps: ['Mean = ' + fmt(mean) + '.', 'Skewness measures lopsidedness: ' + fmt(skew) + (skew > 0 ? ' (a longer tail on the high side)' : (skew < 0 ? ' (a longer tail on the low side)' : ' (symmetric)')) + '.', 'Excess kurtosis measures how heavy the tails are compared to a normal distribution (which has excess kurtosis 0): ' + fmt(kurt) + '.'] };
+  }
+
+  function weightedAvgCalc(v) {
+    var values = parseList(v.values), weights = parseList(v.weights);
+    if (!values || !weights || values.length !== weights.length || !values.length) return err('Enter the same number of values and weights, separated by commas or spaces.');
+    var sumW = weights.reduce(function (a, b) { return a + b; }, 0);
+    if (sumW === 0) return err('The weights cannot all add up to 0.');
+    var sumVW = values.reduce(function (s, val, i) { return s + val * weights[i]; }, 0);
+    var wavg = sumVW / sumW;
+    var terms = values.map(function (val, i) { return val + '×' + weights[i]; }).join(' + ');
+    return { answers: [{ label: 'Weighted average:', value: fmt(wavg) }],
+      steps: ['Multiply each value by its weight, add those up, then divide by the total of the weights.', '(' + terms + ') ÷ (' + weights.join(' + ') + ') = ' + fmt(sumVW) + ' ÷ ' + fmt(sumW) + ' = ' + fmt(wavg) + '.'] };
+  }
+
+  function geoMeanCalc(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 2 || arr.some(function (x) { return x <= 0; })) return err('Enter two or more positive numbers, separated by commas or spaces.');
+    var logs = arr.map(Math.log), meanLog = meanOf(logs), gm = Math.exp(meanLog);
+    return { answers: [{ label: 'Geometric mean:', value: fmt(gm) }],
+      steps: ['Geometric mean = nth root of the product of all n values: (' + arr.join(' × ') + ')^(1/' + arr.length + ').', 'Computed here as exp(average of the logs) to keep the numbers manageable: ' + fmt(gm) + '.'] };
+  }
+
+  function harmonicMeanCalc(v) {
+    var arr = parseList(v.list);
+    if (!arr || arr.length < 2 || arr.some(function (x) { return x <= 0; })) return err('Enter two or more positive numbers, separated by commas or spaces.');
+    var sumRecip = arr.reduce(function (s, x) { return s + 1 / x; }, 0);
+    var hm = arr.length / sumRecip;
+    return { answers: [{ label: 'Harmonic mean:', value: fmt(hm) }],
+      steps: ['Harmonic mean = (number of values) ÷ (sum of 1 ÷ each value) = ' + arr.length + ' ÷ ' + fmt(sumRecip) + ' = ' + fmt(hm) + '.', 'The harmonic mean is pulled down toward the smallest values — it\'s the right average for rates like speed over equal distances.'] };
+  }
+
+  function probabilitySingle(v) {
+    var fav = v.fav, total = v.total;
+    if (!isNum(fav) || !isNum(total) || total <= 0 || fav < 0 || fav > total) return err('Enter favorable outcomes (0 or more) and total outcomes (greater than 0), with favorable no more than total.');
+    var p = fav / total, comp = 1 - p;
+    return { answers: [{ label: 'Probability:', value: frac(fav, total) + ' = ' + fmt(p) + ' = ' + fmt(p * 100) + '%' }, { label: 'Complement (does not happen):', value: fmt(comp) + ' = ' + fmt(comp * 100) + '%' }],
+      steps: ['Probability = favorable outcomes ÷ total outcomes = ' + fav + ' ÷ ' + total + ' = ' + fmt(p) + '.', 'The complement (the event not happening) is 1 − ' + fmt(p) + ' = ' + fmt(comp) + '.'] };
+  }
+  function probabilityCombo(v) {
+    var pA = v.pA, pB = v.pB;
+    if (!isNum(pA) || !isNum(pB) || pA < 0 || pA > 100 || pB < 0 || pB > 100) return err('Enter both probabilities as percentages from 0 to 100.');
+    var a = pA / 100, b = pB / 100, pAnd = a * b, pOr = a + b - a * b;
+    return { answers: [{ label: 'P(A and B), independent:', value: fmt(pAnd * 100) + '%' }, { label: 'P(A or B), independent:', value: fmt(pOr * 100) + '%' }],
+      steps: ['For two independent events, P(A and B) = P(A) × P(B) = ' + fmt(a) + ' × ' + fmt(b) + ' = ' + fmt(pAnd) + '.', 'P(A or B) = P(A) + P(B) − P(A and B) = ' + fmt(a) + ' + ' + fmt(b) + ' − ' + fmt(pAnd) + ' = ' + fmt(pOr) + '.'] };
+  }
+
+  function binomialCalc(v) {
+    var n = Math.round(v.n), p = v.p, k = Math.round(v.k);
+    if (!isNum(n) || !isNum(p) || !isNum(k) || n < 0 || n > 1000 || p < 0 || p > 1 || k < 0 || k > n) return err('Enter a whole number of trials (0 to 1,000), a success probability between 0 and 1, and a whole number of successes no more than n.');
+    var c = nCrBig(n, k), prob = c * Math.pow(p, k) * Math.pow(1 - p, n - k);
+    var mean = n * p, variance = n * p * (1 - p);
+    return { answers: [{ label: 'P(X = ' + k + '):', value: fmt(prob) + ' = ' + fmt(prob * 100) + '%' }, { label: 'Mean (expected successes):', value: fmt(mean) }, { label: 'Variance:', value: fmt(variance) }],
+      steps: ['P(X = k) = C(n, k) × p^k × (1 − p)^(n − k).', 'C(' + n + ', ' + k + ') = ' + commas(c) + '.', 'P(X = ' + k + ') = ' + commas(c) + ' × ' + fmt(p) + '^' + k + ' × ' + fmt(1 - p) + '^' + (n - k) + ' = ' + fmt(prob) + '.', 'Mean = n × p = ' + fmt(mean) + '. Variance = n × p × (1 − p) = ' + fmt(variance) + '.'] };
+  }
+
+  function normalDistCalc(v) {
+    var x = v.x, mean = v.mean, sd = v.sd;
+    if (!isNum(x) || !isNum(mean) || !isNum(sd) || sd <= 0) return err('Enter the value, the mean, and a standard deviation greater than 0.');
+    var z = (x - mean) / sd, below = ncdfApprox(z), above = 1 - below;
+    return { answers: [{ label: 'Z-score:', value: fmt(z) }, { label: 'P(X ≤ ' + fmt(x) + '):', value: fmt(below * 100) + '%' }, { label: 'P(X > ' + fmt(x) + '):', value: fmt(above * 100) + '%' }],
+      steps: ['Convert to a z-score: (' + fmt(x) + ' − ' + fmt(mean) + ') ÷ ' + fmt(sd) + ' = ' + fmt(z) + '.', 'Look up (or compute) the area under the normal curve to the left of that z-score: ' + fmt(below * 100) + '%.', 'The area to the right is the rest: 100% − ' + fmt(below * 100) + '% = ' + fmt(above * 100) + '%.'] };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -1655,7 +1849,8 @@
     inflationCpi: inflationCpi, inflationRate: inflationRate, cToF: cToF, fToC: fToC, timeCalc: timeCalc, hoursShift: hoursShift, hoursWeek: hoursWeek, parseClock: parseClock, minToDec: minToDec, hmToDec: hmToDec, decToHm: decToHm,
     toRoman: toRoman, fromRoman: fromRoman, primeFactorization: primeFactorization, primeCheck: primeCheck, factorialCalc: factorialCalc, permCalc: permCalc, combCalc: combCalc, moduloCalc: moduloCalc, fibonacciCalc: fibonacciCalc, sciStdToSci: sciStdToSci, sciPartsToStd: sciPartsToStd, roundingCalc: roundingCalc, sigFigsCalc: sigFigsCalc, simplifyFrac: simplifyFrac, ratioSimplify: ratioSimplify,
     longDivision: longDivision, longMultiplication: longMultiplication, mixedNumCalc: mixedNumCalc, fracToDec: fracToDec, decToFrac: decToFrac, fracToPercent: fracToPercent, percentToFrac: percentToFrac, proportionSolve: proportionSolve, factorQuadratic: factorQuadratic, exponentsCalc: exponentsCalc, rootsCalc: rootsCalc, logCalc: logCalc, foilCalc: foilCalc, completeSquare: completeSquare, systemSolve: systemSolve, matrix2Add: matrix2Add, matrix2Sub: matrix2Sub, matrix2Mul: matrix2Mul, matrix2Det: matrix2Det, complexAdd: complexAdd, complexSub: complexSub, complexMul: complexMul, complexDiv: complexDiv,
-    circleFromRadius: circleFromRadius, circleFromDiameter: circleFromDiameter, circleFromArea: circleFromArea, circleFromCircumference: circleFromCircumference, sphereCalc: sphereCalc, cylinderCalc: cylinderCalc, tankHoriz: tankHoriz, tankVert: tankVert, coneCalc: coneCalc, frustumCalc: frustumCalc, pyramidCalc: pyramidCalc, rectPrismCalc: rectPrismCalc, triPrismCalc: triPrismCalc, capsuleCalc: capsuleCalc, tubeCalc: tubeCalc, trapezoidCalc: trapezoidCalc, parallelogramCalc: parallelogramCalc, rhombusCalc: rhombusCalc, regularPolygonCalc: regularPolygonCalc, stadiumCalc: stadiumCalc, triangleSSS: triangleSSS, triangleSAS: triangleSAS, equilateralCalc: equilateralCalc, isoscelesCalc: isoscelesCalc, distance2D: distance2D, distance3D: distance3D, midpoint2D: midpoint2D, midpoint3D: midpoint3D
+    circleFromRadius: circleFromRadius, circleFromDiameter: circleFromDiameter, circleFromArea: circleFromArea, circleFromCircumference: circleFromCircumference, sphereCalc: sphereCalc, cylinderCalc: cylinderCalc, tankHoriz: tankHoriz, tankVert: tankVert, coneCalc: coneCalc, frustumCalc: frustumCalc, pyramidCalc: pyramidCalc, rectPrismCalc: rectPrismCalc, triPrismCalc: triPrismCalc, capsuleCalc: capsuleCalc, tubeCalc: tubeCalc, trapezoidCalc: trapezoidCalc, parallelogramCalc: parallelogramCalc, rhombusCalc: rhombusCalc, regularPolygonCalc: regularPolygonCalc, stadiumCalc: stadiumCalc, triangleSSS: triangleSSS, triangleSAS: triangleSAS, equilateralCalc: equilateralCalc, isoscelesCalc: isoscelesCalc, distance2D: distance2D, distance3D: distance3D, midpoint2D: midpoint2D, midpoint3D: midpoint3D,
+    stdDevPop: stdDevPop, stdDevSamp: stdDevSamp, variancePop: variancePop, varianceSamp: varianceSamp, quartilesCalc: quartilesCalc, fiveNumberCalc: fiveNumberCalc, boxPlotCalc: boxPlotCalc, stemLeafCalc: stemLeafCalc, zScoreCalc: zScoreCalc, percentileCalc: percentileCalc, skewKurtCalc: skewKurtCalc, weightedAvgCalc: weightedAvgCalc, geoMeanCalc: geoMeanCalc, harmonicMeanCalc: harmonicMeanCalc, probabilitySingle: probabilitySingle, probabilityCombo: probabilityCombo, binomialCalc: binomialCalc, normalDistCalc: normalDistCalc
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
