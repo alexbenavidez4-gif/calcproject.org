@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://calcproject.org/math-tools.html</loc><lastmod>2026-11-23</lastmod></url>
+  <url><loc>https://calcproject.org/math-tools.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://calcproject.org/linear-equation-solver.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://calcproject.org/quadratic-formula-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://calcproject.org/slope-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://calcproject.org/derivative-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://calcproject.org/integral-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://calcproject.org/pythagorean-theorem-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://calcproject.org/right-triangle-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
+  <url><loc>https://calcproject.org/pythagorean-theorem-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/right-triangle-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://calcproject.org/percent-increase-calculator.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://calcproject.org/percentage-calculator.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://calcproject.org/fraction-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://calcproject.org/gcf-lcm-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://calcproject.org/mean-median-mode-calculator.html</loc><lastmod>2026-11-23</lastmod></url>
+  <url><loc>https://calcproject.org/mean-median-mode-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://calcproject.org/roman-numeral-converter.html</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://calcproject.org/prime-factorization-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://calcproject.org/prime-number-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
@@ -40,78 +40,83 @@
   <url><loc>https://calcproject.org/system-of-equations-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://calcproject.org/matrix-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://calcproject.org/complex-number-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/circle-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/sphere-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/cylinder-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/tank-volume-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/cone-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/conical-frustum-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/pyramid-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/rectangular-prism-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/triangular-prism-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/capsule-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/tube-pipe-volume-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/trapezoid-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/parallelogram-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/rhombus-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/regular-polygon-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/stadium-shape-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/triangle-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/equilateral-triangle-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/isosceles-triangle-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/distance-formula-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/midpoint-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/standard-deviation-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/variance-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/quartiles-iqr-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/five-number-summary-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/box-plot-generator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/stem-and-leaf-plot-generator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/z-score-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/percentile-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/skewness-kurtosis-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/weighted-average-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/geometric-mean-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/harmonic-mean-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/probability-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/binomial-distribution-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/normal-distribution-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/density-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/molecular-weight-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/molarity-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/speed-distance-time-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/velocity-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/acceleration-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/force-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/momentum-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/kinetic-energy-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/potential-energy-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/work-power-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/friction-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/pressure-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/ideal-gas-law-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/ohms-law-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/date-difference-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/add-subtract-days-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/age-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/military-time-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/time-zone-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/sunrise-sunset-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/bmi-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/target-heart-rate-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/pregnancy-due-date-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/speed-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/weight-mass-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/pressure-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/energy-power-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/force-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/data-storage-bandwidth-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/angle-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/fuel-economy-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/cooking-measurement-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/shoe-size-converter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/random-number-generator.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/dice-roller-coin-flipper.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/word-character-counter.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://calcproject.org/batting-average-era-calculator.html</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://calcproject.org/circle-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/sphere-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/cylinder-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/tank-volume-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/cone-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/conical-frustum-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/pyramid-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/rectangular-prism-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/triangular-prism-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/capsule-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/tube-pipe-volume-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/trapezoid-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/parallelogram-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/rhombus-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/regular-polygon-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/stadium-shape-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/triangle-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/equilateral-triangle-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/isosceles-triangle-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/distance-formula-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/midpoint-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/standard-deviation-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/variance-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/quartiles-iqr-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/five-number-summary-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/box-plot-generator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/stem-and-leaf-plot-generator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/z-score-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/percentile-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/skewness-kurtosis-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/weighted-average-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/geometric-mean-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/harmonic-mean-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/probability-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/binomial-distribution-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/normal-distribution-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/density-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/molecular-weight-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/molarity-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/speed-distance-time-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/velocity-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/acceleration-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/force-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/momentum-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/kinetic-energy-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/potential-energy-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/work-power-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/friction-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/pressure-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/ideal-gas-law-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/ohms-law-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/date-difference-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/add-subtract-days-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/age-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/military-time-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/time-zone-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/sunrise-sunset-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/bmi-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/target-heart-rate-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/pregnancy-due-date-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/speed-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/weight-mass-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/pressure-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/energy-power-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/force-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/data-storage-bandwidth-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/angle-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/fuel-economy-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/cooking-measurement-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/shoe-size-converter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/random-number-generator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/dice-roller-coin-flipper.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/word-character-counter.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/batting-average-era-calculator.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/geometry-shapes-calculators.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/statistics-probability-calculators.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/physics-chemistry-calculators.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/time-date-health-calculators.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://calcproject.org/unit-converters-utilities-calculators.html</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>
