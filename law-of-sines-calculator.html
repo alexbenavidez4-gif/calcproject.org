@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Law of Sines Calculator: Solve Any Triangle (AAS, SSA)</title>
+<meta name="description" content="Free law of sines calculator. Solve a triangle from two angles and a side (AAS or ASA) or two sides and an angle (SSA), with every step and the ambiguous case.">
+<link rel="canonical" href="https://calcproject.org/law-of-sines-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Law of Sines Calculator: Solve Any Triangle (AAS, SSA)">
+<meta property="og:description" content="Free law of sines calculator. Solve a triangle from two angles and a side (AAS or ASA) or two sides and an angle (SSA), with every step and the ambiguous case.">
+<meta property="og:url" content="https://calcproject.org/law-of-sines-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Law of Sines Calculator", "url": "https://calcproject.org/law-of-sines-calculator.html", "description": "Free law of sines calculator. Solve a triangle from two angles and a side (AAS or ASA) or two sides and an angle (SSA), with every step and the ambiguous case.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Geometry & Shapes", "item": "https://calcproject.org/geometry-shapes-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Law of Sines Calculator", "item": "https://calcproject.org/law-of-sines-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When do you use the law of sines?", "acceptedAnswer": {"@type": "Answer", "text": "Use it when you know two angles and any side (AAS or ASA), or two sides and an angle that is not between them (SSA). With SAS or SSS, use the law of cosines."}}, {"@type": "Question", "name": "What is the law of sines formula?", "acceptedAnswer": {"@type": "Answer", "text": "a ÷ sin(A) = b ÷ sin(B) = c ÷ sin(C). Each side divided by the sine of its opposite angle gives the same number."}}, {"@type": "Question", "name": "What is the ambiguous case of the law of sines?", "acceptedAnswer": {"@type": "Answer", "text": "With two sides and a non-included angle (SSA), the numbers can fit no triangle, one triangle, or two different triangles. This calculator shows both solutions when two exist."}}, {"@type": "Question", "name": "How do you find the third angle?", "acceptedAnswer": {"@type": "Answer", "text": "The angles of a triangle add up to 180°, so subtract the two known angles from 180."}}, {"@type": "Question", "name": "Why do I get \"no triangle fits\"?", "acceptedAnswer": {"@type": "Answer", "text": "The side opposite your angle is too short to reach the other side. Check your numbers, since side a must be at least b × sin(A)."}}, {"@type": "Question", "name": "Can the law of sines be used for right triangles?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It works for every triangle. For a right triangle, sin of the right angle is 1, so the longest side (the hypotenuse) equals a ÷ sin(A)."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> &rsaquo; <span>Law of Sines Calculator</span></nav>
+  <span class="eyebrow">Trigonometry &middot; Every step shown</span>
+  <h1>Law of Sines Calculator</h1>
+  <p class="lead">Solve a triangle with the law of sines from two angles and a side, or from two sides and a non-included angle. Free, with steps.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="lawsin" data-tid="lawsin">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Law of Sines</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="lawsin-mode">What do you know?</label><select id="lawsin-mode" class="mode-sel"><option value="aas">Two angles + side (AAS)</option><option value="ssa">Two sides + angle (SSA)</option></select></div><div class="field" data-mode="aas"><label for="lawsin-aas-A">Angle A (degrees)</label><input type="number" id="lawsin-aas-A" data-f="A" step="any" inputmode="decimal" value="40" autocomplete="off"></div><div class="field" data-mode="aas"><label for="lawsin-aas-B">Angle B (degrees)</label><input type="number" id="lawsin-aas-B" data-f="B" step="any" inputmode="decimal" value="60" autocomplete="off"></div><div class="field" data-mode="aas"><label for="lawsin-aas-a">Side a (opposite angle A)</label><input type="number" id="lawsin-aas-a" data-f="a" step="any" inputmode="decimal" value="10" autocomplete="off"></div><div class="field" data-mode="ssa"><label for="lawsin-ssa-a">Side a (opposite angle A)</label><input type="number" id="lawsin-ssa-a" data-f="a" step="any" inputmode="decimal" value="8" autocomplete="off"></div><div class="field" data-mode="ssa"><label for="lawsin-ssa-b">Side b</label><input type="number" id="lawsin-ssa-b" data-f="b" step="any" inputmode="decimal" value="10" autocomplete="off"></div><div class="field" data-mode="ssa"><label for="lawsin-ssa-A">Angle A (degrees)</label><input type="number" id="lawsin-ssa-A" data-f="A" step="any" inputmode="decimal" value="30" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Law of sines: a ÷ sin(A) = b ÷ sin(B) = c ÷ sin(C). <strong>With A = 40°, B = 60° and a = 10, the triangle has C = 80°, b = 13.47 and c = 15.32.</strong> With two sides and a non-included angle (SSA), there can be 0, 1 or 2 triangles.</div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Two angles and a side:</strong> the third angle is 180° minus the two you know. Then use a ÷ sin(A) = b ÷ sin(B) to get the other sides: b = a × sin(B) ÷ sin(A).</p><p><strong>Two sides and an angle (SSA):</strong> find sin(B) = b × sin(A) ÷ a. If that is more than 1, there is no triangle. If it is less than 1, B can be the inverse sine or 180° minus it, so there may be two solutions.</p><h3>The ambiguous case (SSA)</h3><div class="tbl-wrap"><table class="chart-tbl"><thead><tr><th>Case (side a opposite angle A)</th><th>Number of triangles</th></tr></thead><tbody><tr><td>A is acute and a < b × sin(A)</td><td>0 (a is too short to reach)</td></tr><tr><td>A is acute and a = b × sin(A)</td><td>1 (a right triangle)</td></tr><tr><td>A is acute and b × sin(A) < a < b</td><td>2 (the ambiguous case)</td></tr><tr><td>A is acute and a ≥ b</td><td>1</td></tr><tr><td>A is 90° or more and a > b</td><td>1</td></tr><tr><td>A is 90° or more and a ≤ b</td><td>0</td></tr></tbody></table></div><p>If you know two sides and the angle between them, use the <a href="law-of-cosines-calculator.html">law of cosines calculator</a> instead. For a quick right triangle, use the <a href="right-triangle-calculator.html">right triangle calculator</a>.</p><p><strong>When do you use the law of sines?</strong><br>Use it when you know two angles and any side (AAS or ASA), or two sides and an angle that is not between them (SSA). With SAS or SSS, use the law of cosines.</p><p><strong>What is the law of sines formula?</strong><br>a ÷ sin(A) = b ÷ sin(B) = c ÷ sin(C). Each side divided by the sine of its opposite angle gives the same number.</p><p><strong>What is the ambiguous case of the law of sines?</strong><br>With two sides and a non-included angle (SSA), the numbers can fit no triangle, one triangle, or two different triangles. This calculator shows both solutions when two exist.</p><p><strong>How do you find the third angle?</strong><br>The angles of a triangle add up to 180°, so subtract the two known angles from 180.</p><p><strong>Why do I get "no triangle fits"?</strong><br>The side opposite your angle is too short to reach the other side. Check your numbers, since side a must be at least b × sin(A).</p><p><strong>Can the law of sines be used for right triangles?</strong><br>Yes. It works for every triangle. For a right triangle, sin of the right angle is 1, so the longest side (the hypotenuse) equals a ÷ sin(A).</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="law-of-cosines-calculator.html"><strong>Law of Cosines Calculator</strong><span>Solve a triangle from two sides and an angle, or from three sides.</span></a><a class="calc-card" href="right-triangle-calculator.html"><strong>Right Triangle Trig Calculator</strong><span>Sides and angles with sine, cosine, and tangent.</span></a><a class="calc-card" href="triangle-calculator.html"><strong>Triangle Calculator</strong><span>Solve a triangle with the Law of Sines and Cosines.</span></a><a class="calc-card" href="sin-cos-tan-calculator.html"><strong>Sin Cos Tan Calculator</strong><span>Sine, cosine, tangent and the reciprocals of any angle.</span></a></div>
+    <p class="cat-more"><a href="geometry-shapes-calculators.html">Geometry &amp; Shapes &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded to six decimal places. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

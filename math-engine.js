@@ -2435,6 +2435,511 @@
       steps: ['ERA = (earned runs × 9) ÷ innings pitched = (' + earnedRuns + ' × 9) ÷ ' + inningsPitched + ' = ' + fmt(era) + '.'] };
   }
 
+
+  /* ================= Batch 2: converters, dates, grades, shapes, trig, finance ================= */
+  function fmtConv(n) {
+    if (!isNum(n)) return String(n);
+    if (n === 0) return '0';
+    var a = Math.abs(n);
+    if (a >= 1e-4 && a < 1e15) {
+      var s = String(Number(n.toPrecision(10)));
+      if (/e/i.test(s)) s = n.toFixed(10).replace(/0+$/, '').replace(/\.$/, '');
+      var parts = s.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    }
+    return Number(n.toPrecision(7)).toExponential().replace('e+', ' × 10^').replace('e-', ' × 10^-');
+  }
+  function fmtRound(n, d) { var r = Number(n.toFixed(d)); return r === 0 ? '0' : String(r); }
+
+  UNIT_LABELS.length = { 'mm': 'millimeters', 'cm': 'centimeters', 'm': 'meters', 'km': 'kilometers', 'in': 'inches', 'ft': 'feet', 'yd': 'yards', 'mi': 'miles', 'nmi': 'nautical miles', 'um': 'micrometers' };
+  FACTORS.length = { 'mm': 0.001, 'cm': 0.01, 'm': 1, 'km': 1000, 'in': 0.0254, 'ft': 0.3048, 'yd': 0.9144, 'mi': 1609.344, 'nmi': 1852, 'um': 0.000001 };
+  UNIT_LABELS.area = { 'sq in': 'square inches', 'sq ft': 'square feet', 'sq yd': 'square yards', 'sq mi': 'square miles', 'acre': 'acres', 'sq mm': 'square millimeters', 'sq cm': 'square centimeters', 'sq m': 'square meters', 'ha': 'hectares', 'sq km': 'square kilometers' };
+  FACTORS.area = { 'sq in': 0.00064516, 'sq ft': 0.09290304, 'sq yd': 0.83612736, 'sq mi': 2589988.110336, 'acre': 4046.8564224, 'sq mm': 0.000001, 'sq cm': 0.0001, 'sq m': 1, 'ha': 10000, 'sq km': 1000000 };
+  UNIT_LABELS.volume = { 'mL': 'milliliters', 'L': 'liters', 'm3': 'cubic meters', 'in3': 'cubic inches', 'ft3': 'cubic feet', 'yd3': 'cubic yards', 'tsp': 'teaspoons', 'tbsp': 'tablespoons', 'floz': 'US fluid ounces', 'cup': 'US cups', 'pt': 'US pints', 'qt': 'US quarts', 'gal': 'US gallons', 'impgal': 'imperial gallons' };
+  FACTORS.volume = { 'mL': 0.001, 'L': 1, 'm3': 1000, 'in3': 0.016387064, 'ft3': 28.316846592, 'yd3': 764.554857984, 'tsp': 0.00492892159375, 'tbsp': 0.01478676478125, 'floz': 0.0295735295625, 'cup': 0.2365882365, 'pt': 0.473176473, 'qt': 0.946352946, 'gal': 3.785411784, 'impgal': 4.54609 };
+  UNIT_LABELS.time = { 'ms': 'milliseconds', 's': 'seconds', 'min': 'minutes', 'h': 'hours', 'day': 'days', 'week': 'weeks', 'month': 'months (30.44 days)', 'year': 'years (365.24 days)' };
+  FACTORS.time = { 'ms': 0.001, 's': 1, 'min': 60, 'h': 3600, 'day': 86400, 'week': 604800, 'month': 2629746, 'year': 31556952 };
+  UNIT_LABELS.weight2 = UNIT_LABELS.weight; FACTORS.weight2 = FACTORS.weight;
+
+  function oneOf(label) {
+    var t = String(label).replace(/inches\b/, 'inch').replace(/feet\b/, 'foot');
+    if (t !== label) return t;
+    return String(label).replace(/([A-Za-z]{3,})s\b/, '$1');
+  }
+  function convertRich(cat, v, from, to, extra) {
+    var table = FACTORS[cat], labels = UNIT_LABELS[cat], value = v.value;
+    if (!isNum(value)) return err('Enter a value to convert.');
+    if (!table[from] || !table[to]) return err('Choose valid units.');
+    var base = value * table[from], result = base / table[to], one = table[from] / table[to];
+    var ans = [{ label: fmtConv(value) + ' ' + (Math.abs(value) === 1 ? oneOf(labels[from]) : labels[from]) + ' =', value: fmtConv(result) + ' ' + (Math.abs(result) === 1 ? oneOf(labels[to]) : labels[to]) }];
+    if (value !== 1) ans.push({ label: '1 ' + oneOf(labels[from]) + ' =', value: fmtConv(one) + ' ' + (one === 1 ? oneOf(labels[to]) : labels[to]) });
+    var steps = ['1 ' + oneOf(labels[from]) + ' equals ' + fmtConv(one) + ' ' + (one === 1 ? oneOf(labels[to]) : labels[to]) + '.',
+      'Multiply: ' + fmtConv(value) + ' × ' + fmtConv(one) + ' = ' + fmtConv(result) + ' ' + labels[to] + '.'];
+    if (extra) { var ex = extra(result, base); if (ex) { ans.push(ex.answer); steps.push(ex.step); } }
+    return { answers: ans, steps: steps };
+  }
+  function lengthConvert(v) { return convertRich('length', v, v.from, v.to); }
+  function areaConvert(v) { return convertRich('area', v, v.from, v.to); }
+  function volumeConvert(v) { return convertRich('volume', v, v.from, v.to); }
+  function timeUnitConvert(v) { return convertRich('time', v, v.from, v.to); }
+  function ftInFromInches(inches) {
+    var neg = inches < 0, a = Math.abs(inches), ft = Math.floor(a / 12), rem = Math.round((a - ft * 12) * 100) / 100;
+    if (rem >= 12) { ft += 1; rem = 0; }
+    return (neg ? '-' : '') + ft + ' ft ' + fmtRound(rem, 2) + ' in';
+  }
+  function cmToInchesCalc(v) {
+    return convertRich('length', { value: v.value }, 'cm', 'in', function (r) {
+      return { answer: { label: 'In feet and inches:', value: ftInFromInches(r) }, step: 'As feet and inches: ' + fmtRound(r, 4) + ' in = ' + ftInFromInches(r) + '.' };
+    });
+  }
+  function inchesToCmCalc(v) {
+    return convertRich('length', { value: v.value }, 'in', 'cm', function (r, base) {
+      return { answer: { label: 'In millimeters:', value: fmtConv(r * 10) + ' mm' }, step: 'Millimeters are ten times the centimeters: ' + fmtConv(r * 10) + ' mm.' };
+    });
+  }
+  function metersToFeetCalc(v) {
+    return convertRich('length', { value: v.value }, 'm', 'ft', function (r) {
+      return { answer: { label: 'In feet and inches:', value: ftInFromInches(r * 12) }, step: 'As feet and inches: ' + ftInFromInches(r * 12) + '.' };
+    });
+  }
+  function feetToMetersCalc(v) { return convertRich('length', { value: v.value }, 'ft', 'm'); }
+  function lbOz(lb) { var neg = lb < 0, a = Math.abs(lb), w = Math.floor(a), oz = Math.round((a - w) * 16 * 100) / 100; if (oz >= 16) { w += 1; oz = 0; } return (neg ? '-' : '') + w + ' lb ' + fmtRound(oz, 2) + ' oz'; }
+  function kgToLbCalc(v) {
+    return convertRich('weight', { value: v.value }, 'kg', 'lb', function (r) {
+      return { answer: { label: 'In pounds and ounces:', value: lbOz(r) }, step: 'As pounds and ounces: ' + lbOz(r) + '.' };
+    });
+  }
+  function lbToKgCalc(v) { return convertRich('weight', { value: v.value }, 'lb', 'kg', function (r) { return { answer: { label: 'In grams:', value: fmtConv(r * 1000) + ' g' }, step: 'In grams: ' + fmtConv(r * 1000) + ' g.' }; }); }
+  function acresToSqftCalc(v) { return convertRich('area', { value: v.value }, 'acre', 'sq ft', function (r, base) { return { answer: { label: 'In square meters:', value: fmtConv(base) + ' sq m' }, step: 'In square meters: ' + fmtConv(base) + ' sq m.' }; }); }
+  function sqftToAcresCalc(v) { return convertRich('area', { value: v.value }, 'sq ft', 'acre'); }
+  function cuftToCuydCalc(v) { return convertRich('volume', { value: v.value }, 'ft3', 'yd3', function (r) { return { answer: { label: 'Cubic feet in a cubic yard:', value: '27' }, step: 'A cubic yard is 3 ft × 3 ft × 3 ft = 27 cubic feet, so divide cubic feet by 27.' }; }); }
+  function cuydToCuftCalc(v) { return convertRich('volume', { value: v.value }, 'yd3', 'ft3', function (r) { return { answer: { label: 'Cubic feet in a cubic yard:', value: '27' }, step: 'A cubic yard is 3 ft × 3 ft × 3 ft = 27 cubic feet, so multiply cubic yards by 27.' }; }); }
+
+  function temperatureConvert(v) {
+    var x = v.value, from = v.from, to = v.to;
+    if (!isNum(x)) return err('Enter a temperature.');
+    var toC = { C: function (t) { return t; }, F: function (t) { return (t - 32) * 5 / 9; }, K: function (t) { return t - 273.15; }, R: function (t) { return (t - 491.67) * 5 / 9; } };
+    var fromC = { C: function (c) { return c; }, F: function (c) { return c * 9 / 5 + 32; }, K: function (c) { return c + 273.15; }, R: function (c) { return (c + 273.15) * 9 / 5; } };
+    var name = { C: '°C', F: '°F', K: ' K', R: ' °R' };
+    if (!toC[from] || !fromC[to]) return err('Choose valid units.');
+    var c = toC[from](x);
+    if (c < -273.15 - 1e-9) return err('That is below absolute zero (−273.15 °C), so it is not a possible temperature.');
+    var r = fromC[to](c);
+    var formula = {
+      'C>F': '°F = °C × 9/5 + 32', 'F>C': '°C = (°F − 32) × 5/9', 'C>K': 'K = °C + 273.15', 'K>C': '°C = K − 273.15',
+      'F>K': 'K = (°F − 32) × 5/9 + 273.15', 'K>F': '°F = (K − 273.15) × 9/5 + 32', 'C>R': '°R = (°C + 273.15) × 9/5', 'R>C': '°C = (°R − 491.67) × 5/9',
+      'F>R': '°R = °F + 459.67', 'R>F': '°F = °R − 459.67', 'K>R': '°R = K × 9/5', 'R>K': 'K = °R × 5/9'
+    }[from + '>' + to];
+    var ans = [{ label: fmtRound(x, 4) + name[from] + ' =', value: fmtRound(r, 4) + name[to] }];
+    var steps = [];
+    if (from === to) steps.push('The from and to units are the same, so the value does not change.');
+    else { steps.push('Formula: ' + formula + '.'); steps.push('Put in ' + fmtRound(x, 4) + name[from] + ' to get ' + fmtRound(r, 4) + name[to] + '.'); }
+    ['C', 'F', 'K'].forEach(function (u) { if (u !== to && u !== from) ans.push({ label: 'Also in ' + (u === 'C' ? 'Celsius' : u === 'F' ? 'Fahrenheit' : 'Kelvin') + ':', value: fmtRound(fromC[u](c), 4) + name[u] }); });
+    return { answers: ans, steps: steps };
+  }
+
+  function heightFtInToCm(v) {
+    var ft = v.ft, inch = isNum(v.inch) ? v.inch : 0;
+    if (!isNum(ft) || ft < 0 || inch < 0) return err('Enter feet (0 or more) and inches (0 or more).');
+    var totalIn = ft * 12 + inch, cm = totalIn * 2.54;
+    return { answers: [{ label: fmtRound(ft, 2) + ' ft ' + fmtRound(inch, 2) + ' in =', value: fmtRound(cm, 2) + ' cm' }, { label: 'In meters:', value: fmtRound(cm / 100, 3) + ' m' }, { label: 'Total inches:', value: fmtRound(totalIn, 2) }],
+      steps: ['Change feet to inches: ' + fmtRound(ft, 2) + ' × 12 = ' + fmtRound(ft * 12, 2) + ', then add the inches: ' + fmtRound(ft * 12, 2) + ' + ' + fmtRound(inch, 2) + ' = ' + fmtRound(totalIn, 2) + ' in.', 'Multiply inches by 2.54: ' + fmtRound(totalIn, 2) + ' × 2.54 = ' + fmtRound(cm, 2) + ' cm.'] };
+  }
+  function heightCmToFtIn(v) {
+    var cm = v.cm;
+    if (!isNum(cm) || cm < 0) return err('Enter a height in centimeters (0 or more).');
+    var totalIn = cm / 2.54;
+    return { answers: [{ label: fmtRound(cm, 2) + ' cm =', value: ftInFromInches(totalIn) }, { label: 'Total inches:', value: fmtRound(totalIn, 2) }, { label: 'In meters:', value: fmtRound(cm / 100, 3) + ' m' }],
+      steps: ['Divide centimeters by 2.54 to get inches: ' + fmtRound(cm, 2) + ' ÷ 2.54 = ' + fmtRound(totalIn, 2) + ' in.', 'Divide by 12 for feet and keep the remainder as inches: ' + ftInFromInches(totalIn) + '.'] };
+  }
+
+  /* ---------- Dates ---------- */
+  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function todayUTC() { var n = new Date(); return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); }
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), dn = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - dn);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dayOfWeekCalc(v) {
+    var d = parseISODate(v.date);
+    if (!d) return err('Enter a valid date.');
+    var y = d.getUTCFullYear(), jan1 = new Date(Date.UTC(y, 0, 1)), doy = daysBetweenUTC(jan1, d) + 1, total = isLeap(y) ? 366 : 365;
+    var diff = daysBetweenUTC(todayUTC(), d);
+    var rel = diff === 0 ? 'That is today.' : (diff > 0 ? 'That is ' + commas(diff) + ' day' + (diff === 1 ? '' : 's') + ' from today.' : 'That was ' + commas(-diff) + ' day' + (diff === -1 ? '' : 's') + ' ago.');
+    return { answers: [{ label: fmtDateShort(d) + ' is a', value: WEEKDAYS[d.getUTCDay()] }, { label: 'Day of the year:', value: doy + ' of ' + total }, { label: 'ISO week number:', value: String(isoWeek(d)) }, { label: 'Leap year?', value: isLeap(y) ? 'Yes' : 'No' }],
+      steps: ['Counting from a known date, ' + fmtDateShort(d) + ' falls on a ' + WEEKDAYS[d.getUTCDay()] + '.', 'It is day ' + doy + ' of the ' + total + '-day year ' + y + ', in ISO week ' + isoWeek(d) + '.', rel] };
+  }
+  function parseDateList(s) {
+    var out = {}, parts = String(s || '').split(/[\s,;]+/);
+    parts.forEach(function (p) { if (!p) return; var d = parseISODate(p); if (d) out[d.getTime()] = true; });
+    return out;
+  }
+  function isBizDay(d, hol) { var w = d.getUTCDay(); return w !== 0 && w !== 6 && !hol[d.getTime()]; }
+  function businessDaysBetween(v) {
+    var a = parseISODate(v.date1), b = parseISODate(v.date2);
+    if (!a || !b) return err('Enter a start date and an end date.');
+    var hol = parseDateList(v.holidays), swapped = false;
+    if (b < a) { var t = a; a = b; b = t; swapped = true; }
+    var total = daysBetweenUTC(a, b) + 1;
+    if (total > 36600) return err('Please keep the dates within about 100 years of each other.');
+    var biz = 0, wk = 0, hd = 0;
+    for (var i = 0; i < total; i++) { var d = addDaysUTC(a, i), w = d.getUTCDay(); if (w === 0 || w === 6) wk++; else if (hol[d.getTime()]) hd++; else biz++; }
+    return { answers: [{ label: 'Business days:', value: commas(biz) }, { label: 'Weekend days:', value: commas(wk) }, { label: 'Holidays skipped:', value: commas(hd) }, { label: 'Calendar days (inclusive):', value: commas(total) }],
+      steps: [(swapped ? 'The dates were in reverse order, so they were swapped. ' : '') + 'From ' + fmtDateShort(a) + ' through ' + fmtDateShort(b) + ' is ' + commas(total) + ' calendar days, counting both the first and last day.',
+        'Saturdays and Sundays are not business days: ' + commas(wk) + ' of them fall in this range.', hd ? 'You listed ' + hd + ' holiday' + (hd === 1 ? '' : 's') + ' on weekdays, which are also skipped.' : 'No holidays were skipped (add dates below to skip them).', commas(total) + ' − ' + commas(wk) + ' − ' + commas(hd) + ' = ' + commas(biz) + ' business days.'] };
+  }
+  function businessDaysAdd(v) {
+    var a = parseISODate(v.date1), n = Math.round(v.n);
+    if (!a) return err('Enter a start date.');
+    if (!isNum(n)) return err('Enter the number of business days.');
+    if (Math.abs(n) > 20000) return err('Please use fewer than 20,000 business days.');
+    var hol = parseDateList(v.holidays), step = n >= 0 ? 1 : -1, left = Math.abs(n), d = a;
+    while (left > 0) { d = addDaysUTC(d, step); if (isBizDay(d, hol)) left--; }
+    var cal = daysBetweenUTC(a, d);
+    return { answers: [{ label: (n >= 0 ? 'Date after ' : 'Date before ') + Math.abs(n) + ' business days:', value: fmtDateLong(d) }, { label: 'Calendar days apart:', value: commas(Math.abs(cal)) }],
+      steps: ['Start at ' + fmtDateLong(a) + ' and move ' + (step > 0 ? 'forward' : 'back') + ' one day at a time.', 'Skip Saturdays, Sundays and any holidays you listed, and count only the business days.', 'After ' + Math.abs(n) + ' business days you land on ' + fmtDateLong(d) + ', which is ' + commas(Math.abs(cal)) + ' calendar days ' + (step > 0 ? 'later.' : 'earlier.')] };
+  }
+  function daysUntilCalc(v) {
+    var d = parseISODate(v.date);
+    if (!d) return err('Enter a date.');
+    var t = todayUTC(), diff = daysBetweenUTC(t, d);
+    var weeks = Math.floor(Math.abs(diff) / 7), rem = Math.abs(diff) % 7;
+    var lab = diff > 0 ? 'Days until ' + fmtDateShort(d) + ':' : (diff < 0 ? 'Days since ' + fmtDateShort(d) + ':' : 'That date is');
+    var ans = [{ label: lab, value: diff === 0 ? 'Today' : commas(Math.abs(diff)) }, { label: 'In weeks and days:', value: weeks + (weeks === 1 ? ' week ' : ' weeks ') + rem + (rem === 1 ? ' day' : ' days') }, { label: 'Day of the week:', value: WEEKDAYS[d.getUTCDay()] }];
+    if (diff !== 0) ans.push({ label: 'In hours:', value: commas(Math.abs(diff) * 24) });
+    if (diff !== 0) { var a = diff > 0 ? t : d, b = diff > 0 ? d : t, ymd = ymdBetweenUTC(a, b); ans.push({ label: 'In years, months, days:', value: ymd.y + ' y ' + ymd.m + ' m ' + ymd.d + ' d' }); }
+    return { answers: ans, steps: ['Today is ' + fmtDateShort(t) + ' (from your device clock).', 'Counting the days from today to ' + fmtDateShort(d) + ' gives ' + commas(Math.abs(diff)) + ' day' + (Math.abs(diff) === 1 ? '' : 's') + (diff > 0 ? ' to go.' : diff < 0 ? ' that have passed.' : '.'), 'Divide by 7 for weeks: ' + weeks + (weeks === 1 ? ' week' : ' weeks') + ' and ' + rem + (rem === 1 ? ' day.' : ' days.')] };
+  }
+
+  /* ---------- Grades ---------- */
+  var GRADE_POINTS = { 'A+': 4.0, 'A': 4.0, 'A-': 3.7, 'B+': 3.3, 'B': 3.0, 'B-': 2.7, 'C+': 2.3, 'C': 2.0, 'C-': 1.7, 'D+': 1.3, 'D': 1.0, 'D-': 0.7, 'F': 0 };
+  function gpaCalc(v) {
+    var tp = 0, tc = 0, steps = [], n = 0;
+    for (var i = 1; i <= 8; i++) {
+      var c = v['c' + i], g = v['g' + i];
+      if (!isNum(c) || !g || GRADE_POINTS[g] === undefined) continue;
+      if (c < 0) return err('Credits cannot be negative.');
+      var p = GRADE_POINTS[g]; tp += p * c; tc += c; n++;
+      steps.push('Course ' + i + ': ' + g + ' = ' + p.toFixed(1) + ' points × ' + fmt(c) + ' credits = ' + fmt(p * c) + ' quality points.');
+    }
+    if (!n) return err('Enter the credits and a grade for at least one course.');
+    var semesterGpa = tp / tc, ans = [{ label: 'Semester GPA:', value: semesterGpa.toFixed(2) }, { label: 'Total credits:', value: fmt(tc) }, { label: 'Quality points:', value: fmt(Math.round(tp * 100) / 100) }];
+    steps.push('Add the quality points: ' + fmt(Math.round(tp * 100) / 100) + ' across ' + fmt(tc) + ' credits.');
+    steps.push('GPA = quality points ÷ credits = ' + fmt(Math.round(tp * 100) / 100) + ' ÷ ' + fmt(tc) + ' = ' + semesterGpa.toFixed(2) + '.');
+    if (isNum(v.cg) && isNum(v.cc) && v.cc > 0) {
+      var cum = (v.cg * v.cc + tp) / (v.cc + tc);
+      ans.push({ label: 'Cumulative GPA with this term:', value: cum.toFixed(2) });
+      steps.push('Cumulative GPA = (' + fmt(v.cg) + ' × ' + fmt(v.cc) + ' + ' + fmt(Math.round(tp * 100) / 100) + ') ÷ (' + fmt(v.cc) + ' + ' + fmt(tc) + ') = ' + cum.toFixed(2) + '.');
+    }
+    return { answers: ans, steps: steps };
+  }
+  function letterFor(p) { return p >= 93 ? 'A' : p >= 90 ? 'A-' : p >= 87 ? 'B+' : p >= 83 ? 'B' : p >= 80 ? 'B-' : p >= 77 ? 'C+' : p >= 73 ? 'C' : p >= 70 ? 'C-' : p >= 67 ? 'D+' : p >= 63 ? 'D' : p >= 60 ? 'D-' : 'F'; }
+  function finalGradeCalc(v) {
+    var cur = v.cur, w = v.w, want = v.want;
+    if (!isNum(cur) || !isNum(w) || !isNum(want)) return err('Enter your current grade, the final exam weight and the grade you want.');
+    if (w <= 0 || w > 100) return err('The final exam weight must be more than 0 and no more than 100 percent.');
+    var need = (want - cur * (1 - w / 100)) / (w / 100);
+    var steps = ['Your current grade counts for ' + fmt(100 - w) + '% of the course, so it contributes ' + fmt(cur) + ' × ' + fmt(1 - w / 100) + ' = ' + fmt(Math.round(cur * (1 - w / 100) * 1000) / 1000) + ' points.',
+      'You need ' + fmt(want) + ' overall, so the final must supply ' + fmt(want) + ' − ' + fmt(Math.round(cur * (1 - w / 100) * 1000) / 1000) + ' = ' + fmt(Math.round((want - cur * (1 - w / 100)) * 1000) / 1000) + ' points.',
+      'Divide by the final\'s weight: ' + fmt(Math.round((want - cur * (1 - w / 100)) * 1000) / 1000) + ' ÷ ' + fmt(w / 100) + ' = ' + fmt(Math.round(need * 100) / 100) + '%.'];
+    var note;
+    if (need > 100) note = 'That is more than 100%, so ' + fmt(want) + '% is out of reach unless extra credit is offered.';
+    else if (need <= 0) note = 'You already have enough: even a 0 on the final keeps you at or above ' + fmt(want) + '%.';
+    else note = 'You need about ' + (Math.round(need * 10) / 10) + '% on the final, which is a ' + letterFor(need) + ' on a typical scale.';
+    steps.push(note);
+    return { answers: [{ label: 'Score needed on the final:', value: need <= 0 ? '0% (already secured)' : (Math.round(need * 100) / 100) + '%' }], steps: steps };
+  }
+  function weightedGradeCalc(v) {
+    var sw = 0, sp = 0, steps = [], n = 0;
+    for (var i = 1; i <= 6; i++) {
+      var s = v['s' + i], w = v['w' + i];
+      if (!isNum(s) || !isNum(w)) continue;
+      if (w < 0) return err('Weights cannot be negative.');
+      sp += s * w; sw += w; n++;
+      steps.push('Item ' + i + ': ' + fmt(s) + '% × weight ' + fmt(w) + ' = ' + fmt(Math.round(s * w * 100) / 100) + '.');
+    }
+    if (!n || sw <= 0) return err('Enter a score and a weight for at least one item.');
+    var g = sp / sw;
+    steps.push('Add the weighted scores: ' + fmt(Math.round(sp * 100) / 100) + '. Add the weights: ' + fmt(sw) + '.');
+    steps.push('Grade = weighted total ÷ total weight = ' + fmt(Math.round(sp * 100) / 100) + ' ÷ ' + fmt(sw) + ' = ' + (Math.round(g * 100) / 100) + '%.');
+    var ans = [{ label: 'Current grade:', value: (Math.round(g * 100) / 100) + '%' }, { label: 'Letter grade (typical scale):', value: letterFor(g) }];
+    if (sw < 100) ans.push({ label: 'Weight counted so far:', value: fmt(sw) + '%' });
+    return { answers: ans, steps: steps };
+  }
+  function randomNamePick(v) {
+    var names = String(v.names || '').split(/[\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var k = Math.round(v.count);
+    if (!names.length) return err('Type or paste at least one name.');
+    if (!isNum(k) || k < 1) return err('Enter how many names to pick (1 or more).');
+    var unique = v.unique !== 'no';
+    if (unique && k > names.length) return err('You asked for ' + k + ' names but listed only ' + names.length + '.');
+    var picks = [];
+    if (unique) { var pool = names.slice(); for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; } picks = pool.slice(0, k); }
+    else for (var q = 0; q < k; q++) picks.push(names[Math.floor(Math.random() * names.length)]);
+    return { answers: [{ label: picks.length === 1 ? 'Picked:' : 'Picked ' + picks.length + ':', value: picks.join(', ') }, { label: 'Names in the list:', value: String(names.length) }],
+      steps: ['Read ' + names.length + ' name' + (names.length === 1 ? '' : 's') + ' from your list (one per line or separated by commas).', 'Each name has an equal chance of being picked' + (unique ? ', and no name is picked twice.' : ', and a name can be picked more than once.')] };
+  }
+
+  /* ---------- Geometry ---------- */
+  function rectangleCalc(v) {
+    var l = v.l, w = v.w;
+    if (!isNum(l) || !isNum(w) || l <= 0 || w <= 0) return err('Enter a length and a width greater than 0.');
+    var a = l * w, p = 2 * (l + w), dg = Math.sqrt(l * l + w * w);
+    return { answers: [{ label: 'Area:', value: fmt(a) }, { label: 'Perimeter:', value: fmt(p) }, { label: 'Diagonal:', value: fmt(dg) }],
+      steps: ['Area = length × width = ' + fmt(l) + ' × ' + fmt(w) + ' = ' + fmt(a) + ' square units.', 'Perimeter = 2 × (length + width) = 2 × (' + fmt(l) + ' + ' + fmt(w) + ') = ' + fmt(p) + '.', 'Diagonal = √(length² + width²) = √(' + fmt(l * l) + ' + ' + fmt(w * w) + ') = ' + fmt(dg) + '.'] };
+  }
+  function rectangleFromArea(v) {
+    var a = v.a, l = v.l;
+    if (!isNum(a) || !isNum(l) || a <= 0 || l <= 0) return err('Enter an area and a side, both greater than 0.');
+    var w = a / l, p = 2 * (l + w);
+    return { answers: [{ label: 'Other side:', value: fmt(w) }, { label: 'Perimeter:', value: fmt(p) }, { label: 'Diagonal:', value: fmt(Math.sqrt(l * l + w * w)) }],
+      steps: ['Area = length × width, so width = area ÷ length = ' + fmt(a) + ' ÷ ' + fmt(l) + ' = ' + fmt(w) + '.', 'Perimeter = 2 × (' + fmt(l) + ' + ' + fmt(w) + ') = ' + fmt(p) + '.'] };
+  }
+  function squareCalc(v) {
+    var s = v.s;
+    if (!isNum(s) || s <= 0) return err('Enter a side length greater than 0.');
+    return { answers: [{ label: 'Area:', value: fmt(s * s) }, { label: 'Perimeter:', value: fmt(4 * s) }, { label: 'Diagonal:', value: fmt(s * Math.SQRT2) }],
+      steps: ['Area = side² = ' + fmt(s) + ' × ' + fmt(s) + ' = ' + fmt(s * s) + '.', 'Perimeter = 4 × side = ' + fmt(4 * s) + '.', 'Diagonal = side × √2 = ' + fmt(s) + ' × 1.414214 = ' + fmt(s * Math.SQRT2) + '.'] };
+  }
+  function squareFromArea(v) {
+    var a = v.a;
+    if (!isNum(a) || a <= 0) return err('Enter an area greater than 0.');
+    var s = Math.sqrt(a);
+    return { answers: [{ label: 'Side:', value: fmt(s) }, { label: 'Perimeter:', value: fmt(4 * s) }, { label: 'Diagonal:', value: fmt(s * Math.SQRT2) }], steps: ['Side = √area = √' + fmt(a) + ' = ' + fmt(s) + '.', 'Perimeter = 4 × ' + fmt(s) + ' = ' + fmt(4 * s) + '.'] };
+  }
+  function areaRect(v) { return shapeArea('Rectangle', v.l * v.w, [v.l, v.w], 'Area = length × width = ' + fmt(v.l) + ' × ' + fmt(v.w) + ' = ' + fmt(v.l * v.w) + '.'); }
+  function shapeArea(name, area, inputs, step) {
+    for (var i = 0; i < inputs.length; i++) if (!isNum(inputs[i]) || inputs[i] <= 0) return err('Enter every measurement as a number greater than 0.');
+    return { answers: [{ label: name + ' area:', value: fmt(area) + ' square units' }], steps: [step, 'The answer is in square units of whatever you measured in (for example, feet in gives square feet).'] };
+  }
+  function areaTriangle(v) { return shapeArea('Triangle', 0.5 * v.b * v.h, [v.b, v.h], 'Area = ½ × base × height = 0.5 × ' + fmt(v.b) + ' × ' + fmt(v.h) + ' = ' + fmt(0.5 * v.b * v.h) + '.'); }
+  function areaCircle(v) { return shapeArea('Circle', Math.PI * v.r * v.r, [v.r], 'Area = π × radius² = 3.141593 × ' + fmt(v.r) + '² = ' + fmt(Math.PI * v.r * v.r) + '.'); }
+  function areaTrapezoid(v) { return shapeArea('Trapezoid', (v.a + v.b) / 2 * v.h, [v.a, v.b, v.h], 'Area = ½ × (base 1 + base 2) × height = 0.5 × (' + fmt(v.a) + ' + ' + fmt(v.b) + ') × ' + fmt(v.h) + ' = ' + fmt((v.a + v.b) / 2 * v.h) + '.'); }
+  function areaParallelogram(v) { return shapeArea('Parallelogram', v.b * v.h, [v.b, v.h], 'Area = base × height = ' + fmt(v.b) + ' × ' + fmt(v.h) + ' = ' + fmt(v.b * v.h) + '.'); }
+  function areaEllipse(v) { return shapeArea('Ellipse', Math.PI * v.a * v.b, [v.a, v.b], 'Area = π × a × b = 3.141593 × ' + fmt(v.a) + ' × ' + fmt(v.b) + ' = ' + fmt(Math.PI * v.a * v.b) + '.'); }
+  function cubeFromSide(v) {
+    var s = v.s;
+    if (!isNum(s) || s <= 0) return err('Enter a side length greater than 0.');
+    return { answers: [{ label: 'Volume:', value: fmt(s * s * s) }, { label: 'Surface area:', value: fmt(6 * s * s) }, { label: 'Face diagonal:', value: fmt(s * Math.SQRT2) }, { label: 'Space diagonal:', value: fmt(s * Math.sqrt(3)) }],
+      steps: ['Volume = side³ = ' + fmt(s) + '³ = ' + fmt(s * s * s) + '.', 'Surface area = 6 × side² = 6 × ' + fmt(s * s) + ' = ' + fmt(6 * s * s) + '.', 'Face diagonal = side × √2 = ' + fmt(s * Math.SQRT2) + ', and the space diagonal = side × √3 = ' + fmt(s * Math.sqrt(3)) + '.'] };
+  }
+  function cubeFromVolume(v) {
+    var vol = v.vol;
+    if (!isNum(vol) || vol <= 0) return err('Enter a volume greater than 0.');
+    var s = Math.cbrt(vol);
+    return { answers: [{ label: 'Side:', value: fmt(s) }, { label: 'Surface area:', value: fmt(6 * s * s) }], steps: ['Side = cube root of the volume = ∛' + fmt(vol) + ' = ' + fmt(s) + '.', 'Surface area = 6 × ' + fmt(s) + '² = ' + fmt(6 * s * s) + '.'] };
+  }
+  function annulusCalc(v) {
+    var R = v.R, r = v.r;
+    if (!isNum(R) || !isNum(r) || R <= 0 || r < 0) return err('Enter an outer radius greater than 0 and an inner radius of 0 or more.');
+    if (r >= R) return err('The inner radius must be smaller than the outer radius.');
+    var a = Math.PI * (R * R - r * r);
+    return { answers: [{ label: 'Ring area:', value: fmt(a) }, { label: 'Ring width:', value: fmt(R - r) }, { label: 'Outer circumference:', value: fmt(2 * Math.PI * R) }, { label: 'Inner circumference:', value: fmt(2 * Math.PI * r) }],
+      steps: ['Area = π × (R² − r²) = 3.141593 × (' + fmt(R * R) + ' − ' + fmt(r * r) + ') = ' + fmt(a) + '.', 'Width = R − r = ' + fmt(R) + ' − ' + fmt(r) + ' = ' + fmt(R - r) + '.'] };
+  }
+  function deg(r) { return r * 180 / Math.PI; }
+  function rad(d) { return d * Math.PI / 180; }
+  function lawCosSAS(v) {
+    var a = v.a, b = v.b, C = v.C;
+    if (!isNum(a) || !isNum(b) || !isNum(C) || a <= 0 || b <= 0 || C <= 0 || C >= 180) return err('Enter two sides greater than 0 and the angle between them, between 0 and 180 degrees.');
+    var c = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(rad(C)));
+    var A = deg(Math.acos((b * b + c * c - a * a) / (2 * b * c))), B = 180 - A - C, area = 0.5 * a * b * Math.sin(rad(C));
+    return { answers: [{ label: 'Side c:', value: fmt(c) }, { label: 'Angle A:', value: fmt(A) + '°' }, { label: 'Angle B:', value: fmt(B) + '°' }, { label: 'Area:', value: fmt(area) }],
+      steps: ['Law of cosines: c² = a² + b² − 2ab·cos(C) = ' + fmt(a * a) + ' + ' + fmt(b * b) + ' − 2 × ' + fmt(a) + ' × ' + fmt(b) + ' × cos(' + fmt(C) + '°).', 'c = √' + fmt(c * c) + ' = ' + fmt(c) + '.', 'Angle A = cos⁻¹((b² + c² − a²) ÷ 2bc) = ' + fmt(A) + '°. Angle B = 180° − A − C = ' + fmt(B) + '°.', 'Area = ½ × a × b × sin(C) = ' + fmt(area) + '.'] };
+  }
+  function lawCosSSS(v) {
+    var a = v.a, b = v.b, c = v.c;
+    if (!isNum(a) || !isNum(b) || !isNum(c) || a <= 0 || b <= 0 || c <= 0) return err('Enter three side lengths greater than 0.');
+    if (a + b <= c || a + c <= b || b + c <= a) return err('Those sides cannot form a triangle: each side must be shorter than the other two added together.');
+    var A = deg(Math.acos((b * b + c * c - a * a) / (2 * b * c))), B = deg(Math.acos((a * a + c * c - b * b) / (2 * a * c))), C = 180 - A - B, s = (a + b + c) / 2, area = Math.sqrt(s * (s - a) * (s - b) * (s - c));
+    return { answers: [{ label: 'Angle A:', value: fmt(A) + '°' }, { label: 'Angle B:', value: fmt(B) + '°' }, { label: 'Angle C:', value: fmt(C) + '°' }, { label: 'Area:', value: fmt(area) }],
+      steps: ['Law of cosines solved for an angle: A = cos⁻¹((b² + c² − a²) ÷ 2bc) = ' + fmt(A) + '°.', 'B = cos⁻¹((a² + c² − b²) ÷ 2ac) = ' + fmt(B) + '°.', 'The angles add to 180°, so C = 180° − ' + fmt(A) + '° − ' + fmt(B) + '° = ' + fmt(C) + '°.', 'Area (Heron\'s formula) = ' + fmt(area) + '.'] };
+  }
+  function lawSinesAAS(v) {
+    var A = v.A, B = v.B, a = v.a;
+    if (!isNum(A) || !isNum(B) || !isNum(a) || A <= 0 || B <= 0 || a <= 0) return err('Enter two angles and the side opposite angle A, all greater than 0.');
+    if (A + B >= 180) return err('The two angles must add to less than 180 degrees.');
+    var C = 180 - A - B, b = a * Math.sin(rad(B)) / Math.sin(rad(A)), c = a * Math.sin(rad(C)) / Math.sin(rad(A));
+    return { answers: [{ label: 'Angle C:', value: fmt(C) + '°' }, { label: 'Side b:', value: fmt(b) }, { label: 'Side c:', value: fmt(c) }],
+      steps: ['The angles of a triangle add to 180°, so C = 180° − ' + fmt(A) + '° − ' + fmt(B) + '° = ' + fmt(C) + '°.', 'Law of sines: a ÷ sin(A) = b ÷ sin(B), so b = ' + fmt(a) + ' × sin(' + fmt(B) + '°) ÷ sin(' + fmt(A) + '°) = ' + fmt(b) + '.', 'Likewise c = ' + fmt(a) + ' × sin(' + fmt(C) + '°) ÷ sin(' + fmt(A) + '°) = ' + fmt(c) + '.'] };
+  }
+  function lawSinesSSA(v) {
+    var a = v.a, b = v.b, A = v.A;
+    if (!isNum(a) || !isNum(b) || !isNum(A) || a <= 0 || b <= 0 || A <= 0 || A >= 180) return err('Enter sides a and b and the angle A opposite side a (between 0 and 180 degrees).');
+    var sinB = b * Math.sin(rad(A)) / a;
+    if (sinB > 1 + 1e-12) return err('No triangle fits these numbers: side a is too short to reach.');
+    var tangent = Math.abs(sinB - 1) < 1e-9;
+    sinB = Math.min(1, sinB);
+    var B1 = tangent ? 90 : deg(Math.asin(sinB)), B2 = 180 - B1, sols = [];
+    [B1, B2].forEach(function (B, i) { if (i === 1 && Math.abs(B2 - B1) < 1e-9) return; if (A + B < 180 - 1e-9) { var C = 180 - A - B; sols.push({ B: B, C: C, c: a * Math.sin(rad(C)) / Math.sin(rad(A)) }); } });
+    if (!sols.length) return err('No triangle fits these numbers.');
+    var ans = [], steps = ['Law of sines: sin(B) = b × sin(A) ÷ a = ' + fmt(b) + ' × sin(' + fmt(A) + '°) ÷ ' + fmt(a) + ' = ' + fmt(sinB) + '.'];
+    sols.forEach(function (s, i) { var t = sols.length > 1 ? ' (solution ' + (i + 1) + ')' : ''; ans.push({ label: 'Angle B' + t + ':', value: fmt(s.B) + '°' }); ans.push({ label: 'Angle C' + t + ':', value: fmt(s.C) + '°' }); ans.push({ label: 'Side c' + t + ':', value: fmt(s.c) }); });
+    steps.push(sols.length > 1 ? 'Two different triangles fit (the ambiguous case): B can be ' + fmt(sols[0].B) + '° or ' + fmt(sols[1].B) + '°.' : 'Exactly one triangle fits these numbers.');
+    return { answers: ans, steps: steps };
+  }
+  function trigFunctions(v) {
+    var x = v.angle, unit = v.unit;
+    if (!isNum(x)) return err('Enter an angle.');
+    var r = unit === 'rad' ? x : rad(x), s = Math.sin(r), c = Math.cos(r), t = Math.tan(r);
+    var z = function (q) { return Math.abs(q) < 1e-12 ? 0 : q; };
+    s = z(s); c = z(c);
+    var show = function (q) { return fmt(q); };
+    var tan = c === 0 ? 'undefined' : show(s / c), csc = s === 0 ? 'undefined' : show(1 / s), sec = c === 0 ? 'undefined' : show(1 / c), cot = s === 0 ? 'undefined' : show(c / s);
+    var lab = unit === 'rad' ? fmt(x) + ' rad' : fmt(x) + '°';
+    return { answers: [{ label: 'sin(' + lab + ') =', value: show(s) }, { label: 'cos(' + lab + ') =', value: show(c) }, { label: 'tan(' + lab + ') =', value: tan }, { label: 'csc =', value: csc }, { label: 'sec =', value: sec }, { label: 'cot =', value: cot }],
+      steps: ['Angle in radians: ' + fmt(r) + (unit === 'rad' ? '.' : ' (degrees × π ÷ 180).'), 'sin = ' + show(s) + ' and cos = ' + show(c) + '.', 'tan = sin ÷ cos, csc = 1 ÷ sin, sec = 1 ÷ cos, cot = cos ÷ sin. Where the bottom is 0 the value is undefined.'] };
+  }
+
+  /* ---------- Math basics ---------- */
+  function sqrtCalc(v) {
+    var x = v.x;
+    if (!isNum(x)) return err('Enter a number.');
+    if (x < 0) return { answers: [{ label: 'Square root:', value: fmt(Math.sqrt(-x)) + 'i' }], steps: ['A negative number has no real square root. In complex numbers, √' + fmt(x) + ' = ' + fmt(Math.sqrt(-x)) + 'i, where i is √(−1).'] };
+    var r = Math.sqrt(x), ans = [{ label: '√' + fmt(x) + ' =', value: fmt(r) }], steps = ['Find the number that multiplies by itself to give ' + fmt(x) + ': √' + fmt(x) + ' = ' + fmt(r) + '.'];
+    if (Number.isInteger(x) && x > 0) {
+      if (Number.isInteger(r)) steps.push(fmt(x) + ' is a perfect square: ' + r + ' × ' + r + ' = ' + fmt(x) + '.');
+      else {
+        var outside = 1, inside = x;
+        for (var p = 2; p * p <= inside; p++) { while (inside % (p * p) === 0) { inside /= (p * p); outside *= p; } }
+        if (outside > 1) { ans.push({ label: 'Simplified radical form:', value: outside + '√' + inside }); steps.push('Simplified: √' + commas(x) + ' = ' + outside + '√' + inside + ', because ' + outside + '² × ' + inside + ' = ' + commas(x) + '.'); }
+        else steps.push(fmt(x) + ' is not a perfect square and has no square factor to pull out, so √' + fmt(x) + ' is already in simplest radical form.');
+      }
+    }
+    ans.push({ label: 'x² (squared):', value: fmt(x * x) });
+    return { answers: ans, steps: steps };
+  }
+  function cubeRootCalc(v) {
+    var x = v.x;
+    if (!isNum(x)) return err('Enter a number.');
+    var r = Math.cbrt(x), steps = ['Find the number that multiplies by itself three times to give ' + fmt(x) + ': ∛' + fmt(x) + ' = ' + fmt(r) + '.'];
+    if (Number.isInteger(x) && Number.isInteger(Math.round(r)) && Math.round(r) * Math.round(r) * Math.round(r) === x) steps.push(fmt(x) + ' is a perfect cube: ' + Math.round(r) + ' × ' + Math.round(r) + ' × ' + Math.round(r) + ' = ' + fmt(x) + '.');
+    if (x < 0) steps.push('Unlike square roots, a negative number has a real cube root (negative).');
+    return { answers: [{ label: '∛' + fmt(x) + ' =', value: fmt(r) }, { label: 'x³ (cubed):', value: fmt(x * x * x) }], steps: steps };
+  }
+  function percentErrorCalc(v) {
+    var o = v.obs, t = v.tru;
+    if (!isNum(o) || !isNum(t)) return err('Enter the measured value and the true value.');
+    if (t === 0) return err('The true value cannot be 0, because percent error divides by it.');
+    var diff = o - t, pe = Math.abs(diff) / Math.abs(t) * 100;
+    return { answers: [{ label: 'Percent error:', value: fmt(pe) + '%' }, { label: 'Signed error:', value: fmt(diff / Math.abs(t) * 100) + '%' }],
+      steps: ['Find the difference: measured − true = ' + fmt(o) + ' − ' + par(Number(fmt(t))) + ' = ' + fmt(diff) + '.', 'Divide by the true value: |' + fmt(diff) + '| ÷ |' + fmt(t) + '| = ' + fmt(Math.abs(diff) / Math.abs(t)) + '.', 'Multiply by 100: ' + fmt(pe) + '%.', diff > 0 ? 'The measurement was higher than the true value.' : (diff < 0 ? 'The measurement was lower than the true value.' : 'The measurement matches the true value exactly.')] };
+  }
+  function percentDiffCalc(v) {
+    var a = v.a, b = v.b;
+    if (!isNum(a) || !isNum(b)) return err('Enter both numbers.');
+    if (a + b === 0) return err('The two numbers cannot add to 0 (their average would be 0).');
+    var avg = (a + b) / 2, d = Math.abs(a - b), pd = d / Math.abs(avg) * 100;
+    return { answers: [{ label: 'Percent difference:', value: fmt(pd) + '%' }, { label: 'Average of the two:', value: fmt(avg) }],
+      steps: ['Find the difference: |' + fmt(a) + ' − ' + fmt(b) + '| = ' + fmt(d) + '.', 'Find the average: (' + fmt(a) + ' + ' + fmt(b) + ') ÷ 2 = ' + fmt(avg) + '.', 'Divide the difference by the average and multiply by 100: ' + fmt(d) + ' ÷ ' + fmt(Math.abs(avg)) + ' × 100 = ' + fmt(pd) + '%.'] };
+  }
+  function bestFraction(x, maxDen) {
+    var h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = x, i = 0;
+    while (i++ < 40) { var a = Math.floor(b), h2 = a * h1 + h0, k2 = a * k1 + k0; if (k2 > maxDen) break; h0 = h1; k0 = k1; h1 = h2; k1 = k2; if (Math.abs(b - a) < 1e-12) break; b = 1 / (b - a); }
+    return [h1, k1];
+  }
+  function decimalToFraction(v) {
+    var x = v.x;
+    if (!isNum(x)) return err('Enter a decimal number.');
+    var neg = x < 0, ax = Math.abs(x);
+    var steps = [], ans = [];
+    var str = String(ax);
+    if (str.indexOf('e') === -1) {
+      var dot = str.indexOf('.');
+      if (dot === -1) return { answers: [{ label: 'Fraction:', value: (neg ? '-' : '') + ax + '/1' }], steps: ['A whole number is already a fraction over 1: ' + ax + '/1.'] };
+      var decs = str.length - dot - 1;
+      if (decs <= 9) {
+        var den = Math.pow(10, decs), num = Math.round(ax * den), g = gcd(num, den);
+        steps.push('Write the digits over a power of 10: ' + fmt(ax) + ' has ' + decs + ' decimal place' + (decs === 1 ? '' : 's') + ', so it is ' + num + '/' + den + '.');
+        steps.push(g > 1 ? 'Divide top and bottom by their greatest common factor, ' + g + ': ' + (num / g) + '/' + (den / g) + '.' : 'That is already in lowest terms.');
+        ans.push({ label: 'Fraction:', value: (neg ? '-' : '') + (num / g) + '/' + (den / g) });
+        if (num / g > den / g) { var w = Math.floor(num / den), rm = (num / g) % (den / g); if (rm) ans.push({ label: 'Mixed number:', value: (neg ? '-' : '') + w + ' ' + rm + '/' + (den / g) }); }
+        var bf = bestFraction(ax, 100);
+        if (bf[1] !== den / g && Math.abs(bf[0] / bf[1] - ax) < 0.0006 * Math.max(1, ax)) { ans.push({ label: 'Close simple fraction:', value: (neg ? '-' : '') + bf[0] + '/' + bf[1] }); steps.push('If your decimal is a rounded repeating decimal, the closest simple fraction is ' + bf[0] + '/' + bf[1] + ' (that is ' + fmt(bf[0] / bf[1]) + ').'); }
+        return { answers: ans, steps: steps };
+      }
+    }
+    var f = bestFraction(ax, 10000);
+    return { answers: [{ label: 'Closest fraction:', value: (neg ? '-' : '') + f[0] + '/' + f[1] }], steps: ['This decimal is long, so the closest fraction with a bottom number up to 10,000 is ' + f[0] + '/' + f[1] + '.'] };
+  }
+
+  /* ---------- Money ---------- */
+  function usd(n) { var s = (Math.round(n * 100) / 100).toFixed(2).split('.'); return '$' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1]; }
+  function amortizationCalc(v) {
+    var P = v.amount, rate = v.rate, yrs = v.years, extra = isNum(v.extra) ? v.extra : 0;
+    if (!isNum(P) || !isNum(rate) || !isNum(yrs) || P <= 0 || rate < 0 || yrs <= 0) return err('Enter a loan amount and a term greater than 0, and an interest rate of 0 or more.');
+    if (yrs > 50) return err('Please use a term of 50 years or less.');
+    if (extra < 0) return err('Extra payment cannot be negative.');
+    var n = Math.round(yrs * 12), r = rate / 100 / 12;
+    var pay = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+    var bal = P, totalInt = 0, m = 0, yearRows = [], yInt = 0, yPrin = 0, firstInt = P * r, firstPrin = pay - firstInt;
+    while (bal > 0.005 && m < n + 1) {
+      var i = bal * r, pr = Math.min(bal, pay - i + extra);
+      if (pr < 0) pr = 0;
+      bal -= pr; totalInt += i; yInt += i; yPrin += pr; m++;
+      if (m % 12 === 0 || bal <= 0.005) { yearRows.push('Year ' + Math.ceil(m / 12) + ': paid ' + usd(yPrin) + ' toward the loan and ' + usd(yInt) + ' in interest, balance left ' + usd(Math.max(bal, 0)) + '.'); yInt = 0; yPrin = 0; }
+    }
+    var total = P + totalInt, noExtraInt = pay * n - P;
+    var ans = [{ label: 'Monthly payment (principal + interest):', value: usd(pay) }, { label: 'Total interest:', value: usd(totalInt) }, { label: 'Total paid:', value: usd(total) }, { label: 'Months to pay off:', value: m + ' (' + (Math.floor(m / 12)) + ' yr ' + (m % 12) + ' mo)' }];
+    if (extra > 0) ans.push({ label: 'Interest saved with extra payments:', value: usd(noExtraInt - totalInt) });
+    var steps = ['Monthly rate = ' + fmt(rate) + '% ÷ 12 = ' + fmt(Math.round(r * 1e8) / 1e6) + '%. Number of payments = ' + n + '.', 'Payment = P × r ÷ (1 − (1 + r)^−n) = ' + usd(pay) + (extra > 0 ? ', plus ' + usd(extra) + ' extra each month.' : '.'),
+      'First month: interest = ' + usd(P) + ' × ' + fmt(Math.round(r * 1e8) / 1e8) + ' = ' + usd(firstInt) + ', so ' + usd(firstPrin + extra) + ' goes toward the balance.'];
+    return { answers: ans, steps: steps.concat(yearRows) };
+  }
+  function houseAffordCalc(v) {
+    var inc = v.income, debts = isNum(v.debts) ? v.debts : 0, down = isNum(v.down) ? v.down : 0, rate = v.rate, yrs = v.years, taxPct = isNum(v.tax) ? v.tax : 1.2, ins = isNum(v.ins) ? v.ins : 1200;
+    if (!isNum(inc) || inc <= 0 || !isNum(rate) || rate < 0 || !isNum(yrs) || yrs <= 0) return err('Enter your yearly income, an interest rate and a loan term.');
+    if (debts < 0 || down < 0 || taxPct < 0 || ins < 0) return err('Amounts cannot be negative.');
+    var mi = inc / 12, front = 0.28 * mi, back = 0.36 * mi - debts, M = Math.min(front, back);
+    if (M <= 0) return err('With those monthly debts, your debt-to-income ratio is already above 36%, so the rule leaves nothing for housing.');
+    var n = Math.round(yrs * 12), r = rate / 100 / 12, k = r === 0 ? 1 / n : r / (1 - Math.pow(1 + r, -n)), t = taxPct / 100 / 12;
+    var L = (M - ins / 12 - t * down) / (k + t);
+    if (L <= 0) return err('Taxes and insurance alone use up the monthly housing budget. Try a lower tax rate or insurance amount.');
+    var price = L + down, pi = L * k, taxM = t * price;
+    return { answers: [{ label: 'Home price you can afford:', value: usd(price) }, { label: 'Loan amount:', value: usd(L) }, { label: 'Monthly housing budget:', value: usd(M) }, { label: 'Principal and interest:', value: usd(pi) }, { label: 'Property tax + insurance per month:', value: usd(taxM + ins / 12) }],
+      steps: ['28% rule: housing should be at most 28% of monthly income: ' + usd(mi) + ' × 0.28 = ' + usd(front) + '.', '36% rule: all debt should be at most 36%: ' + usd(mi) + ' × 0.36 − ' + usd(debts) + ' debts = ' + usd(back) + '.', 'The lower of the two is the budget: ' + usd(M) + ' a month.', 'Take out property tax (' + fmt(taxPct) + '% of price a year) and insurance (' + usd(ins) + ' a year), then solve for the loan that the remaining payment supports at ' + fmt(rate) + '% over ' + fmt(yrs) + ' years: ' + usd(L) + '.', 'Add your down payment of ' + usd(down) + ' to get a price of about ' + usd(price) + '.'] };
+  }
+
+  /* ---------- Pace, aspect ratio ---------- */
+  function hmsText(sec) { sec = Math.round(sec); var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  function paceFromTime(v) {
+    var d = v.dist, unit = v.unit, h = isNum(v.h) ? v.h : 0, m = isNum(v.m) ? v.m : 0, s = isNum(v.s) ? v.s : 0;
+    if (!isNum(d) || d <= 0) return err('Enter a distance greater than 0.');
+    var total = h * 3600 + m * 60 + s;
+    if (total <= 0) return err('Enter a time greater than 0.');
+    var km = unit === 'mi' ? d * 1.609344 : d, mi = km / 1.609344;
+    return { answers: [{ label: 'Pace per mile:', value: hmsText(total / mi) }, { label: 'Pace per kilometer:', value: hmsText(total / km) }, { label: 'Speed:', value: fmt(mi / (total / 3600)) + ' mph (' + fmt(km / (total / 3600)) + ' km/h)' }],
+      steps: ['Total time = ' + h + ' h ' + m + ' min ' + s + ' s = ' + commas(total) + ' seconds.', 'Distance = ' + fmt(d) + ' ' + (unit === 'mi' ? 'miles' : 'kilometers') + ' = ' + fmt(mi) + ' miles = ' + fmt(km) + ' km.', 'Pace per mile = ' + commas(total) + ' s ÷ ' + fmt(mi) + ' mi = ' + hmsText(total / mi) + '. Pace per km = ' + hmsText(total / km) + '.'] };
+  }
+  function timeFromPace(v) {
+    var d = v.dist, unit = v.unit, pm = isNum(v.pm) ? v.pm : 0, ps = isNum(v.ps) ? v.ps : 0, punit = v.punit;
+    if (!isNum(d) || d <= 0) return err('Enter a distance greater than 0.');
+    var pace = pm * 60 + ps;
+    if (pace <= 0) return err('Enter a pace greater than 0.');
+    var paceKm = punit === 'mi' ? pace / 1.609344 : pace, km = unit === 'mi' ? d * 1.609344 : d, total = paceKm * km;
+    return { answers: [{ label: 'Finish time:', value: hmsText(total) }, { label: 'Pace per mile:', value: hmsText(paceKm * 1.609344) }, { label: 'Pace per kilometer:', value: hmsText(paceKm) }],
+      steps: ['Pace = ' + hmsText(pace) + ' per ' + (punit === 'mi' ? 'mile' : 'kilometer') + ' = ' + commas(Math.round(pace)) + ' seconds.', 'Distance = ' + fmt(d) + ' ' + (unit === 'mi' ? 'miles' : 'kilometers') + '.', 'Time = pace × distance = ' + hmsText(total) + '.'] };
+  }
+  function aspectRatioSimplify(v) {
+    var w = v.w, h = v.h;
+    if (!isNum(w) || !isNum(h) || w <= 0 || h <= 0 || !Number.isInteger(w) || !Number.isInteger(h)) return err('Enter a whole-number width and height greater than 0.');
+    var g = gcd(w, h), rw = w / g, rh = h / g;
+    return { answers: [{ label: 'Aspect ratio:', value: rw + ':' + rh }, { label: 'As a decimal:', value: fmt(w / h) + ' : 1' }, { label: 'Megapixels:', value: fmt(Math.round(w * h / 1e4) / 100) + ' MP' }],
+      steps: ['Find the greatest common factor of ' + w + ' and ' + h + ': ' + g + '.', 'Divide both by it: ' + w + ' ÷ ' + g + ' = ' + rw + ' and ' + h + ' ÷ ' + g + ' = ' + rh + ', so the ratio is ' + rw + ':' + rh + '.'] };
+  }
+  function aspectRatioResize(v) {
+    var ow = v.ow, oh = v.oh, nw = v.nw, nh = v.nh;
+    if (!isNum(ow) || !isNum(oh) || ow <= 0 || oh <= 0) return err('Enter the original width and height.');
+    var hasW = isNum(nw) && nw > 0, hasH = isNum(nh) && nh > 0;
+    if (!hasW && !hasH) return err('Enter either a new width or a new height.');
+    if (hasW) { var h2 = nw * oh / ow; return { answers: [{ label: 'New height:', value: fmt(Math.round(h2 * 100) / 100) }, { label: 'New size:', value: fmt(nw) + ' × ' + fmt(Math.round(h2 * 100) / 100) }], steps: ['Keep the same shape: new height = new width × (original height ÷ original width) = ' + fmt(nw) + ' × (' + fmt(oh) + ' ÷ ' + fmt(ow) + ') = ' + fmt(Math.round(h2 * 100) / 100) + '.'] }; }
+    var w2 = nh * ow / oh; return { answers: [{ label: 'New width:', value: fmt(Math.round(w2 * 100) / 100) }, { label: 'New size:', value: fmt(Math.round(w2 * 100) / 100) + ' × ' + fmt(nh) }], steps: ['Keep the same shape: new width = new height × (original width ÷ original height) = ' + fmt(nh) + ' × (' + fmt(ow) + ' ÷ ' + fmt(oh) + ') = ' + fmt(Math.round(w2 * 100) / 100) + '.'] };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -2448,6 +2953,7 @@
     stdDevPop: stdDevPop, stdDevSamp: stdDevSamp, variancePop: variancePop, varianceSamp: varianceSamp, quartilesCalc: quartilesCalc, fiveNumberCalc: fiveNumberCalc, boxPlotCalc: boxPlotCalc, stemLeafCalc: stemLeafCalc, zScoreCalc: zScoreCalc, percentileCalc: percentileCalc, skewKurtCalc: skewKurtCalc, weightedAvgCalc: weightedAvgCalc, geoMeanCalc: geoMeanCalc, harmonicMeanCalc: harmonicMeanCalc, probabilitySingle: probabilitySingle, probabilityCombo: probabilityCombo, binomialCalc: binomialCalc, normalDistCalc: normalDistCalc,
     molecularWeightCalc: molecularWeightCalc, densityCalc_density: densityCalc_density, densityCalc_mass: densityCalc_mass, densityCalc_volume: densityCalc_volume, molarityCalc_m: molarityCalc_m, molarityCalc_moles: molarityCalc_moles, molarityCalc_volume: molarityCalc_volume, speedCalc: speedCalc, distanceCalc: distanceCalc, timeFromSpeedCalc: timeFromSpeedCalc, velocityCalc: velocityCalc, accelerationCalc: accelerationCalc, forceCalc_f: forceCalc_f, forceCalc_m: forceCalc_m, forceCalc_a: forceCalc_a, momentumCalc_p: momentumCalc_p, momentumCalc_m: momentumCalc_m, momentumCalc_v: momentumCalc_v, kineticEnergyCalc_ke: kineticEnergyCalc_ke, kineticEnergyCalc_m: kineticEnergyCalc_m, kineticEnergyCalc_v: kineticEnergyCalc_v, potentialEnergyCalc_pe: potentialEnergyCalc_pe, potentialEnergyCalc_m: potentialEnergyCalc_m, potentialEnergyCalc_h: potentialEnergyCalc_h, workCalc: workCalc, powerCalc: powerCalc, frictionCalc_f: frictionCalc_f, frictionCalc_mu: frictionCalc_mu, frictionCalc_n: frictionCalc_n, pressureCalc_p: pressureCalc_p, pressureCalc_f: pressureCalc_f, pressureCalc_a: pressureCalc_a, idealGasCalc_p: idealGasCalc_p, idealGasCalc_v: idealGasCalc_v, idealGasCalc_n: idealGasCalc_n, idealGasCalc_t: idealGasCalc_t, ohmsLawCalc_v: ohmsLawCalc_v, ohmsLawCalc_i: ohmsLawCalc_i, ohmsLawCalc_r: ohmsLawCalc_r,
     dateDiffCalc: dateDiffCalc, dateAddCalc: dateAddCalc, ageCalc: ageCalc, militaryTimeCalc_to24: militaryTimeCalc_to24, militaryTimeCalc_to12: militaryTimeCalc_to12, timeZoneCalc: timeZoneCalc, sunriseSunsetCalc: sunriseSunsetCalc, bmiCalc: bmiCalc, heartRateCalc: heartRateCalc, dueDateCalc: dueDateCalc,
+    acresToSqftCalc: acresToSqftCalc, amortizationCalc: amortizationCalc, annulusCalc: annulusCalc, areaCircle: areaCircle, areaConvert: areaConvert, areaEllipse: areaEllipse, areaParallelogram: areaParallelogram, areaRect: areaRect, areaTrapezoid: areaTrapezoid, areaTriangle: areaTriangle, aspectRatioResize: aspectRatioResize, aspectRatioSimplify: aspectRatioSimplify, businessDaysAdd: businessDaysAdd, businessDaysBetween: businessDaysBetween, cmToInchesCalc: cmToInchesCalc, cubeFromSide: cubeFromSide, cubeFromVolume: cubeFromVolume, cubeRootCalc: cubeRootCalc, cuftToCuydCalc: cuftToCuydCalc, cuydToCuftCalc: cuydToCuftCalc, dayOfWeekCalc: dayOfWeekCalc, daysUntilCalc: daysUntilCalc, decimalToFraction: decimalToFraction, feetToMetersCalc: feetToMetersCalc, finalGradeCalc: finalGradeCalc, gpaCalc: gpaCalc, heightCmToFtIn: heightCmToFtIn, heightFtInToCm: heightFtInToCm, houseAffordCalc: houseAffordCalc, inchesToCmCalc: inchesToCmCalc, kgToLbCalc: kgToLbCalc, lawCosSAS: lawCosSAS, lawCosSSS: lawCosSSS, lawSinesAAS: lawSinesAAS, lawSinesSSA: lawSinesSSA, lbToKgCalc: lbToKgCalc, lengthConvert: lengthConvert, metersToFeetCalc: metersToFeetCalc, paceFromTime: paceFromTime, percentDiffCalc: percentDiffCalc, percentErrorCalc: percentErrorCalc, randomNamePick: randomNamePick, rectangleCalc: rectangleCalc, rectangleFromArea: rectangleFromArea, sqftToAcresCalc: sqftToAcresCalc, sqrtCalc: sqrtCalc, squareCalc: squareCalc, squareFromArea: squareFromArea, temperatureConvert: temperatureConvert, timeFromPace: timeFromPace, timeUnitConvert: timeUnitConvert, trigFunctions: trigFunctions, volumeConvert: volumeConvert, weightedGradeCalc: weightedGradeCalc,
     speedConvert: speedConvert, weightConvert: weightConvert, pressureConvert: pressureConvert, energyConvert: energyConvert, powerConvert: powerConvert, forceConvert: forceConvert, dataStorageConvert: dataStorageConvert, bandwidthConvert: bandwidthConvert, angleConvert: angleConvert, cookingConvert: cookingConvert, fuelEconomyConvert: fuelEconomyConvert, shoeSizeConvert: shoeSizeConvert, randomNumberCalc: randomNumberCalc, diceRollCalc: diceRollCalc, coinFlipCalc: coinFlipCalc, wordCharCountCalc: wordCharCountCalc, battingAverageCalc: battingAverageCalc, eraCalc: eraCalc
   };
   root.CalcMath = api;
