@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Profit Calculator: Gain, Loss and Return</title>
+<meta name="description" content="Free stock profit calculator. Enter shares, buy price, sell price and fees to see your profit or loss, percent return and break-even sell price.">
+<link rel="canonical" href="https://calcproject.org/stock-profit-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Stock Profit Calculator: Gain, Loss and Return">
+<meta property="og:description" content="Free stock profit calculator. Enter shares, buy price, sell price and fees to see your profit or loss, percent return and break-even sell price.">
+<meta property="og:url" content="https://calcproject.org/stock-profit-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Stock Profit Calculator", "url": "https://calcproject.org/stock-profit-calculator.html", "description": "Free stock profit calculator. Enter shares, buy price, sell price and fees to see your profit or loss, percent return and break-even sell price.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Personal Finance & Budgeting", "item": "https://calcproject.org/personal-finance-budgeting-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Stock Profit Calculator", "item": "https://calcproject.org/stock-profit-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I calculate stock profit?", "acceptedAnswer": {"@type": "Answer", "text": "Subtract your total cost (including buying fees) from your total proceeds (after selling fees)."}}, {"@type": "Question", "name": "How do I calculate percent return on a stock?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the profit by the total cost and multiply by 100."}}, {"@type": "Question", "name": "What is the break-even price?", "acceptedAnswer": {"@type": "Answer", "text": "The sell price at which you get back exactly what you paid, including fees. It is higher than your buy price when there are fees."}}, {"@type": "Question", "name": "Do I pay tax on a stock gain?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, in a taxable account. Short-term gains are taxed as ordinary income and long-term gains at 0%, 15% or 20%."}}, {"@type": "Question", "name": "Does this include dividends?", "acceptedAnswer": {"@type": "Answer", "text": "No. Add dividends received to your profit for total return."}}, {"@type": "Question", "name": "Does this work for crypto or ETFs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for anything with a buy price, a sell price and a quantity."}}]}</script>
+</head>
+<body data-sheet-my="My money results" data-sheet-kind="Money results" data-sheet-foot="Free money calculators with steps at CalcProject.org">
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> &rsaquo; <span>Stock Profit Calculator</span></nav>
+  <span class="eyebrow">Personal finance &middot; Every step shown</span>
+  <h1>Stock Profit Calculator</h1>
+  <p class="lead">Enter your shares, prices and fees to see your profit or loss and return on investment.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="stockprofit" data-tid="stockprofit">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Stock Profit</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="stockprofit-s-shares">Number of shares</label><input type="number" id="stockprofit-s-shares" data-f="shares" step="any" inputmode="decimal" value="100" autocomplete="off"></div><div class="field"><label for="stockprofit-s-buy">Buy price per share ($)</label><input type="number" id="stockprofit-s-buy" data-f="buy" step="any" inputmode="decimal" value="42.5" autocomplete="off"></div><div class="field"><label for="stockprofit-s-sell">Sell price per share ($)</label><input type="number" id="stockprofit-s-sell" data-f="sell" step="any" inputmode="decimal" value="58.2" autocomplete="off"></div><div class="field"><label for="stockprofit-s-feeBuy">Buying fees ($)</label><input type="number" id="stockprofit-s-feeBuy" data-f="feeBuy" step="any" inputmode="decimal" value="5" autocomplete="off"></div><div class="field"><label for="stockprofit-s-feeSell">Selling fees ($)</label><input type="number" id="stockprofit-s-feeSell" data-f="feeSell" step="any" inputmode="decimal" value="5" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Profit = shares × sell price − shares × buy price − fees. <strong>Buying 100 shares at $42.50 and selling at $58.20, with $5 fees each way, makes $1,560.00, a return of 36.66%.</strong> The break-even sell price is $42.60 per share.</div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Cost:</strong> shares × buy price + the buying fee. <strong>Proceeds:</strong> shares × sell price − the selling fee. <strong>Return:</strong> profit ÷ cost.</p><p><strong>Example:</strong> 100 × $42.50 = $4,250, plus $5 = $4,255 cost. 100 × $58.20 = $5,820, minus $5 = $5,815. Profit = $1,560, a 36.66% return on cost.</p><h3>Return at different sell prices</h3><p>100 shares bought at $42.50 with $5 fees each way.</p><div class="tbl-wrap"><table class="chart-tbl"><thead><tr><th>Sell price</th><th>Profit or loss</th><th>Return</th></tr></thead><tbody><tr><td>$35.00</td><td>$760.00</td><td>-17.86%</td></tr><tr><td>$42.50</td><td>$10.00</td><td>-0.24%</td></tr><tr><td>$50.00</td><td>$740.00</td><td>17.39%</td></tr><tr><td>$58.20</td><td>$1,560.00</td><td>36.66%</td></tr><tr><td>$70.00</td><td>$2,740.00</td><td>64.39%</td></tr></tbody></table></div><p>This does not include taxes. Gains on shares held a year or less are taxed as ordinary income, and longer holdings get lower rates, which you can estimate with the <a href="capital-gains-tax-calculator.html">capital gains tax calculator</a>. To average several purchases, use the <a href="stock-average-calculator.html">stock average calculator</a>.</p><p><strong>How do I calculate stock profit?</strong><br>Subtract your total cost (including buying fees) from your total proceeds (after selling fees).</p><p><strong>How do I calculate percent return on a stock?</strong><br>Divide the profit by the total cost and multiply by 100.</p><p><strong>What is the break-even price?</strong><br>The sell price at which you get back exactly what you paid, including fees. It is higher than your buy price when there are fees.</p><p><strong>Do I pay tax on a stock gain?</strong><br>Yes, in a taxable account. Short-term gains are taxed as ordinary income and long-term gains at 0%, 15% or 20%.</p><p><strong>Does this include dividends?</strong><br>No. Add dividends received to your profit for total return.</p><p><strong>Does this work for crypto or ETFs?</strong><br>Yes, for anything with a buy price, a sell price and a quantity.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="capital-gains-tax-calculator.html"><strong>Capital Gains Tax Calculator</strong><span>Federal tax on a sale at short and long term rates.</span></a><a class="calc-card" href="stock-average-calculator.html"><strong>Stock Average Calculator</strong><span>Average cost per share across several purchases.</span></a><a class="calc-card" href="roi-calculator.html"><strong>ROI Calculator</strong><span>Return on investment from cost and final value.</span></a><a class="calc-card" href="dividend-calculator.html"><strong>Dividend Calculator</strong><span>Dividend income and growth with reinvestment.</span></a></div>
+    <p class="cat-more"><a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators are for planning and education, not financial, tax or legal advice. Results are estimates based on the numbers you enter. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

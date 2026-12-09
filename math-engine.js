@@ -2940,6 +2940,1014 @@
     var w2 = nh * ow / oh; return { answers: [{ label: 'New width:', value: fmt(Math.round(w2 * 100) / 100) }, { label: 'New size:', value: fmt(Math.round(w2 * 100) / 100) + ' × ' + fmt(nh) }], steps: ['Keep the same shape: new width = new height × (original width ÷ original height) = ' + fmt(nh) + ' × (' + fmt(ow) + ' ÷ ' + fmt(oh) + ') = ' + fmt(Math.round(w2 * 100) / 100) + '.'] };
   }
 
+  /* ================= Batch 3: personal finance (loans, home) ================= */
+  function fzPct(n, d) { d = d == null ? 2 : d; var f = Math.pow(10, d); return fmt(Math.round(n * f) / f) + '%'; }
+  function fzYrMo(m) {
+    m = Math.round(m); var y = Math.floor(m / 12), mo = m % 12, out = [];
+    if (y) out.push(y + (y === 1 ? ' year' : ' years'));
+    if (mo || !y) out.push(mo + (mo === 1 ? ' month' : ' months'));
+    return out.join(' ');
+  }
+  function fzPmt(P, rate, n) { var r = rate / 1200; return r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n)); }
+  function fzBal(P, rate, n, k) {
+    var r = rate / 1200; if (r === 0) return P * (1 - k / n);
+    var pay = fzPmt(P, rate, n);
+    return Math.max(0, P * Math.pow(1 + r, k) - pay * (Math.pow(1 + r, k) - 1) / r);
+  }
+  function fzSim(P, rate, pay, extra, lump) {
+    var r = rate / 1200, bal = Math.max(0, P - (lump || 0)), m = 0, tot = 0;
+    while (bal > 0.005 && m < 1200) {
+      var i = bal * r, pr = pay + extra - i;
+      if (pr <= 0) return { never: true };
+      if (pr > bal) pr = bal;
+      bal -= pr; tot += i; m++;
+    }
+    return { months: m, interest: tot };
+  }
+  function fzOk(x) { return isNum(x); }
+  function fzOpt(x, d) { return isNum(x) ? x : (d || 0); }
+
+  function mortgagePayoffCalc(v) {
+    var bal = v.bal, rate = v.rate, yrs = v.years, extra = fzOpt(v.extra), lump = fzOpt(v.lump);
+    if (!fzOk(bal) || bal <= 0 || !fzOk(rate) || rate < 0 || !fzOk(yrs) || yrs <= 0) return err('Enter your remaining balance, interest rate and years left. The rate can be 0 but not negative.');
+    if (extra < 0 || lump < 0) return err('Extra payments cannot be negative.');
+    if (lump >= bal) return err('A one-time payment that large pays the whole balance off today.');
+    var n = Math.round(yrs * 12), pay = fzPmt(bal, rate, n), baseInt = pay * n - bal, s = fzSim(bal, rate, pay, extra, lump);
+    if (s.never) return err('Those numbers do not pay the loan down. Check the rate and term.');
+    var saved = baseInt - s.interest, sooner = n - s.months;
+    var ans = [{ label: 'New payoff time:', value: fzYrMo(s.months) }, { label: 'Time saved:', value: fzYrMo(Math.max(sooner, 0)) }, { label: 'Interest saved:', value: usd(saved) }, { label: 'Interest paid with extra payments:', value: usd(s.interest) }, { label: 'Required monthly payment (P&I):', value: usd(pay) }];
+    var steps = ['Without extra payments: ' + usd(bal) + ' at ' + fmt(rate) + '% over ' + n + ' months is ' + usd(pay) + ' a month, which pays ' + usd(baseInt) + ' in interest.',
+      'Extra payments go straight to principal: ' + usd(extra) + ' more each month' + (lump > 0 ? ' and a one-time ' + usd(lump) + ' now' : '') + '. Every dollar of principal removed stops earning interest.',
+      'Running the loan month by month, it is paid off in ' + s.months + ' months (' + fzYrMo(s.months) + ') with ' + usd(s.interest) + ' of interest.',
+      'Interest saved = ' + usd(baseInt) + ' − ' + usd(s.interest) + ' = ' + usd(saved) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function refinanceCalc(v) {
+    var bal = v.bal, rate = v.rate, yrs = v.years, nr = v.nrate, ny = v.nyears, cost = fzOpt(v.costs);
+    if (!fzOk(bal) || bal <= 0 || !fzOk(rate) || rate < 0 || !fzOk(yrs) || yrs <= 0 || !fzOk(nr) || nr < 0 || !fzOk(ny) || ny <= 0) return err('Enter your balance, current rate and years left, plus the new rate and new term.');
+    if (cost < 0) return err('Closing costs cannot be negative.');
+    var n = Math.round(yrs * 12), nn = Math.round(ny * 12), p1 = fzPmt(bal, rate, n), p2 = fzPmt(bal, nr, nn);
+    var save = p1 - p2, t1 = p1 * n, t2 = p2 * nn + cost, life = t1 - t2;
+    var be = save > 0 ? Math.ceil(cost / save) : null;
+    var ans = [{ label: 'New monthly payment:', value: usd(p2) }, { label: 'Monthly change:', value: (save >= 0 ? usd(save) + ' lower' : usd(-save) + ' higher') },
+      { label: 'Break-even on closing costs:', value: be === null ? 'Never (payment does not drop)' : (cost === 0 ? 'Immediately (no costs)' : be + ' months (' + fzYrMo(be) + ')') },
+      { label: 'Lifetime cost, keep current loan:', value: usd(t1) }, { label: 'Lifetime cost, refinance (with costs):', value: usd(t2) }, { label: life >= 0 ? 'Lifetime savings:' : 'Lifetime extra cost:', value: usd(Math.abs(life)) }];
+    var steps = ['Current payment: ' + usd(bal) + ' at ' + fmt(rate) + '% over ' + n + ' months = ' + usd(p1) + '.', 'New payment: ' + usd(bal) + ' at ' + fmt(nr) + '% over ' + nn + ' months = ' + usd(p2) + '.',
+      'Monthly difference = ' + usd(p1) + ' − ' + usd(p2) + ' = ' + usd(save) + '.',
+      be === null ? 'Because the new payment is not lower, closing costs are never earned back through the payment.' : 'Break-even = closing costs ÷ monthly savings = ' + usd(cost) + ' ÷ ' + usd(save) + ' = ' + be + ' months. Stay longer than that and the refinance pays off.',
+      'Lifetime check: ' + usd(t1) + ' of remaining payments versus ' + usd(p2 * nn) + ' of new payments plus ' + usd(cost) + ' of costs = ' + usd(t2) + '. A longer new term can cost more in total even with a lower payment.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function studentLoanCalc(v) {
+    var amt = v.amount, rate = v.rate, school = fzOpt(v.school), yrs = v.years, extra = fzOpt(v.extra);
+    if (!fzOk(amt) || amt <= 0 || !fzOk(rate) || rate < 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the loan amount, interest rate and repayment term in years.');
+    if (school < 0 || extra < 0) return err('Years in school and extra payments cannot be negative.');
+    var accrued = amt * rate / 100 * school, start = amt + accrued, n = Math.round(yrs * 12), pay = fzPmt(start, rate, n), baseInt = pay * n - start, s = fzSim(start, rate, pay, extra, 0);
+    if (s.never) return err('Those numbers do not pay the loan down.');
+    var ans = [{ label: 'Monthly payment:', value: usd(pay) }, { label: 'Balance when repayment starts:', value: usd(start) }, { label: 'Total interest (including time in school):', value: usd(accrued + baseInt) }, { label: 'Total you will repay:', value: usd(start + baseInt) }];
+    if (extra > 0) { ans.push({ label: 'Paid off with extra payments in:', value: fzYrMo(s.months) }); ans.push({ label: 'Interest saved by paying extra:', value: usd(baseInt - s.interest) }); }
+    var steps = ['Interest that builds while you are in school: ' + usd(amt) + ' × ' + fmt(rate) + '% × ' + fmt(school) + ' years = ' + usd(accrued) + '. On unsubsidized loans this is added to the balance when repayment starts.', 'Starting balance = ' + usd(amt) + ' + ' + usd(accrued) + ' = ' + usd(start) + '.',
+      'Payment = balance × r ÷ (1 − (1 + r)^−n) with r = ' + fmt(rate) + '% ÷ 12 and n = ' + n + ' payments = ' + usd(pay) + '.', 'Interest during repayment = ' + usd(pay) + ' × ' + n + ' − ' + usd(start) + ' = ' + usd(baseInt) + '.'];
+    if (extra > 0) steps.push('With ' + usd(extra) + ' extra each month the loan is gone in ' + s.months + ' months, saving ' + usd(baseInt - s.interest) + ' in interest.');
+    return { answers: ans, steps: steps };
+  }
+
+  function fzParseLines(txt) {
+    return String(txt || '').split(/\n|;/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length; });
+  }
+  function fzNum(s) { var n = Number(String(s).replace(/[$,%\s]/g, '')); return isFinite(n) && String(s).trim() !== '' ? n : NaN; }
+  function debtSnowballCalc(v) {
+    var lines = fzParseLines(v.debts), extra = fzOpt(v.extra), debts = [], i;
+    if (!lines.length) return err('Enter at least one debt, one per line: name, balance, APR, minimum payment.');
+    if (lines.length > 12) return err('Please list 12 debts or fewer.');
+    for (i = 0; i < lines.length; i++) {
+      var p = lines[i].split(','); if (p.length < 4) return err('Line ' + (i + 1) + ' needs four parts separated by commas: name, balance, APR, minimum payment.');
+      var d = { name: p[0].trim() || ('Debt ' + (i + 1)), bal: fzNum(p[1]), apr: fzNum(p[2]), min: fzNum(p[3]) };
+      if (!fzOk(d.bal) || d.bal <= 0 || !fzOk(d.apr) || d.apr < 0 || !fzOk(d.min) || d.min <= 0) return err('Line ' + (i + 1) + ': balance and minimum must be greater than 0, and APR 0 or more.');
+      debts.push(d);
+    }
+    if (extra < 0) return err('Extra payment cannot be negative.');
+    function run(order, useExtra) {
+      var ds = debts.map(function (d) { return { name: d.name, bal: d.bal, apr: d.apr, min: d.min }; }), budget = 0, k, m = 0, tot = 0, paidOrder = [];
+      ds.forEach(function (d) { budget += d.min; }); budget += useExtra ? extra : 0;
+      while (m < 600) {
+        var left = ds.filter(function (d) { return d.bal > 0.005; });
+        if (!left.length) break;
+        left.forEach(function (d) { var it = d.bal * d.apr / 1200; d.bal += it; tot += it; });
+        var avail = budget;
+        left.forEach(function (d) { var pm = Math.min(d.min, d.bal); d.bal -= pm; avail -= pm; });
+        if (useExtra || true) {
+          var tgt = left.filter(function (d) { return d.bal > 0.005; }).sort(order);
+          for (k = 0; k < tgt.length && avail > 0.005; k++) { var pm2 = Math.min(avail, tgt[k].bal); tgt[k].bal -= pm2; avail -= pm2; }
+        }
+        left.forEach(function (d) { if (d.bal <= 0.005 && paidOrder.indexOf(d.name) < 0) paidOrder.push(d.name + ' (month ' + (m + 1) + ')'); });
+        m++;
+      }
+      return { months: m, interest: tot, done: ds.every(function (d) { return d.bal <= 0.005; }), order: paidOrder };
+    }
+    var snow = run(function (a, b) { return a.bal - b.bal; }, true), aval = run(function (a, b) { return b.apr - a.apr; }, true), base = run(function (a, b) { return b.apr - a.apr; }, false);
+    if (!snow.done || !aval.done) return err('At that payment, the debts do not get paid off within 50 years. Add more to your monthly payment.');
+    var ans = [{ label: 'Snowball (smallest balance first):', value: fzYrMo(snow.months) + ', ' + usd(snow.interest) + ' interest' }, { label: 'Avalanche (highest rate first):', value: fzYrMo(aval.months) + ', ' + usd(aval.interest) + ' interest' }];
+    if (base.done) ans.push({ label: 'Minimum payments only (no extra):', value: fzYrMo(base.months) + ', ' + usd(base.interest) + ' interest' });
+    ans.push({ label: 'Avalanche saves vs snowball:', value: usd(Math.max(0, snow.interest - aval.interest)) + ' and ' + fzYrMo(Math.max(0, snow.months - aval.months)) });
+    var total = debts.reduce(function (s, d) { return s + d.bal; }, 0), mins = debts.reduce(function (s, d) { return s + d.min; }, 0);
+    var steps = ['Total debt: ' + usd(total) + '. Minimum payments add up to ' + usd(mins) + ' a month, and you add ' + usd(extra) + ', so ' + usd(mins + extra) + ' goes to debt every month.',
+      'Snowball pays the smallest balance first. Payoff order: ' + snow.order.join(', ') + '.', 'Avalanche pays the highest interest rate first. Payoff order: ' + aval.order.join(', ') + '.',
+      'When a debt is paid off, its payment rolls into the next one, so the total monthly payment stays the same.', 'Avalanche almost always costs less in interest. Snowball gives quicker early wins, which helps some people stick with the plan.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function debtToIncomeCalc(v) {
+    var inc = v.income, h = fzOpt(v.housing), car = fzOpt(v.car), st = fzOpt(v.student), cc = fzOpt(v.cards), ot = fzOpt(v.other);
+    if (!fzOk(inc) || inc <= 0) return err('Enter your gross (before-tax) monthly income.');
+    if (h < 0 || car < 0 || st < 0 || cc < 0 || ot < 0) return err('Debt payments cannot be negative.');
+    var all = h + car + st + cc + ot, dti = all / inc * 100, front = h / inc * 100;
+    var grade = dti <= 20 ? 'Very low. Lenders see this as excellent.' : dti <= 36 ? 'Healthy. Most lenders are comfortable here.' : dti <= 43 ? 'Manageable, but getting tight. Many mortgages cap at about 43%.' : dti <= 50 ? 'High. Approval gets harder and rates may be worse.' : 'Very high. Most lenders will say no without changes.';
+    var room36 = inc * 0.36 - all, room43 = inc * 0.43 - all;
+    var ans = [{ label: 'Debt-to-income ratio (back-end):', value: fzPct(dti, 1) }, { label: 'Housing ratio (front-end):', value: fzPct(front, 1) }, { label: 'Total monthly debt payments:', value: usd(all) }, { label: 'What that means:', value: grade },
+      { label: 'Room left under 36%:', value: room36 >= 0 ? usd(room36) + ' a month' : 'Over by ' + usd(-room36) }, { label: 'Room left under 43%:', value: room43 >= 0 ? usd(room43) + ' a month' : 'Over by ' + usd(-room43) }];
+    var steps = ['Add up monthly debt payments: ' + usd(h) + ' + ' + usd(car) + ' + ' + usd(st) + ' + ' + usd(cc) + ' + ' + usd(ot) + ' = ' + usd(all) + '.', 'DTI = ' + usd(all) + ' ÷ ' + usd(inc) + ' × 100 = ' + fzPct(dti, 1) + '.', 'Front-end ratio counts housing only: ' + usd(h) + ' ÷ ' + usd(inc) + ' = ' + fzPct(front, 1) + '. Lenders often want it under 28%.', 'Use minimum required payments, not what you pay extra. Groceries, utilities and insurance are not counted.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function creditUtilCalc(v) {
+    var bal = v.balance, lim = v.limit, tgt = fzOpt(v.target, 30);
+    if (!fzOk(bal) || bal < 0 || !fzOk(lim) || lim <= 0) return err('Enter your total card balances and total credit limits. The limit must be greater than 0.');
+    if (tgt <= 0 || tgt >= 100) return err('Choose a target between 1 and 99 percent.');
+    var u = bal / lim * 100, need = Math.max(0, bal - lim * tgt / 100), need10 = Math.max(0, bal - lim * 0.1), need30 = Math.max(0, bal - lim * 0.3);
+    var grade = u <= 10 ? 'Excellent. Under 10% is the best range for scores.' : u <= 30 ? 'Good. Under 30% is the common guideline.' : u <= 50 ? 'Fair. It is likely pulling your score down.' : 'High. Paying balances down should help your score.';
+    var ans = [{ label: 'Credit utilization:', value: fzPct(u, 1) }, { label: 'What that means:', value: grade }, { label: 'Pay down to reach ' + fmt(tgt) + '%:', value: usd(need) }];
+    if (tgt !== 30) ans.push({ label: 'Pay down to reach 30%:', value: usd(need30) });
+    if (tgt !== 10) ans.push({ label: 'Pay down to reach 10%:', value: usd(need10) });
+    var steps = ['Utilization = balances ÷ credit limits × 100 = ' + usd(bal) + ' ÷ ' + usd(lim) + ' × 100 = ' + fzPct(u, 1) + '.', 'To reach ' + fmt(tgt) + '%, your balance must be at most ' + usd(lim * tgt / 100) + ', so pay ' + usd(bal) + ' − ' + usd(lim * tgt / 100) + ' = ' + usd(need) + '.', 'Scoring models also look at each card on its own, so one maxed-out card can hurt even if your total looks fine.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function balloonCalc(v) {
+    var amt = v.amount, rate = v.rate, am = v.amort, yrs = v.years;
+    if (!fzOk(amt) || amt <= 0 || !fzOk(rate) || rate < 0 || !fzOk(am) || am <= 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the loan amount, interest rate, amortization years and years until the balloon payment.');
+    if (yrs > am) return err('The balloon date cannot be later than the amortization period.');
+    var n = Math.round(am * 12), k = Math.round(yrs * 12), pay = fzPmt(amt, rate, n), bal = fzBal(amt, rate, n, k), paid = pay * k, interest = paid - (amt - bal);
+    var ans = [{ label: 'Monthly payment:', value: usd(pay) }, { label: 'Balloon payment due in ' + fmt(yrs) + ' years:', value: usd(bal) }, { label: 'Balloon as share of the loan:', value: fzPct(bal / amt * 100, 1) }, { label: 'Interest paid before the balloon:', value: usd(interest) }, { label: 'Total cost (payments + balloon):', value: usd(paid + bal) }];
+    var steps = ['Payments are set as if the loan lasted ' + n + ' months: ' + usd(amt) + ' at ' + fmt(rate) + '% gives ' + usd(pay) + ' a month.', 'You make ' + k + ' payments, then the unpaid balance comes due all at once.', 'Balance after ' + k + ' payments = ' + usd(bal) + '. That is the balloon payment.', 'Interest paid = payments made − principal repaid = ' + usd(paid) + ' − ' + usd(amt - bal) + ' = ' + usd(interest) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function interestRateCalc(v) {
+    var amt = v.amount, pay = v.payment, yrs = v.years;
+    if (!fzOk(amt) || amt <= 0 || !fzOk(pay) || pay <= 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the loan amount, the monthly payment and the term in years.');
+    var n = Math.round(yrs * 12);
+    if (pay * n < amt - 0.005) return err('That payment adds up to less than the loan amount, so no interest rate fits. Check the numbers.');
+    var lo = 0, hi = 100;
+    if (Math.abs(pay * n - amt) < 0.005) { lo = 0; hi = 0; }
+    for (var i = 0; i < 100 && hi > lo; i++) { var mid = (lo + hi) / 2; if (fzPmt(amt, mid, n) < pay) lo = mid; else hi = mid; }
+    var rate = (lo + hi) / 2, total = pay * n;
+    var ans = [{ label: 'Interest rate (APR):', value: fzPct(rate, 3) }, { label: 'Total paid:', value: usd(total) }, { label: 'Total interest:', value: usd(total - amt) }];
+    var steps = ['Total of all payments = ' + usd(pay) + ' × ' + n + ' = ' + usd(total) + ', so the loan costs ' + usd(total - amt) + ' in interest.', 'There is no simple formula for the rate, so the calculator tries rates until the payment formula gives exactly ' + usd(pay) + ' on ' + usd(amt) + ' over ' + n + ' months.', 'It lands on ' + fzPct(rate, 3) + ' a year (' + fzPct(rate / 12, 4) + ' a month).', 'This is the rate on the loan itself. Fees can make the APR on your disclosure a little higher.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function loanTermCalc(v) {
+    var amt = v.amount, rate = v.rate, pay = v.payment;
+    if (!fzOk(amt) || amt <= 0 || !fzOk(rate) || rate < 0 || !fzOk(pay) || pay <= 0) return err('Enter the loan balance, interest rate and the monthly payment you plan to make.');
+    var r = rate / 1200;
+    if (pay <= amt * r + 0.005) return err('That payment only covers interest (' + usd(amt * r) + ' a month), so the loan would never be paid off. Raise the payment.');
+    var n = r === 0 ? amt / pay : -Math.log(1 - amt * r / pay) / Math.log(1 + r), m = Math.ceil(n - 1e-9), s = fzSim(amt, rate, pay, 0, 0), more = fzSim(amt, rate, pay + 100, 0, 0);
+    var ans = [{ label: 'Time to pay off:', value: fzYrMo(s.months) }, { label: 'Number of payments:', value: String(s.months) }, { label: 'Total interest:', value: usd(s.interest) }, { label: 'Total paid:', value: usd(amt + s.interest) }, { label: 'Paying $100 more a month finishes in:', value: fzYrMo(more.months) + ' (saves ' + usd(s.interest - more.interest) + ')' }];
+    var steps = ['Number of payments n = −ln(1 − balance × r ÷ payment) ÷ ln(1 + r), with r = ' + fmt(rate) + '% ÷ 12 = ' + fmt(Math.round(r * 1e8) / 1e6) + '%.', 'n = ' + fmt(Math.round(n * 100) / 100) + ', which rounds up to ' + m + ' payments (the last one is a little smaller).', 'That is ' + fzYrMo(s.months) + ', with ' + usd(s.interest) + ' of interest in total.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function carLeaseCalc(v) {
+    var msrp = v.msrp, price = v.price, down = fzOpt(v.down), res = v.residual, term = v.term, apr = v.apr, tax = fzOpt(v.tax);
+    if (!fzOk(msrp) || msrp <= 0 || !fzOk(price) || price <= 0 || !fzOk(res) || res <= 0 || res >= 100 || !fzOk(term) || term <= 0 || !fzOk(apr) || apr < 0) return err('Enter the MSRP, negotiated price, residual percent (1 to 99), lease term in months and an interest rate.');
+    if (down < 0 || down >= price) return err('The down payment must be 0 or more and less than the price.');
+    var cap = price - down, resid = msrp * res / 100, mf = apr / 2400, dep = (cap - resid) / term, fin = (cap + resid) * mf, base = dep + fin, taxAmt = base * tax / 100, pay = base + taxAmt;
+    if (cap <= resid) return err('The residual value is higher than the price, which is unusual. Check the numbers.');
+    var ans = [{ label: 'Monthly lease payment:', value: usd(pay) }, { label: 'Depreciation part:', value: usd(dep) }, { label: 'Finance (rent charge) part:', value: usd(fin) }, { label: 'Sales tax on payment:', value: usd(taxAmt) }, { label: 'Total of payments:', value: usd(pay * term) }, { label: 'Total cost including down payment:', value: usd(pay * term + down) }, { label: 'Money factor:', value: String(Math.round(mf * 1e6) / 1e6) }];
+    var steps = ['Residual value = ' + usd(msrp) + ' × ' + fmt(res) + '% = ' + usd(resid) + '. Capitalized cost = ' + usd(price) + ' − ' + usd(down) + ' = ' + usd(cap) + '.', 'Depreciation = (cap cost − residual) ÷ term = (' + usd(cap) + ' − ' + usd(resid) + ') ÷ ' + term + ' = ' + usd(dep) + ' a month.', 'Money factor = APR ÷ 2400 = ' + fmt(apr) + ' ÷ 2400 = ' + String(Math.round(mf * 1e6) / 1e6) + '. Finance charge = (cap cost + residual) × money factor = ' + usd(fin) + '.', 'Payment before tax = ' + usd(dep) + ' + ' + usd(fin) + ' = ' + usd(base) + '; with ' + fmt(tax) + '% tax = ' + usd(pay) + '.', 'Fees, taxes on the down payment and mileage overage can add to this. Ask the dealer for the full lease worksheet.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function carAffordCalc(v) {
+    var inc = v.income, down = fzOpt(v.down), rate = v.rate, yrs = v.years, other = fzOpt(v.other), pctCap = fzOpt(v.cap, 10);
+    if (!fzOk(inc) || inc <= 0 || !fzOk(rate) || rate < 0 || !fzOk(yrs) || yrs <= 0) return err('Enter your yearly income, an interest rate and a loan term in years.');
+    if (down < 0 || other < 0 || pctCap <= 0) return err('Down payment and other costs cannot be negative, and the percent must be above 0.');
+    var allowed = inc / 12 * pctCap / 100, pay = allowed - other;
+    if (pay <= 0) return err('Insurance and other car costs already use up the budget. Lower them or raise the percent.');
+    var n = Math.round(yrs * 12), r = rate / 1200, loan = r === 0 ? pay * n : pay * (1 - Math.pow(1 + r, -n)) / r, price = loan + down;
+    var ans = [{ label: 'Car price you can afford:', value: usd(price) }, { label: 'Loan amount:', value: usd(loan) }, { label: 'Monthly car payment:', value: usd(pay) }, { label: 'Total car budget per month:', value: usd(allowed) }, { label: 'Total interest on the loan:', value: usd(pay * n - loan) }];
+    var steps = ['Rule of thumb: spend at most ' + fmt(pctCap) + '% of gross income on the car. ' + usd(inc) + ' ÷ 12 × ' + fmt(pctCap) + '% = ' + usd(allowed) + ' a month for payment, insurance, gas and upkeep together.', 'Take out the other costs of ' + usd(other) + ' to get a payment of ' + usd(pay) + '.', 'Loan = payment × (1 − (1 + r)^−n) ÷ r with r = ' + fmt(rate) + '% ÷ 12 and n = ' + n + ': ' + usd(loan) + '.', 'Price = loan + down payment = ' + usd(loan) + ' + ' + usd(down) + ' = ' + usd(price) + '. The 20/4/10 rule suggests at least 20% down and a loan of 4 years or less.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function helocCalc(v) {
+    var val = v.value, bal = v.balance, cltv = v.cltv, rate = v.rate, draw = v.draw, yrs = fzOpt(v.repay, 20);
+    if (!fzOk(val) || val <= 0 || !fzOk(bal) || bal < 0 || !fzOk(cltv) || cltv <= 0 || cltv > 100 || !fzOk(rate) || rate < 0) return err('Enter your home value, mortgage balance, the lender limit (percent) and a rate.');
+    var maxTotal = val * cltv / 100, avail = Math.max(0, maxTotal - bal), eq = val - bal;
+    var d = isNum(draw) && draw > 0 ? Math.min(draw, avail) : avail;
+    var io = d * rate / 1200, n = Math.round(yrs * 12), rp = d > 0 ? fzPmt(d, rate, n) : 0;
+    var ans = [{ label: 'Available HELOC credit:', value: usd(avail) }, { label: 'Your home equity:', value: usd(eq) + ' (' + fzPct(eq / val * 100, 1) + ')' }, { label: 'Combined loan-to-value now:', value: fzPct(bal / val * 100, 1) }, { label: 'Interest-only payment on ' + usd(d) + ':', value: usd(io) }, { label: 'Repayment-phase payment (' + fmt(yrs) + ' yr):', value: usd(rp) }];
+    var steps = ['Lenders let you borrow up to ' + fmt(cltv) + '% of the home value across all loans: ' + usd(val) + ' × ' + fmt(cltv) + '% = ' + usd(maxTotal) + '.', 'Subtract the mortgage: ' + usd(maxTotal) + ' − ' + usd(bal) + ' = ' + usd(avail) + ' of possible HELOC credit.', 'Interest-only payment on ' + usd(d) + ' at ' + fmt(rate) + '% = ' + usd(d) + ' × ' + fmt(rate) + '% ÷ 12 = ' + usd(io) + '.', 'In the repayment phase you pay principal and interest over ' + n + ' months: ' + usd(rp) + '. HELOC rates are usually variable, so payments can change.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function biweeklyCalc(v) {
+    var amt = v.amount, rate = v.rate, yrs = v.years;
+    if (!fzOk(amt) || amt <= 0 || !fzOk(rate) || rate < 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the loan amount, interest rate and term in years.');
+    var n = Math.round(yrs * 12), pay = fzPmt(amt, rate, n), bw = pay / 2, r = rate / 100 / 26, bal = amt, k = 0, tot = 0;
+    while (bal > 0.005 && k < 26 * 60) { var i = bal * r, pr = bw - i; if (pr <= 0) return err('The payment does not cover interest. Check the numbers.'); if (pr > bal) pr = bal; bal -= pr; tot += i; k++; }
+    var baseInt = pay * n - amt, years = k / 26, mSaved = n - Math.round(years * 12);
+    var ans = [{ label: 'Biweekly payment:', value: usd(bw) }, { label: 'Monthly payment:', value: usd(pay) }, { label: 'Biweekly payoff time:', value: fzYrMo(Math.round(years * 12)) }, { label: 'Time saved:', value: fzYrMo(Math.max(0, mSaved)) }, { label: 'Interest saved:', value: usd(Math.max(0, baseInt - tot)) }, { label: 'Interest, monthly vs biweekly:', value: usd(baseInt) + ' vs ' + usd(tot) }];
+    var steps = ['Monthly payment on ' + usd(amt) + ' at ' + fmt(rate) + '% over ' + n + ' months = ' + usd(pay) + '.', 'Biweekly payment = half of that = ' + usd(bw) + ', paid every 2 weeks. There are 26 biweekly payments a year, which equals 13 monthly payments instead of 12.', 'That one extra monthly payment a year goes to principal, so the loan is paid off in ' + k + ' payments (' + fmt(Math.round(years * 100) / 100) + ' years).', 'Interest saved = ' + usd(baseInt) + ' − ' + usd(tot) + ' = ' + usd(baseInt - tot) + '. Many lenders do not accept true biweekly payments, but you get the same effect by adding one-twelfth of a payment each month.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function loanCompareCalc(v) {
+    var amt = v.amount, ra = v.rateA, ya = v.yearsA, fa = fzOpt(v.feesA), rb = v.rateB, yb = v.yearsB, fb = fzOpt(v.feesB);
+    if (!fzOk(amt) || amt <= 0 || !fzOk(ra) || ra < 0 || !fzOk(rb) || rb < 0 || !fzOk(ya) || ya <= 0 || !fzOk(yb) || yb <= 0) return err('Enter the loan amount plus a rate and term for both loans.');
+    if (fa < 0 || fb < 0) return err('Fees cannot be negative.');
+    var na = Math.round(ya * 12), nb = Math.round(yb * 12), pa = fzPmt(amt, ra, na), pb = fzPmt(amt, rb, nb), ta = pa * na + fa, tb = pb * nb + fb;
+    var cheaper = ta === tb ? 'Equal' : (ta < tb ? 'Loan A' : 'Loan B');
+    var ans = [{ label: 'Loan A payment:', value: usd(pa) }, { label: 'Loan B payment:', value: usd(pb) }, { label: 'Loan A total cost (with fees):', value: usd(ta) }, { label: 'Loan B total cost (with fees):', value: usd(tb) }, { label: 'Lower total cost:', value: cheaper + (ta === tb ? '' : ' by ' + usd(Math.abs(ta - tb))) }, { label: 'Interest only, A vs B:', value: usd(pa * na - amt) + ' vs ' + usd(pb * nb - amt) }];
+    var steps = ['Loan A: ' + usd(amt) + ' at ' + fmt(ra) + '% over ' + na + ' months = ' + usd(pa) + ' a month, ' + usd(pa * na) + ' in payments plus ' + usd(fa) + ' fees = ' + usd(ta) + '.', 'Loan B: ' + usd(amt) + ' at ' + fmt(rb) + '% over ' + nb + ' months = ' + usd(pb) + ' a month, ' + usd(pb * nb) + ' in payments plus ' + usd(fb) + ' fees = ' + usd(tb) + '.', 'Compare the monthly payment (what you can afford now) and the total cost (what the loan really costs). A longer term lowers the payment but usually raises the total.'];
+    return { answers: ans, steps: steps };
+  }
+
+  /* ---------- Home ---------- */
+  function rentVsBuyCalc(v) {
+    var price = v.price, dp = v.down, rate = v.rate, term = v.term, taxP = v.tax, maint = v.maint, app = v.appr, rent = v.rent, rg = v.rentgrow, yrs = v.years, inv = v.invest, ins = fzOpt(v.ins);
+    var all = [price, dp, rate, term, taxP, maint, app, rent, rg, yrs, inv];
+    for (var i = 0; i < all.length; i++) if (!fzOk(all[i])) return err('Fill in every box. Enter 0 where something does not apply.');
+    if (price <= 0 || term <= 0 || yrs <= 0 || rent <= 0 || dp < 0 || dp >= 100 || yrs > term) return err('Check the price, down payment (under 100%), rent, and that you stay no longer than the loan term.');
+    var down = price * dp / 100, loan = price - down, n = Math.round(term * 12), pay = fzPmt(loan, rate, n), months = Math.round(yrs * 12), closing = price * 0.03;
+    var buyOut = down + closing, sale = price * Math.pow(1 + app / 100, yrs), rentTotal = 0, ownCosts = 0, y, mo;
+    for (y = 0; y < yrs; y++) {
+      var homeVal = price * Math.pow(1 + app / 100, y);
+      ownCosts += pay * 12 + homeVal * taxP / 100 + homeVal * maint / 100 + ins;
+      rentTotal += rent * Math.pow(1 + rg / 100, y) * 12;
+    }
+    var balEnd = fzBal(loan, rate, n, months), back = sale * 0.94 - balEnd, netBuy = buyOut + ownCosts - back;
+    var grow = (down + closing) * (Math.pow(1 + inv / 100, yrs) - 1), netRent = rentTotal - grow;
+    var diff = netRent - netBuy;
+    var ans = [{ label: diff > 0 ? 'Buying comes out ahead by:' : 'Renting comes out ahead by:', value: usd(Math.abs(diff)) + ' over ' + fmt(yrs) + ' years' }, { label: 'Net cost of buying:', value: usd(netBuy) }, { label: 'Net cost of renting:', value: usd(netRent) }, { label: 'Monthly mortgage payment (P&I):', value: usd(pay) }, { label: 'Home value when you sell:', value: usd(sale) }, { label: 'Equity cash-out after 6% selling costs:', value: usd(back) }];
+    var steps = ['Buying outlay up front: down payment ' + usd(down) + ' plus closing costs of 3% = ' + usd(closing) + '.', 'Costs while you own: mortgage payments, property tax (' + fmt(taxP) + '% of value), maintenance (' + fmt(maint) + '% of value) and insurance, for ' + fmt(yrs) + ' years = ' + usd(ownCosts) + '.', 'When you sell: value ' + usd(sale) + ' (' + fmt(app) + '% a year), minus 6% selling costs, minus the loan balance ' + usd(balEnd) + ' = ' + usd(back) + ' back in your pocket.', 'Net cost of buying = ' + usd(buyOut) + ' + ' + usd(ownCosts) + ' − ' + usd(back) + ' = ' + usd(netBuy) + '.', 'Renting: rent starts at ' + usd(rent) + ' and rises ' + fmt(rg) + '% a year, totaling ' + usd(rentTotal) + '. If you invest the down payment and closing money at ' + fmt(inv) + '%, it grows by ' + usd(grow) + ', so net renting cost = ' + usd(netRent) + '.', 'This is a simplified comparison. It ignores taxes on gains, the mortgage interest deduction and the value of owning versus renting for personal reasons.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function rentFromIncome(v) {
+    var inc = v.income;
+    if (!fzOk(inc) || inc <= 0) return err('Enter your gross yearly income.');
+    var mo = inc / 12, r30 = mo * 0.3, r33 = mo / 3, r25 = mo * 0.25;
+    var ans = [{ label: 'Rent by the 30% rule:', value: usd(r30) + ' a month' }, { label: 'Landlord 3x rule (rent × 3 ≤ monthly income):', value: usd(r33) + ' a month' }, { label: 'Conservative 25% rule:', value: usd(r25) + ' a month' }, { label: 'Comfortable range:', value: usd(r25) + ' to ' + usd(r30) }];
+    var steps = ['Gross monthly income = ' + usd(inc) + ' ÷ 12 = ' + usd(mo) + '.', '30% rule: ' + usd(mo) + ' × 30% = ' + usd(r30) + '. This is the same as the "40 times rent" landlord rule, since 40 × rent ≤ yearly income means rent ≤ 2.5% of yearly income, or 30% of monthly.', '3x rule: many landlords want monthly income of at least three times the rent, so rent ≤ ' + usd(mo) + ' ÷ 3 = ' + usd(r33) + '.', 'Conservative 25%: ' + usd(mo) + ' × 25% = ' + usd(r25) + ', which leaves more room for saving and debt payments.', 'Rent is only part of housing. Utilities, renters insurance and parking come on top, so aim for the lower figure if your other debts are high.'];
+    return { answers: ans, steps: steps };
+  }
+  function incomeFromRent(v) {
+    var rent = v.rent;
+    if (!fzOk(rent) || rent <= 0) return err('Enter the monthly rent.');
+    var a30 = rent * 40, a33 = rent * 36, a25 = rent * 48;
+    var ans = [{ label: 'Yearly income needed, 30% rule:', value: usd(a30) }, { label: 'Yearly income needed, landlord 3x rule:', value: usd(a33) }, { label: 'Yearly income needed, conservative 25%:', value: usd(a25) }, { label: 'Hourly wage for the 30% rule:', value: usd(a30 / 2080) + ' an hour' }];
+    var steps = ['30% rule: rent should be at most 30% of gross income, so income ≥ ' + usd(rent) + ' × 12 ÷ 0.30 = ' + usd(a30) + ' (that is 40 times the monthly rent).', 'Landlord 3x rule: monthly income ≥ 3 × rent, so yearly income ≥ ' + usd(rent) + ' × 36 = ' + usd(a33) + '.', 'Conservative 25%: ' + usd(rent) + ' × 12 ÷ 0.25 = ' + usd(a25) + '.', 'Hourly wage = yearly income ÷ 2,080 hours (40 hours × 52 weeks) = ' + usd(a30 / 2080) + '. A guarantor or a larger deposit can sometimes stand in when your income falls short.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function downPaymentCalc(v) {
+    var price = v.price, pct = v.pct, saved = fzOpt(v.saved), mo = fzOpt(v.monthly);
+    if (!fzOk(price) || price <= 0 || !fzOk(pct) || pct <= 0 || pct > 100) return err('Enter the home price and a down payment percent between 0 and 100.');
+    var dp = price * pct / 100, loan = price - dp, gap = Math.max(0, dp - saved), months = gap > 0 && mo > 0 ? Math.ceil(gap / mo) : 0;
+    var ans = [{ label: 'Down payment needed:', value: usd(dp) }, { label: 'Loan amount:', value: usd(loan) }, { label: 'Still to save:', value: usd(gap) }, { label: 'PMI likely?', value: pct < 20 ? 'Yes, below 20% down' : 'No, 20% or more down' }];
+    if (gap > 0 && mo > 0) ans.push({ label: 'Time to save the rest:', value: fzYrMo(months) + ' at ' + usd(mo) + ' a month' });
+    ans.push({ label: 'Closing costs to plan for (about 3%):', value: usd(price * 0.03) });
+    var steps = ['Down payment = ' + usd(price) + ' × ' + fmt(pct) + '% = ' + usd(dp) + '.', 'Loan = price − down payment = ' + usd(price) + ' − ' + usd(dp) + ' = ' + usd(loan) + '.', 'Still to save = ' + usd(dp) + ' − ' + usd(saved) + ' = ' + usd(gap) + '.'];
+    if (gap > 0 && mo > 0) steps.push('At ' + usd(mo) + ' a month: ' + usd(gap) + ' ÷ ' + usd(mo) + ' = ' + months + ' months.');
+    steps.push('Below 20% down, lenders usually charge private mortgage insurance (PMI). Plan for closing costs, usually 2% to 5% of the price, on top of the down payment.');
+    return { answers: ans, steps: steps };
+  }
+
+  function closingCostsCalc(v) {
+    var price = v.price, dp = v.down, orig = fzOpt(v.orig), title = fzOpt(v.title), appr = fzOpt(v.appraisal), pre = fzOpt(v.prepaid);
+    if (!fzOk(price) || price <= 0 || !fzOk(dp) || dp < 0 || dp >= 100) return err('Enter the home price and a down payment percent below 100.');
+    if (orig < 0 || title < 0 || appr < 0 || pre < 0) return err('Costs cannot be negative.');
+    var down = price * dp / 100, loan = price - down, o = loan * orig / 100, tot = o + title + appr + pre;
+    var ans = [{ label: 'Estimated closing costs:', value: usd(tot) }, { label: 'As a percent of the price:', value: fzPct(tot / price * 100, 2) }, { label: 'Cash needed at closing (down + costs):', value: usd(down + tot) }, { label: 'Typical range (2% to 5% of price):', value: usd(price * 0.02) + ' to ' + usd(price * 0.05) }, { label: 'Lender origination fee:', value: usd(o) }];
+    var steps = ['Loan amount = ' + usd(price) + ' − ' + usd(down) + ' down = ' + usd(loan) + '.', 'Lender fee = ' + usd(loan) + ' × ' + fmt(orig) + '% = ' + usd(o) + '.', 'Add title, escrow and attorney fees (' + usd(title) + '), appraisal, inspection and credit report (' + usd(appr) + ') and prepaid taxes and insurance (' + usd(pre) + ').', 'Total = ' + usd(tot) + ', or ' + fzPct(tot / price * 100, 2) + ' of the price. Closing costs vary by state and lender, so compare against your Loan Estimate.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function pmiCalc(v) {
+    var price = v.price, dp = v.down, rate = v.rate, yrs = v.years, pm = v.pmi;
+    if (!fzOk(price) || price <= 0 || !fzOk(dp) || dp < 0 || dp >= 100 || !fzOk(rate) || rate < 0 || !fzOk(yrs) || yrs <= 0 || !fzOk(pm) || pm < 0) return err('Enter the price, down payment percent (under 100), interest rate, term and PMI rate.');
+    var loan = price * (1 - dp / 100), n = Math.round(yrs * 12), pay = fzPmt(loan, rate, n), monthly = loan * pm / 100 / 12;
+    if (dp >= 20) return { answers: [{ label: 'PMI required:', value: 'No. You put 20% or more down.' }, { label: 'Monthly payment (P&I):', value: usd(pay) }], steps: ['With ' + fmt(dp) + '% down, your loan is ' + fzPct(100 - dp, 1) + ' of the price, which is at or below the 80% loan-to-value limit, so lenders normally do not require PMI.'] };
+    var k = 0, target = price * 0.8; while (k < n && fzBal(loan, rate, n, k) > target) k++;
+    var total = monthly * k;
+    var ans = [{ label: 'Monthly PMI:', value: usd(monthly) }, { label: 'Payment with PMI:', value: usd(pay + monthly) }, { label: 'Payment without PMI:', value: usd(pay) }, { label: 'PMI can drop off after:', value: fzYrMo(k) }, { label: 'Total PMI paid until then:', value: usd(total) }, { label: 'Down payment needed to skip PMI:', value: usd(price * 0.2) }];
+    var steps = ['Loan = ' + usd(price) + ' × ' + fzPct(100 - dp, 1) + ' = ' + usd(loan) + '. Principal and interest = ' + usd(pay) + '.', 'PMI = loan × ' + fmt(pm) + '% ÷ 12 = ' + usd(monthly) + ' a month.', 'PMI can be removed when your balance reaches 80% of the original price (' + usd(target) + '). Your regular payments get there after ' + k + ' months (' + fzYrMo(k) + ').', 'Total PMI paid = ' + usd(monthly) + ' × ' + k + ' = ' + usd(total) + '. Paying extra principal gets you there sooner, and you can ask the lender to cancel PMI at 80%.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function mortgagePointsCalc(v) {
+    var loan = v.amount, rate = v.rate, yrs = v.years, pts = v.points, red = v.reduction, keep = fzOpt(v.keep, 10);
+    if (!fzOk(loan) || loan <= 0 || !fzOk(rate) || rate <= 0 || !fzOk(yrs) || yrs <= 0 || !fzOk(pts) || pts <= 0 || !fzOk(red) || red <= 0) return err('Enter the loan, rate, term, number of points and the rate reduction each point buys.');
+    var nr = rate - pts * red; if (nr < 0) return err('That many points would take the rate below zero.');
+    var n = Math.round(yrs * 12), p1 = fzPmt(loan, rate, n), p2 = fzPmt(loan, nr, n), cost = loan * pts / 100, save = p1 - p2, be = Math.ceil(cost / save), k = Math.min(n, Math.round(keep * 12)), net = save * k - cost;
+    var ans = [{ label: 'Cost of the points:', value: usd(cost) }, { label: 'New interest rate:', value: fzPct(nr, 3) }, { label: 'Monthly savings:', value: usd(save) }, { label: 'Break-even:', value: be + ' months (' + fzYrMo(be) + ')' }, { label: net >= 0 ? 'Net savings if you keep the loan ' + fmt(keep) + ' years:' : 'Net loss if you keep the loan ' + fmt(keep) + ' years:', value: usd(Math.abs(net)) }];
+    var steps = ['One point costs 1% of the loan, so ' + fmt(pts) + ' points = ' + usd(loan) + ' × ' + fmt(pts) + '% = ' + usd(cost) + '.', 'Rate drops by ' + fmt(red) + '% per point: ' + fmt(rate) + '% − ' + fmt(Math.round(pts * red * 1000) / 1000) + '% = ' + fmt(Math.round(nr * 1000) / 1000) + '%.', 'Payment falls from ' + usd(p1) + ' to ' + usd(p2) + ', saving ' + usd(save) + ' a month.', 'Break-even = ' + usd(cost) + ' ÷ ' + usd(save) + ' = ' + be + ' months. Points only pay off if you keep the loan longer than that.', 'Keeping the loan ' + fmt(keep) + ' years: ' + usd(save) + ' × ' + k + ' − ' + usd(cost) + ' = ' + usd(net) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function homeSaleCalc(v) {
+    var price = v.price, bal = fzOpt(v.balance), comm = fzOpt(v.commission), oth = fzOpt(v.other), rep = fzOpt(v.repairs), basis = v.basis, st = v.status;
+    if (!fzOk(price) || price <= 0) return err('Enter the sale price.');
+    if (bal < 0 || comm < 0 || oth < 0 || rep < 0) return err('Amounts cannot be negative.');
+    var c = price * comm / 100, o = price * oth / 100, costs = c + o + rep, net = price - bal - costs;
+    var ans = [{ label: 'Estimated net proceeds:', value: usd(net) }, { label: 'Agent commissions:', value: usd(c) }, { label: 'Other closing costs:', value: usd(o) }, { label: 'Total selling costs:', value: usd(costs) }];
+    var steps = ['Commission = ' + usd(price) + ' × ' + fmt(comm) + '% = ' + usd(c) + '. Seller closing costs (title, transfer, escrow) = ' + usd(price) + ' × ' + fmt(oth) + '% = ' + usd(o) + '. Repairs and concessions = ' + usd(rep) + '.', 'Net proceeds = sale price − mortgage payoff − selling costs = ' + usd(price) + ' − ' + usd(bal) + ' − ' + usd(costs) + ' = ' + usd(net) + '.'];
+    if (isNum(basis) && basis > 0) {
+      var gain = price - costs - basis, ex = st === 'mfj' ? 500000 : 250000, taxable = Math.max(0, gain - ex);
+      ans.push({ label: 'Estimated gain (price − costs − basis):', value: usd(gain) }); ans.push({ label: 'Home sale exclusion:', value: usd(ex) }); ans.push({ label: 'Taxable gain:', value: usd(taxable) });
+      steps.push('Gain = ' + usd(price) + ' − ' + usd(costs) + ' − your cost basis ' + usd(basis) + ' = ' + usd(gain) + '. Basis is what you paid plus major improvements.');
+      steps.push('If you owned and lived in the home for at least 2 of the last 5 years, up to ' + usd(ex) + ' of gain is tax-free. Taxable gain = ' + usd(taxable) + '.');
+    }
+    steps.push('This is an estimate. Your closing statement shows the exact numbers, and a tax pro can confirm the exclusion.');
+    return { answers: ans, steps: steps };
+  }
+
+  /* ================= Batch 3: saving and investing ================= */
+  function fzFV(pv, pmtMonthly, ratePct, years, freq) {
+    var f = freq || 12, a = Math.pow(1 + ratePct / 100 / f, f * years), rm = Math.pow(1 + ratePct / 100 / f, f / 12) - 1;
+    var ann = rm === 0 ? 12 * years : (Math.pow(1 + rm, 12 * years) - 1) / rm;
+    return pv * a + pmtMonthly * ann;
+  }
+  function fzFreqName(f) { return { 1: 'annually', 2: 'semiannually', 4: 'quarterly', 12: 'monthly', 365: 'daily' }[f] || f + ' times a year'; }
+
+  function futureValueCalc(v) {
+    var pv = fzOpt(v.pv), pm = fzOpt(v.pmt), rate = v.rate, yrs = v.years, f = Number(v.freq) || 12;
+    if (!fzOk(rate) || rate < 0 || !fzOk(yrs) || yrs <= 0) return err('Enter an interest rate (0 or more) and the number of years.');
+    if (pv < 0 || pm < 0) return err('Amounts cannot be negative.');
+    if (pv === 0 && pm === 0) return err('Enter a starting amount, a monthly contribution, or both.');
+    var fv = fzFV(pv, pm, rate, yrs, f), contrib = pv + pm * 12 * yrs, gain = fv - contrib;
+    var ans = [{ label: 'Future value:', value: usd(fv) }, { label: 'Total you put in:', value: usd(contrib) }, { label: 'Interest earned:', value: usd(gain) }, { label: 'Growth multiple:', value: fmt(Math.round(fv / Math.max(contrib, 1) * 100) / 100) + '×' }];
+    var steps = ['Starting amount grows: ' + usd(pv) + ' × (1 + ' + fmt(rate) + '% ÷ ' + f + ')^(' + f + ' × ' + fmt(yrs) + ') = ' + usd(pv * Math.pow(1 + rate / 100 / f, f * yrs)) + ' (compounded ' + fzFreqName(f) + ').', 'Monthly contributions of ' + usd(pm) + ' for ' + fmt(yrs) + ' years grow to ' + usd(fv - pv * Math.pow(1 + rate / 100 / f, f * yrs)) + '.', 'Future value = ' + usd(fv) + '. You put in ' + usd(contrib) + ', so interest earned is ' + usd(gain) + '.', 'Contributions are assumed to be made at the end of each month.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function apyFromRate(v) {
+    var rate = v.rate, f = Number(v.freq) || 12, dep = fzOpt(v.deposit);
+    if (!fzOk(rate) || rate < 0) return err('Enter an interest rate of 0 or more.');
+    var apy = (Math.pow(1 + rate / 100 / f, f) - 1) * 100, one = dep * apy / 100, five = dep * (Math.pow(1 + apy / 100, 5) - 1);
+    var ans = [{ label: 'APY:', value: fzPct(apy, 4) }, { label: 'Difference from the stated rate:', value: fzPct(apy - rate, 4) }];
+    if (dep > 0) { ans.push({ label: 'Interest on ' + usd(dep) + ' in 1 year:', value: usd(one) }); ans.push({ label: 'Interest in 5 years:', value: usd(five) }); }
+    var steps = ['APY = (1 + rate ÷ n)^n − 1, where n is the number of times interest is added each year.', 'With ' + fmt(rate) + '% compounded ' + fzFreqName(f) + ' (n = ' + f + '): (1 + ' + fmt(rate / 100) + ' ÷ ' + f + ')^' + f + ' − 1 = ' + fzPct(apy, 4) + '.', 'APY includes the effect of interest earning interest, so it is higher than the stated rate unless interest is added only once a year.'];
+    return { answers: ans, steps: steps };
+  }
+  function aprFromApy(v) {
+    var apy = v.apy, f = Number(v.freq) || 12;
+    if (!fzOk(apy) || apy < 0) return err('Enter an APY of 0 or more.');
+    var rate = f * (Math.pow(1 + apy / 100, 1 / f) - 1) * 100;
+    var ans = [{ label: 'Stated (nominal) rate:', value: fzPct(rate, 4) }, { label: 'Compounding:', value: fzFreqName(f) }];
+    var steps = ['Rate = n × ((1 + APY)^(1/n) − 1), with n = ' + f + ' compounding periods a year.', 'n × ((1 + ' + fmt(apy / 100) + ')^(1/' + f + ') − 1) = ' + fzPct(rate, 4) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function continuousCalc(v) {
+    var P = v.principal, rate = v.rate, t = v.years;
+    if (!fzOk(P) || P <= 0 || !fzOk(rate) || rate < 0 || !fzOk(t) || t <= 0) return err('Enter a starting amount, a rate (0 or more) and the number of years.');
+    var A = P * Math.exp(rate / 100 * t), ann = P * Math.pow(1 + rate / 100, t), eff = (Math.exp(rate / 100) - 1) * 100;
+    var ans = [{ label: 'Value with continuous compounding:', value: usd(A) }, { label: 'Interest earned:', value: usd(A - P) }, { label: 'Same rate compounded annually:', value: usd(ann) }, { label: 'Extra from continuous compounding:', value: usd(A - ann) }, { label: 'Effective annual rate:', value: fzPct(eff, 4) }];
+    var steps = ['Continuous compounding formula: A = P × e^(r × t), where e ≈ 2.71828.', 'A = ' + usd(P) + ' × e^(' + fmt(rate / 100) + ' × ' + fmt(t) + ') = ' + usd(P) + ' × ' + fmt(Math.round(Math.exp(rate / 100 * t) * 1e6) / 1e6) + ' = ' + usd(A) + '.', 'For comparison, annual compounding gives ' + usd(P) + ' × (1 + ' + fmt(rate / 100) + ')^' + fmt(t) + ' = ' + usd(ann) + '.', 'Effective annual rate = e^r − 1 = ' + fzPct(eff, 4) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function sinkingFundCalc(v) {
+    var tgt = v.target, yrs = v.years, rate = fzOpt(v.rate), cur = fzOpt(v.current);
+    if (!fzOk(tgt) || tgt <= 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the amount you need and the number of years until you need it.');
+    if (rate < 0 || cur < 0) return err('Rate and current savings cannot be negative.');
+    var grown = fzFV(cur, 0, rate, yrs, 12), need = Math.max(0, tgt - grown), a = fzFV(0, 1, rate, yrs, 12), mo = need / a, n = Math.round(yrs * 12);
+    var ans = [{ label: 'Save each month:', value: usd(mo) }, { label: 'Save each year:', value: usd(mo * 12) }, { label: 'Total deposits:', value: usd(mo * n) }, { label: 'Interest earned (deposits only):', value: usd(Math.max(0, mo * a - mo * n)) }];
+    var steps = ['Your current ' + usd(cur) + ' grows to ' + usd(grown) + ' by then at ' + fmt(rate) + '%.', 'Still needed from new deposits = ' + usd(tgt) + ' − ' + usd(grown) + ' = ' + usd(need) + '.', 'A $1 monthly deposit grows to ' + fmt(Math.round(a * 10000) / 10000) + ' over ' + n + ' months at ' + fmt(rate) + '%.', 'Monthly deposit = ' + usd(need) + ' ÷ ' + fmt(Math.round(a * 10000) / 10000) + ' = ' + usd(mo) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function k401Calc(v) {
+    var sal = v.salary, pc = v.pct, mr = fzOpt(v.match), cap = fzOpt(v.cap), bal = fzOpt(v.balance), rate = v.rate, yrs = v.years, raise = fzOpt(v.raise);
+    if (!fzOk(sal) || sal <= 0 || !fzOk(pc) || pc < 0 || !fzOk(rate) || !fzOk(yrs) || yrs <= 0) return err('Enter your salary, your contribution percent, an expected return and the years until you retire.');
+    if (pc > 100 || mr < 0 || cap < 0 || bal < 0) return err('Check the percentages and balance.');
+    var LIMIT = 24500, total = bal, contribTot = 0, matchTot = 0, s = sal, capped = false;
+    for (var y = 0; y < yrs; y++) {
+      var emp = s * pc / 100; if (emp > LIMIT) { emp = LIMIT; capped = true; }
+      var match = Math.min(emp, s * cap / 100) * mr / 100;
+      total = total * (1 + rate / 100) + (emp + match) * (1 + rate / 200);
+      contribTot += emp; matchTot += match; s *= 1 + raise / 100;
+    }
+    var growth = total - bal - contribTot - matchTot, first = Math.min(sal * pc / 100, LIMIT), firstMatch = Math.min(first, sal * cap / 100) * mr / 100;
+    var ans = [{ label: 'Balance at retirement:', value: usd(total) }, { label: 'Your contributions:', value: usd(contribTot) }, { label: 'Employer match:', value: usd(matchTot) }, { label: 'Investment growth:', value: usd(growth) }, { label: 'First-year total saved:', value: usd(first + firstMatch) }];
+    var steps = ['Year 1: you contribute ' + fmt(pc) + '% of ' + usd(sal) + ' = ' + usd(first) + '. The employer adds ' + fmt(mr) + '% of your contributions up to ' + fmt(cap) + '% of pay = ' + usd(firstMatch) + '.', 'Each year the balance grows by ' + fmt(rate) + '% and the new contributions are added (they earn about half a year of growth). Your salary rises ' + fmt(raise) + '% a year.', 'After ' + fmt(yrs) + ' years the balance is ' + usd(total) + ': ' + usd(contribTot) + ' from you, ' + usd(matchTot) + ' from your employer and ' + usd(growth) + ' of growth.', capped ? 'Note: your contribution reached the 2026 employee limit of ' + usd(LIMIT) + ' in some years, so it was capped there (not counting the catch-up for age 50 and over).' : 'The 2026 employee limit is ' + usd(LIMIT) + ' (plus catch-up if you are 50 or older).'];
+    return { answers: ans, steps: steps };
+  }
+
+  function rothIraCalc(v) {
+    var bal = fzOpt(v.balance), ann = v.annual, rate = v.rate, yrs = v.years, tax = fzOpt(v.tax, 15);
+    if (!fzOk(ann) || ann < 0 || !fzOk(rate) || !fzOk(yrs) || yrs <= 0) return err('Enter a yearly contribution, an expected return and the number of years.');
+    if (bal < 0 || tax < 0 || tax >= 100) return err('Check the balance and tax rate.');
+    var LIM = 7500, a = Math.min(ann, LIM), r = rate / 100, total = bal, contrib = bal;
+    for (var y = 0; y < yrs; y++) { total = total * (1 + r) + a * (1 + r / 2); contrib += a; }
+    var earn = total - contrib, taxable = contrib + earn * (1 - tax / 100), saved = total - taxable;
+    var ans = [{ label: 'Roth IRA balance (tax-free):', value: usd(total) }, { label: 'Total contributed:', value: usd(contrib) }, { label: 'Tax-free earnings:', value: usd(earn) }, { label: 'Same money in a taxable account:', value: usd(taxable) }, { label: 'Tax avoided with a Roth:', value: usd(saved) }];
+    var steps = ['Each year you contribute ' + usd(a) + (ann > LIM ? ' (capped at the 2026 limit of ' + usd(LIM) + ' for under age 50)' : '') + ' and the balance grows ' + fmt(rate) + '%.', 'After ' + fmt(yrs) + ' years: ' + usd(total) + '. You put in ' + usd(contrib) + ', so earnings are ' + usd(earn) + '.', 'Qualified Roth withdrawals are tax-free. In a taxable account, ' + fmt(tax) + '% of the earnings would be taxed, leaving about ' + usd(taxable) + '.', 'Roth IRA income limits apply: in 2026 the contribution phases out between $153,000 and $168,000 for single filers and $242,000 and $252,000 for married couples filing jointly.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function rothVsTradCalc(v) {
+    var amt = v.amount, tnow = v.taxNow, tret = v.taxRet, yrs = v.years, rate = v.rate;
+    if (!fzOk(amt) || amt <= 0 || !fzOk(tnow) || tnow < 0 || tnow >= 100 || !fzOk(tret) || tret < 0 || tret >= 100 || !fzOk(yrs) || yrs <= 0 || !fzOk(rate)) return err('Enter the pre-tax amount, both tax rates (under 100), the years and an expected return.');
+    var g = Math.pow(1 + rate / 100, yrs), trad = amt * g, tradAfter = trad * (1 - tret / 100), rothIn = amt * (1 - tnow / 100), roth = rothIn * g;
+    var win = Math.abs(roth - tradAfter) < 0.005 ? 'Tie' : (roth > tradAfter ? 'Roth' : 'Traditional');
+    var ans = [{ label: 'Traditional, after tax in retirement:', value: usd(tradAfter) }, { label: 'Roth, tax-free:', value: usd(roth) }, { label: 'Better choice with these rates:', value: win + (win === 'Tie' ? '' : ' by ' + usd(Math.abs(roth - tradAfter))) }, { label: 'Traditional balance before tax:', value: usd(trad) }];
+    var steps = ['Traditional: the full ' + usd(amt) + ' is invested (tax is deferred), grows ' + fmt(rate) + '% a year for ' + fmt(yrs) + ' years to ' + usd(trad) + ', then ' + fmt(tret) + '% tax leaves ' + usd(tradAfter) + '.', 'Roth: you pay ' + fmt(tnow) + '% tax now, so only ' + usd(rothIn) + ' goes in. It grows to ' + usd(roth) + ' and comes out tax-free.', 'If your tax rate now equals your rate in retirement, the two end up the same. Roth wins when you expect a higher rate later, and Traditional wins when you expect a lower rate.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function retirementCalc(v) {
+    var age = v.age, ra = v.retireAge, life = v.life, bal = fzOpt(v.balance), mo = fzOpt(v.monthly), rate = v.rate, inc = v.income, inf = v.inflation, ss = fzOpt(v.ss);
+    if (!fzOk(age) || !fzOk(ra) || !fzOk(life) || age <= 0 || ra <= age || life <= ra) return err('Enter your age, a retirement age above it, and a life expectancy above your retirement age.');
+    if (!fzOk(rate) || !fzOk(inc) || inc <= 0 || !fzOk(inf)) return err('Enter an expected return, the monthly income you want and an inflation rate.');
+    if (bal < 0 || mo < 0 || ss < 0) return err('Amounts cannot be negative.');
+    var yrs = ra - age, retYrs = life - ra, proj = fzFV(bal, mo, rate, yrs, 12);
+    var need0 = Math.max(0, inc - ss), needAtRet = need0 * Math.pow(1 + inf / 100, yrs);
+    var real = (1 + rate / 100) / (1 + inf / 100) - 1, rm = Math.pow(1 + real, 1 / 12) - 1, n = retYrs * 12;
+    var factor = rm === 0 ? n : (1 - Math.pow(1 + rm, -n)) / rm, target = needAtRet * factor, gap = proj - target;
+    var a = fzFV(0, 1, rate, yrs, 12), extra = gap < 0 ? -gap / a : 0, sustain = proj / factor;
+    var ans = [{ label: 'Projected savings at ' + fmt(ra) + ':', value: usd(proj) }, { label: 'Savings you need:', value: usd(target) }, { label: gap >= 0 ? 'Surplus:' : 'Shortfall:', value: usd(Math.abs(gap)) }, { label: 'Income your savings can support:', value: usd(sustain / Math.pow(1 + inf / 100, yrs)) + ' a month in today\'s dollars (plus Social Security)' }];
+    if (gap < 0) ans.push({ label: 'Extra to save each month:', value: usd(extra) });
+    var steps = ['Years until retirement: ' + yrs + '. Savings grow from ' + usd(bal) + ' plus ' + usd(mo) + ' a month at ' + fmt(rate) + '% to ' + usd(proj) + '.', 'You want ' + usd(inc) + ' a month in today\'s dollars. Social Security covers ' + usd(ss) + ', leaving ' + usd(need0) + '. With ' + fmt(inf) + '% inflation that becomes ' + usd(needAtRet) + ' a month by age ' + ra + '.', 'Savings must fund that for ' + retYrs + ' years while still earning ' + fmt(rate) + '%. Adjusting for inflation, the real return is ' + fzPct(real * 100, 2) + ', so the nest egg needed is ' + usd(target) + '.', gap >= 0 ? 'You are on track with ' + usd(gap) + ' to spare.' : 'You are short by ' + usd(-gap) + '. Saving ' + usd(extra) + ' more each month closes the gap.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function fireCalc(v) {
+    var exp = v.expenses, cur = fzOpt(v.savings), sv = v.annual, rate = v.rate, wr = v.wr;
+    if (!fzOk(exp) || exp <= 0 || !fzOk(sv) || sv < 0 || !fzOk(rate) || !fzOk(wr) || wr <= 0) return err('Enter your yearly spending, yearly savings, an expected real return and a withdrawal rate above 0.');
+    if (cur < 0) return err('Current savings cannot be negative.');
+    var target = exp / (wr / 100), r = rate / 100, y = 0, b = cur, prev = cur;
+    if (b >= target) { return { answers: [{ label: 'Financial independence number:', value: usd(target) }, { label: 'Years to get there:', value: 'You are already there' }], steps: ['Number = yearly spending ÷ withdrawal rate = ' + usd(exp) + ' ÷ ' + fmt(wr) + '% = ' + usd(target) + '.', 'Your savings of ' + usd(cur) + ' already meet it.'] }; }
+    while (b < target && y < 100) { prev = b; b = b * (1 + r) + sv; y++; }
+    if (b < target) return err('At that savings amount you do not reach the goal within 100 years. Save more or lower your spending.');
+    var frac = (target - prev) / (b - prev), yearsTo = y - 1 + frac, rateSave = sv / (sv + exp) * 100;
+    var ans = [{ label: 'Financial independence number:', value: usd(target) }, { label: 'Years to reach it:', value: fmt(Math.round(yearsTo * 10) / 10) + ' years' }, { label: 'Monthly income it supports:', value: usd(exp / 12) }, { label: 'Still to build:', value: usd(target - cur) }];
+    var steps = ['Number = yearly spending ÷ withdrawal rate = ' + usd(exp) + ' ÷ ' + fmt(wr) + '% = ' + usd(target) + '. At 4%, this is 25 times your yearly spending.', 'Each year your savings grow by ' + fmt(rate) + '% (use an after-inflation return) and you add ' + usd(sv) + '.', 'It crosses ' + usd(target) + ' in year ' + y + ', about ' + fmt(Math.round(yearsTo * 10) / 10) + ' years.', 'The 4% rule comes from historical studies of 30 year retirements. People retiring very early often use 3% to 3.5% to be safe.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function savingsRateCalc(v) {
+    var inc = v.income, sv = v.saved, rate = fzOpt(v.rate, 5);
+    if (!fzOk(inc) || inc <= 0 || !fzOk(sv) || sv < 0) return err('Enter your monthly income and the amount you save each month.');
+    if (sv > inc) return err('You cannot save more than you earn. Check the numbers.');
+    var r = sv / inc, i = rate / 100;
+    var years = r >= 1 ? 0 : (i === 0 ? 25 * (1 - r) / r : Math.log(1 + 25 * i * (1 - r) / r) / Math.log(1 + i));
+    var ans = [{ label: 'Savings rate:', value: fzPct(r * 100, 1) }, { label: 'Spending rate:', value: fzPct((1 - r) * 100, 1) }, { label: 'Saved per year:', value: usd(sv * 12) }];
+    if (r > 0) ans.push({ label: 'Years to financial independence (starting from $0):', value: fmt(Math.round(years * 10) / 10) + ' years' });
+    var steps = ['Savings rate = ' + usd(sv) + ' ÷ ' + usd(inc) + ' = ' + fzPct(r * 100, 1) + '.'];
+    if (r > 0) steps.push('Assumes you retire when savings reach 25 times your yearly spending (the 4% rule), start with nothing, and earn ' + fmt(rate) + '% above inflation.'), steps.push('Years = ln(1 + 25 × i × (1 − s) ÷ s) ÷ ln(1 + i), with s = ' + fmt(Math.round(r * 1000) / 1000) + ' and i = ' + fmt(i) + ': about ' + fmt(Math.round(years * 10) / 10) + ' years.'), steps.push('The higher your savings rate, the faster it works: you build the nest egg sooner and need a smaller one because you spend less.');
+    return { answers: ans, steps: steps };
+  }
+
+  function emergencyFundCalc(v) {
+    var ess = v.essentials, months = Number(v.months), saved = fzOpt(v.saved), mo = fzOpt(v.monthly);
+    if (!fzOk(ess) || ess <= 0 || !isFinite(months) || months <= 0) return err('Enter your monthly essential costs and the number of months you want covered.');
+    if (saved < 0 || mo < 0) return err('Amounts cannot be negative.');
+    var goal = ess * months, gap = Math.max(0, goal - saved), time = gap > 0 && mo > 0 ? Math.ceil(gap / mo) : 0, cov = saved / ess;
+    var ans = [{ label: 'Emergency fund goal:', value: usd(goal) }, { label: 'You have now:', value: usd(saved) + ' (' + fmt(Math.round(cov * 10) / 10) + ' months of expenses)' }, { label: 'Still to save:', value: usd(gap) }];
+    if (gap > 0 && mo > 0) ans.push({ label: 'Time to reach the goal:', value: fzYrMo(time) + ' at ' + usd(mo) + ' a month' });
+    if (gap === 0) ans.push({ label: 'Status:', value: 'Goal reached' });
+    var steps = ['Goal = monthly essentials × months = ' + usd(ess) + ' × ' + fmt(months) + ' = ' + usd(goal) + '.', 'Essentials are the bills you must pay if income stops: housing, utilities, food, insurance, transportation and minimum debt payments.', 'Still to save = ' + usd(goal) + ' − ' + usd(saved) + ' = ' + usd(gap) + '.'];
+    if (gap > 0 && mo > 0) steps.push('At ' + usd(mo) + ' a month, ' + usd(gap) + ' ÷ ' + usd(mo) + ' = ' + time + ' months.');
+    steps.push('Three months is a common minimum. Six or more suits single-income households, self-employed people and anyone with unstable work.');
+    return { answers: ans, steps: steps };
+  }
+
+  function netWorthCalc(v) {
+    var A = [v.cash, v.invest, v.retire, v.home, v.vehicles, v.otherA].map(function (x) { return fzOpt(x); }), L = [v.mortgage, v.carLoans, v.student, v.cards, v.otherL].map(function (x) { return fzOpt(x); });
+    var i, bad = false; A.concat(L).forEach(function (x) { if (x < 0) bad = true; }); if (bad) return err('Enter amounts as positive numbers. Debts go in the liabilities boxes.');
+    var ta = A.reduce(function (s, x) { return s + x; }, 0), tl = L.reduce(function (s, x) { return s + x; }, 0), nw = ta - tl;
+    if (ta === 0 && tl === 0) return err('Enter at least one asset or debt.');
+    var liquid = A[0] + A[1], ans = [{ label: 'Net worth:', value: (nw < 0 ? '−' : '') + usd(Math.abs(nw)) }, { label: 'Total assets:', value: usd(ta) }, { label: 'Total debts:', value: usd(tl) }, { label: 'Debt as share of assets:', value: ta > 0 ? fzPct(tl / ta * 100, 1) : 'n/a' }, { label: 'Cash and investments (not retirement):', value: usd(liquid) }, { label: 'Net worth without home equity:', value: ((nw - (A[3] - L[0])) < 0 ? '−' : '') + usd(Math.abs(nw - (A[3] - L[0]))) }];
+    var steps = ['Assets = cash ' + usd(A[0]) + ' + investments ' + usd(A[1]) + ' + retirement ' + usd(A[2]) + ' + home ' + usd(A[3]) + ' + vehicles ' + usd(A[4]) + ' + other ' + usd(A[5]) + ' = ' + usd(ta) + '.', 'Debts = mortgage ' + usd(L[0]) + ' + car loans ' + usd(L[1]) + ' + student loans ' + usd(L[2]) + ' + credit cards ' + usd(L[3]) + ' + other ' + usd(L[4]) + ' = ' + usd(tl) + '.', 'Net worth = assets − debts = ' + usd(ta) + ' − ' + usd(tl) + ' = ' + (nw < 0 ? '−' : '') + usd(Math.abs(nw)) + '.', 'Use what things would sell for, not what you paid. A negative net worth is common early in life, especially with student loans, and shrinks as you pay down debt and invest.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function dividendCalc(v) {
+    var inv = v.invest, y = v.yield, dg = fzOpt(v.divGrowth), pg = fzOpt(v.priceGrowth), yrs = v.years, drip = v.drip === 'yes';
+    if (!fzOk(inv) || inv <= 0 || !fzOk(y) || y < 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the amount invested, the dividend yield and the number of years.');
+    var shares = inv, price = 1, dps = y / 100, tot = 0, y1 = shares * dps;
+    for (var i = 0; i < yrs; i++) {
+      var d = shares * dps; tot += d; var np = price * (1 + pg / 100);
+      if (drip) shares += d / np; price = np; dps *= 1 + dg / 100;
+    }
+    var val = shares * price, noDrip = inv * Math.pow(1 + pg / 100, yrs), income = shares * dps;
+    var ans = [{ label: 'Dividends in year 1:', value: usd(y1) + ' (' + usd(y1 / 12) + ' a month)' }, { label: 'Dividends paid over ' + fmt(yrs) + ' years:', value: usd(tot) }, { label: 'Investment value at the end:', value: usd(val) }, { label: 'Yearly dividend income in year ' + (Math.floor(yrs) + 1) + ':', value: usd(income) }];
+    if (drip) ans.push({ label: 'Extra value from reinvesting dividends:', value: usd(val - noDrip) });
+    var steps = ['Year 1 dividends = ' + usd(inv) + ' × ' + fmt(y) + '% = ' + usd(y1) + '.', 'Each year the share price grows ' + fmt(pg) + '% and the dividend per share grows ' + fmt(dg) + '%.', drip ? 'Dividends are used to buy more shares each year (reinvested), which raises later dividends.' : 'Dividends are taken as cash and not reinvested.', 'After ' + fmt(yrs) + ' years you have collected ' + usd(tot) + ' in dividends and the holdings are worth ' + usd(val) + '. Past dividends are not guaranteed, and companies can cut them.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function stockProfitCalc(v) {
+    var sh = v.shares, buy = v.buy, sell = v.sell, fb = fzOpt(v.feeBuy), fs = fzOpt(v.feeSell);
+    if (!fzOk(sh) || sh <= 0 || !fzOk(buy) || buy <= 0 || !fzOk(sell) || sell < 0) return err('Enter the number of shares, the buy price and the sell price.');
+    if (fb < 0 || fs < 0) return err('Fees cannot be negative.');
+    var cost = sh * buy + fb, proceeds = sh * sell - fs, pl = proceeds - cost, pc = pl / cost * 100, be = (cost + fs) / sh;
+    var ans = [{ label: pl >= 0 ? 'Profit:' : 'Loss:', value: usd(Math.abs(pl)) }, { label: 'Return on investment:', value: fzPct(pc, 2) }, { label: 'Total cost:', value: usd(cost) }, { label: 'Total proceeds:', value: usd(proceeds) }, { label: 'Break-even sell price:', value: usd(be) + ' per share' }];
+    var steps = ['Cost = shares × buy price + buy fee = ' + fmt(sh) + ' × ' + usd(buy) + ' + ' + usd(fb) + ' = ' + usd(cost) + '.', 'Proceeds = shares × sell price − sell fee = ' + fmt(sh) + ' × ' + usd(sell) + ' − ' + usd(fs) + ' = ' + usd(proceeds) + '.', 'Profit = ' + usd(proceeds) + ' − ' + usd(cost) + ' = ' + usd(pl) + '. Return = profit ÷ cost = ' + fzPct(pc, 2) + '.', 'Break-even price = (cost + sell fee) ÷ shares = ' + usd(be) + '. Taxes on gains are not included.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function stockAverageCalc(v) {
+    var lines = fzParseLines(v.buys), cp = v.current, sh = 0, cost = 0, i;
+    if (!lines.length) return err('Enter each purchase on its own line: shares, price.');
+    for (i = 0; i < lines.length; i++) {
+      var p = lines[i].split(','); if (p.length < 2) return err('Line ' + (i + 1) + ' needs two numbers separated by a comma: shares, price.');
+      var s = fzNum(p[0]), pr = fzNum(p[1]);
+      if (!fzOk(s) || s <= 0 || !fzOk(pr) || pr < 0) return err('Line ' + (i + 1) + ': enter shares above 0 and a price of 0 or more.');
+      sh += s; cost += s * pr;
+    }
+    var avg = cost / sh, ans = [{ label: 'Average cost per share:', value: usd(avg) }, { label: 'Total shares:', value: fmt(sh) }, { label: 'Total invested:', value: usd(cost) }];
+    var steps = ['Total shares = ' + fmt(sh) + '. Total invested = sum of shares × price for each purchase = ' + usd(cost) + '.', 'Average cost = total invested ÷ total shares = ' + usd(cost) + ' ÷ ' + fmt(sh) + ' = ' + usd(avg) + '.'];
+    if (isNum(cp) && cp >= 0) { var val = sh * cp, pl = val - cost; ans.push({ label: 'Value at ' + usd(cp) + ':', value: usd(val) }); ans.push({ label: pl >= 0 ? 'Gain:' : 'Loss:', value: usd(Math.abs(pl)) + ' (' + fzPct(pl / cost * 100, 2) + ')' }); steps.push('At the current price of ' + usd(cp) + ', your shares are worth ' + usd(val) + ', a ' + (pl >= 0 ? 'gain' : 'loss') + ' of ' + usd(Math.abs(pl)) + '.'); }
+    steps.push('Buying more at a lower price pulls your average cost down, and buying at a higher price pulls it up.');
+    return { answers: ans, steps: steps };
+  }
+
+  function bondYieldCalc(v) {
+    var face = v.face, cr = v.coupon, price = v.price, yrs = v.years, f = Number(v.freq) || 2;
+    if (!fzOk(face) || face <= 0 || !fzOk(cr) || cr < 0 || !fzOk(price) || price <= 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the face value, coupon rate, current price and years to maturity.');
+    var cpn = face * cr / 100, cy = cpn / price * 100, n = Math.round(yrs * f), c = cpn / f, lo = -0.99, hi = 5;
+    function pv(r) { var s = 0; for (var k = 1; k <= n; k++) s += c / Math.pow(1 + r, k); return s + face / Math.pow(1 + r, n); }
+    for (var i = 0; i < 200; i++) { var mid = (lo + hi) / 2; if (pv(mid) > price) lo = mid; else hi = mid; }
+    var ytm = ((lo + hi) / 2) * f * 100, approx = (cpn + (face - price) / yrs) / ((face + price) / 2) * 100;
+    var ans = [{ label: 'Yield to maturity (YTM):', value: fzPct(ytm, 3) }, { label: 'Current yield:', value: fzPct(cy, 3) }, { label: 'Annual coupon payment:', value: usd(cpn) }, { label: 'Approximate YTM (shortcut):', value: fzPct(approx, 3) }, { label: price < face ? 'Trading at a discount of:' : (price > face ? 'Trading at a premium of:' : 'Trading at:'), value: price === face ? 'par' : fzPct(Math.abs(price - face) / face * 100, 2) }];
+    var steps = ['Coupon = ' + usd(face) + ' × ' + fmt(cr) + '% = ' + usd(cpn) + ' a year. Current yield = ' + usd(cpn) + ' ÷ ' + usd(price) + ' = ' + fzPct(cy, 3) + '.', 'YTM is the rate that makes the present value of all coupons plus the face value equal to the price of ' + usd(price) + '. There are ' + n + ' payments of ' + usd(c) + '.', 'Trying rates until the present value matches gives ' + fzPct(ytm, 3) + ' a year.', 'Shortcut estimate = (coupon + (face − price) ÷ years) ÷ ((face + price) ÷ 2) = ' + fzPct(approx, 3) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function fzFlows(txt) {
+    var parts = String(txt || '').split(/[\s,;]+/).filter(function (x) { return x.length; }), out = [];
+    for (var i = 0; i < parts.length; i++) { var n = fzNum(parts[i]); if (!isFinite(n)) return null; out.push(n); }
+    return out;
+  }
+  function irrCalc(v) {
+    var fl = fzFlows(v.flows);
+    if (!fl || fl.length < 2) return err('Enter at least two cash flows separated by commas or spaces. Use a negative number for money you put in.');
+    if (fl.length > 60) return err('Please use 60 cash flows or fewer.');
+    var hasNeg = fl.some(function (x) { return x < 0; }), hasPos = fl.some(function (x) { return x > 0; });
+    if (!hasNeg || !hasPos) return err('You need at least one negative cash flow (money out) and one positive one (money in).');
+    function npv(r) { var s = 0; for (var k = 0; k < fl.length; k++) s += fl[k] / Math.pow(1 + r, k); return s; }
+    var lo = -0.9999, hi = 10, flo = npv(lo), fhi = npv(hi);
+    if (flo * fhi > 0) { hi = 1000; fhi = npv(hi); if (flo * fhi > 0) return err('No single rate of return fits these cash flows.'); }
+    for (var i = 0; i < 300; i++) { var mid = (lo + hi) / 2, fm = npv(mid); if ((fm > 0) === (flo > 0)) { lo = mid; flo = fm; } else hi = mid; }
+    var irr = (lo + hi) / 2 * 100, net = fl.reduce(function (s, x) { return s + x; }, 0), out = fl.filter(function (x) { return x < 0; }).reduce(function (s, x) { return s + x; }, 0);
+    var ans = [{ label: 'IRR per period:', value: fzPct(irr, 3) }, { label: 'Net cash flow (no discounting):', value: usd(net) }, { label: 'Number of periods:', value: String(fl.length - 1) }, { label: 'Money out:', value: usd(-out) }];
+    var steps = ['Cash flows: ' + fl.map(function (x) { return usd(x); }).join(', ') + ' (period 0 to ' + (fl.length - 1) + ').', 'IRR is the rate r that makes NPV = 0, where NPV = Σ cash flow ÷ (1 + r)^period.', 'The calculator tries rates until the NPV is zero, and finds ' + fzPct(irr, 3) + ' per period.', 'If the periods are years, that is the annual return. If they are months, convert with (1 + r)^12 − 1 = ' + fzPct((Math.pow(1 + irr / 100, 12) - 1) * 100, 2) + ' a year.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function paybackCalc(v) {
+    var inv = v.invest, cf = v.cash, g = fzOpt(v.growth), dr = fzOpt(v.discount);
+    if (!fzOk(inv) || inv <= 0 || !fzOk(cf) || cf <= 0) return err('Enter the up-front cost and the first-year cash inflow, both above 0.');
+    var cum = 0, dcum = 0, y = 0, pay = null, dpay = null, c = cf;
+    while (y < 100 && (pay === null || (dr > 0 && dpay === null))) {
+      var prev = cum, dprev = dcum; cum += c; dcum += c / Math.pow(1 + dr / 100, y + 1); y++;
+      if (pay === null && cum >= inv) pay = y - 1 + (inv - prev) / c;
+      if (dpay === null && dcum >= inv) dpay = y - 1 + (inv - dprev) / (c / Math.pow(1 + dr / 100, y));
+      c *= 1 + g / 100;
+    }
+    if (pay === null) return err('The investment is not paid back within 100 years at those cash flows.');
+    var ans = [{ label: 'Payback period:', value: fmt(Math.round(pay * 100) / 100) + ' years (' + fzYrMo(Math.round(pay * 12)) + ')' }];
+    if (dr > 0) ans.push({ label: 'Discounted payback:', value: dpay === null ? 'More than 100 years' : fmt(Math.round(dpay * 100) / 100) + ' years' });
+    ans.push({ label: 'Simple return per year:', value: fzPct(cf / inv * 100, 2) + ' of cost in year 1' });
+    var steps = ['Add up the cash inflows year by year until they reach ' + usd(inv) + '. Year 1 brings ' + usd(cf) + ', growing ' + fmt(g) + '% a year.', 'The total passes the cost during year ' + Math.ceil(pay) + ', at about ' + fmt(Math.round(pay * 100) / 100) + ' years.'];
+    if (dr > 0) steps.push('Discounted payback shrinks each year\'s cash by ' + fmt(dr) + '% a year first, so it takes longer: ' + (dpay === null ? 'over 100 years' : fmt(Math.round(dpay * 100) / 100) + ' years') + '.');
+    steps.push('Payback tells you how fast you get your money back. It ignores what happens after that, so compare it with NPV or IRR for long projects.');
+    return { answers: ans, steps: steps };
+  }
+
+  function realRateCalc(v) {
+    var nom = v.nominal, inf = v.inflation, tax = fzOpt(v.tax);
+    if (!fzOk(nom) || !fzOk(inf)) return err('Enter the nominal return and the inflation rate.');
+    if (tax < 0 || tax >= 100) return err('Tax rate must be between 0 and 99.');
+    var after = nom * (1 - tax / 100), real = ((1 + nom / 100) / (1 + inf / 100) - 1) * 100, realAT = ((1 + after / 100) / (1 + inf / 100) - 1) * 100, grow = 10000 * Math.pow(1 + real / 100, 10);
+    var ans = [{ label: 'Real rate of return:', value: fzPct(real, 3) }, { label: 'Quick estimate (nominal − inflation):', value: fzPct(nom - inf, 3) }];
+    if (tax > 0) ans.push({ label: 'Real return after ' + fmt(tax) + '% tax:', value: fzPct(realAT, 3) });
+    ans.push({ label: '$10,000 grows in buying power to:', value: usd(grow) + ' in 10 years' });
+    var steps = ['Real rate = (1 + nominal) ÷ (1 + inflation) − 1 = (1 + ' + fmt(nom / 100) + ') ÷ (1 + ' + fmt(inf / 100) + ') − 1 = ' + fzPct(real, 3) + '. This is the Fisher equation.', 'The shortcut nominal − inflation = ' + fzPct(nom - inf, 3) + ' is close when rates are small.'];
+    if (tax > 0) steps.push('Tax first: ' + fmt(nom) + '% × (1 − ' + fmt(tax) + '%) = ' + fzPct(after, 3) + ', then adjust for inflation to get ' + fzPct(realAT, 3) + '.');
+    steps.push('A real return of ' + fzPct(real, 2) + ' means $10,000 of buying power becomes ' + usd(grow) + ' in 10 years, measured in today\'s dollars.');
+    return { answers: ans, steps: steps };
+  }
+
+  function lumpVsAnnuityCalc(v) {
+    var lump = v.lump, pay = v.payment, yrs = v.years, rate = v.rate, begin = v.timing === 'begin';
+    if (!fzOk(lump) || lump <= 0 || !fzOk(pay) || pay <= 0 || !fzOk(yrs) || yrs <= 0 || !fzOk(rate) || rate < 0) return err('Enter the lump sum, the yearly payment, the number of years and the return you could earn.');
+    var n = Math.round(yrs), r = rate / 100;
+    function pvAt(rr) { var s = 0; for (var k = 1; k <= n; k++) s += pay / Math.pow(1 + rr, begin ? k - 1 : k); return s; }
+    var pv = pvAt(r), nominal = pay * n, diff = pv - lump;
+    var lo = 0, hi = 5; for (var i = 0; i < 200; i++) { var mid = (lo + hi) / 2; if (pvAt(mid) > lump) lo = mid; else hi = mid; }
+    var be = (lo + hi) / 2 * 100, impossible = pvAt(0) < lump;
+    var ans = [{ label: 'Worth today of the payments:', value: usd(pv) }, { label: 'Lump sum:', value: usd(lump) }, { label: 'Better choice at ' + fmt(rate) + '% return:', value: diff > 0 ? 'Annuity payments (by ' + usd(diff) + ' today)' : (diff < 0 ? 'Lump sum (by ' + usd(-diff) + ' today)' : 'Equal') }, { label: 'Total of all payments:', value: usd(nominal) }, { label: 'Break-even return:', value: impossible ? 'None. Payments total less than the lump sum.' : fzPct(be, 3) }];
+    var steps = ['Value each payment in today\'s dollars: payment ÷ (1 + ' + fmt(rate) + '%)^year, and add them up. ' + n + ' payments of ' + usd(pay) + ' are worth ' + usd(pv) + ' today' + (begin ? ' (paid at the start of each year)' : ' (paid at the end of each year)') + '.', 'Compare with the lump sum of ' + usd(lump) + ': difference = ' + usd(diff) + '.', impossible ? 'Even with no growth, the payments add up to less than the lump sum, so the lump sum wins on any return.' : 'At a return of about ' + fzPct(be, 3) + ' the two choices are worth the same. If you can reliably earn more than that, take the lump sum. If you can earn less, the payments win.', 'Also think about taxes, how long you expect to live, inflation (fixed payments lose buying power) and whether you can handle a large sum.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function collegeCalc(v) {
+    var age = v.age, start = v.startAge, cost = v.cost, infl = v.inflation, yrsC = v.years, saved = fzOpt(v.saved), rate = v.rate;
+    if (!fzOk(age) || age < 0 || !fzOk(start) || start <= age || !fzOk(cost) || cost <= 0 || !fzOk(infl) || !fzOk(yrsC) || yrsC <= 0 || !fzOk(rate)) return err('Enter the child\'s age, the age they start college (older than now), yearly cost today, inflation, years of college and an expected return.');
+    if (saved < 0) return err('Savings cannot be negative.');
+    var yrs = start - age, total = 0, need = 0, k;
+    for (k = 0; k < yrsC; k++) { var c = cost * Math.pow(1 + infl / 100, yrs + k); total += c; need += c / Math.pow(1 + rate / 100, k); }
+    var have = saved * Math.pow(1 + rate / 100, yrs), gap = need - have, a = fzFV(0, 1, rate, yrs, 12), mo = gap > 0 ? gap / a : 0;
+    var ans = [{ label: 'Save each month:', value: usd(mo) }, { label: 'Total college cost (future dollars):', value: usd(total) }, { label: 'Yearly cost in the first year of college:', value: usd(cost * Math.pow(1 + infl / 100, yrs)) }, { label: 'Fund needed on day one of college:', value: usd(need) }, { label: 'Your savings by then:', value: usd(have) }];
+    var steps = ['Years until college: ' + yrs + '. The first year costs ' + usd(cost) + ' × (1 + ' + fmt(infl) + '%)^' + yrs + ' = ' + usd(cost * Math.pow(1 + infl / 100, yrs)) + ', and each later year costs more.', 'All ' + yrsC + ' years total ' + usd(total) + '. Because money left in the account keeps growing at ' + fmt(rate) + '%, you need ' + usd(need) + ' on the first day.', 'Your current savings grow to ' + usd(have) + '. The gap is ' + usd(Math.max(gap, 0)) + '.', gap > 0 ? 'Monthly deposit = ' + usd(gap) + ' ÷ ' + fmt(Math.round(a * 1000) / 1000) + ' = ' + usd(mo) + '.' : 'Your savings already cover the projected cost.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function latteCalc(v) {
+    var c = v.cost, per = v.perWeek, yrs = v.years, rate = fzOpt(v.rate);
+    if (!fzOk(c) || c <= 0 || !fzOk(per) || per <= 0 || per > 100 || !fzOk(yrs) || yrs <= 0) return err('Enter what each purchase costs, how many times a week you buy it, and the number of years.');
+    var yr = c * per * 52, mo = yr / 12, fv = fzFV(0, mo, rate, yrs, 12), spent = yr * yrs;
+    var ans = [{ label: 'Spent per year:', value: usd(yr) }, { label: 'Spent per month:', value: usd(mo) }, { label: 'Spent over ' + fmt(yrs) + ' years:', value: usd(spent) }, { label: 'If invested at ' + fmt(rate) + '% instead:', value: usd(fv) }, { label: 'Growth you would earn:', value: usd(fv - spent) }];
+    var steps = ['Per year = ' + usd(c) + ' × ' + fmt(per) + ' times a week × 52 weeks = ' + usd(yr) + '. That is ' + usd(mo) + ' a month.', 'Over ' + fmt(yrs) + ' years you spend ' + usd(spent) + '.', 'Invest the same ' + usd(mo) + ' each month at ' + fmt(rate) + '% a year and it grows to ' + usd(fv) + '.', 'This is not a rule that you must give up small pleasures. It shows what a small habit costs over time so you can decide if it is worth it.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function subscriptionCalc(v) {
+    var lines = fzParseLines(v.subs), rate = fzOpt(v.rate), items = [], i;
+    if (!lines.length) return err('Enter each subscription on its own line: name, monthly cost.');
+    for (i = 0; i < lines.length; i++) {
+      var p = lines[i].split(','); if (p.length < 2) return err('Line ' + (i + 1) + ' needs a name and a monthly cost separated by a comma.');
+      var amt = fzNum(p[p.length - 1]); if (!fzOk(amt) || amt < 0) return err('Line ' + (i + 1) + ': enter the monthly cost as a number.');
+      items.push({ name: p.slice(0, -1).join(',').trim() || ('Item ' + (i + 1)), amt: amt });
+    }
+    var mo = items.reduce(function (s, x) { return s + x.amt; }, 0), top = items.slice().sort(function (a, b) { return b.amt - a.amt; })[0], fv10 = fzFV(0, mo, rate, 10, 12);
+    var ans = [{ label: 'Total per month:', value: usd(mo) }, { label: 'Total per year:', value: usd(mo * 12) }, { label: 'Over 5 years:', value: usd(mo * 60) }, { label: 'Over 10 years:', value: usd(mo * 120) }, { label: 'Largest subscription:', value: top.name + ' (' + usd(top.amt) + ' a month, ' + usd(top.amt * 12) + ' a year)' }];
+    if (rate > 0) ans.push({ label: 'If invested for 10 years at ' + fmt(rate) + '%:', value: usd(fv10) });
+    var steps = [items.length + ' subscriptions add up to ' + usd(mo) + ' a month: ' + items.map(function (x) { return x.name + ' ' + usd(x.amt); }).join(', ') + '.', 'Per year = ' + usd(mo) + ' × 12 = ' + usd(mo * 12) + '. Over 10 years that is ' + usd(mo * 120) + '.', 'Annual plans billed once a year: divide the price by 12 to get the monthly cost to enter here.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function investFeeCalc(v) {
+    var bal = fzOpt(v.balance), mo = fzOpt(v.monthly), rate = v.rate, fa = v.feeA, fb = v.feeB, yrs = v.years;
+    if (!fzOk(rate) || !fzOk(fa) || fa < 0 || !fzOk(fb) || fb < 0 || !fzOk(yrs) || yrs <= 0) return err('Enter the expected return, two fee percentages and the number of years.');
+    if (bal < 0 || mo < 0 || (bal === 0 && mo === 0)) return err('Enter a starting balance, a monthly contribution, or both.');
+    var A = fzFV(bal, mo, rate - fa, yrs, 12), B = fzFV(bal, mo, rate - fb, yrs, 12), none = fzFV(bal, mo, rate, yrs, 12), diff = Math.abs(A - B);
+    var ans = [{ label: 'With ' + fmt(fa) + '% fees:', value: usd(A) }, { label: 'With ' + fmt(fb) + '% fees:', value: usd(B) }, { label: 'Difference:', value: usd(diff) + ' (' + fzPct(diff / Math.max(A, B) * 100, 1) + ' of the larger balance)' }, { label: 'With no fees at all:', value: usd(none) }, { label: 'Lost to ' + fmt(Math.max(fa, fb)) + '% fees:', value: usd(none - Math.min(A, B)) }];
+    var steps = ['Fees come out of your return every year, so the growth rate is the return minus the fee: ' + fmt(rate) + '% − ' + fmt(fa) + '% = ' + fmt(Math.round((rate - fa) * 1000) / 1000) + '% and ' + fmt(rate) + '% − ' + fmt(fb) + '% = ' + fmt(Math.round((rate - fb) * 1000) / 1000) + '%.', 'Growing ' + usd(bal) + ' plus ' + usd(mo) + ' a month for ' + fmt(yrs) + ' years gives ' + usd(A) + ' and ' + usd(B) + '.', 'The gap of ' + usd(diff) + ' comes from the fee difference of ' + fmt(Math.round(Math.abs(fa - fb) * 1000) / 1000) + ' percentage points, compounding for ' + fmt(yrs) + ' years.', 'Funds list an expense ratio. Advisors may add their own fee on top, so add them together.'];
+    return { answers: ans, steps: steps };
+  }
+
+  /* ================= Batch 3: income, tax, everyday money, business ================= */
+  var FZ_FED = {
+    single: { b: [[0, 0.10], [12400, 0.12], [50400, 0.22], [105700, 0.24], [201775, 0.32], [256225, 0.35], [640600, 0.37]], sd: 16100, med: 200000, ltcg: [49450, 545500], name: 'single' },
+    mfj: { b: [[0, 0.10], [24800, 0.12], [100800, 0.22], [211400, 0.24], [403550, 0.32], [512450, 0.35], [768700, 0.37]], sd: 32200, med: 250000, ltcg: [98900, 613700], name: 'married filing jointly' }
+  };
+  var FZ_SSBASE = 184500;
+  function fzFedTax(taxable, st) {
+    var cfg = FZ_FED[st] || FZ_FED.single, b = cfg.b, tax = 0, rows = [], top = 0.10, next = null, i;
+    for (i = 0; i < b.length; i++) {
+      var lo = b[i][0], hi = i + 1 < b.length ? b[i + 1][0] : Infinity;
+      if (taxable > lo) { var amt = Math.min(taxable, hi) - lo; tax += amt * b[i][1]; rows.push({ rate: b[i][1], amt: amt, tax: amt * b[i][1] }); top = b[i][1]; next = hi === Infinity ? null : hi; }
+    }
+    return { tax: tax, rows: rows, marginal: top, next: next };
+  }
+
+  function paycheckCalc(v) {
+    var pay = v.pay, type = v.type, hrs = fzOpt(v.hours, 40), freq = Number(v.freq), st = v.status, pre = fzOpt(v.pretax), health = fzOpt(v.health), sp = fzOpt(v.state);
+    if (!fzOk(pay) || pay <= 0 || !isFinite(freq) || freq <= 0) return err('Enter your pay and choose how often you are paid.');
+    if (type === 'hourly' && (!fzOk(hrs) || hrs <= 0 || hrs > 100)) return err('Enter the hours you work each week (1 to 100).');
+    if (pre < 0 || pre > 100 || health < 0 || sp < 0 || sp > 30) return err('Check the deduction and tax percentages.');
+    var cfg = FZ_FED[st] || FZ_FED.single, gross = type === 'hourly' ? pay * hrs * 52 : pay, k401 = gross * pre / 100, hAnn = health * freq;
+    var taxable = Math.max(0, gross - k401 - hAnn - cfg.sd), fed = fzFedTax(taxable, st).tax, fw = Math.max(0, gross - hAnn);
+    var ss = 0.062 * Math.min(fw, FZ_SSBASE), med = 0.0145 * fw + 0.009 * Math.max(0, fw - cfg.med), state = sp / 100 * Math.max(0, gross - k401 - hAnn);
+    var net = gross - k401 - hAnn - fed - ss - med - state, tax = fed + ss + med + state;
+    var ans = [{ label: 'Take-home pay per paycheck:', value: usd(net / freq) }, { label: 'Take-home pay per year:', value: usd(net) }, { label: 'Gross pay per paycheck:', value: usd(gross / freq) }, { label: 'Federal income tax per paycheck:', value: usd(fed / freq) }, { label: 'Social Security + Medicare per paycheck:', value: usd((ss + med) / freq) }, { label: 'State tax per paycheck:', value: usd(state / freq) }, { label: 'Retirement + health per paycheck:', value: usd((k401 + hAnn) / freq) }, { label: 'Total tax as share of gross:', value: fzPct(tax / gross * 100, 1) }];
+    var steps = ['Gross yearly pay = ' + usd(gross) + (type === 'hourly' ? ' (' + usd(pay) + ' × ' + fmt(hrs) + ' hours × 52 weeks)' : '') + '.', 'Pre-tax deductions: retirement ' + usd(k401) + ' and health ' + usd(hAnn) + ' a year.', 'Federal taxable income = gross − pre-tax deductions − standard deduction (' + usd(cfg.sd) + ') = ' + usd(taxable) + '. Using the 2026 ' + cfg.name + ' brackets, federal tax = ' + usd(fed) + '.', 'Social Security = 6.2% of pay up to ' + usd(FZ_SSBASE) + ' = ' + usd(ss) + '. Medicare = 1.45% = ' + usd(med) + '. Retirement contributions are still subject to these taxes.', 'State tax at ' + fmt(sp) + '% = ' + usd(state) + '.', 'Take-home = gross − deductions − taxes = ' + usd(net) + ' a year, or ' + usd(net / freq) + ' per paycheck. Your employer\'s withholding may differ a little because of your W-4 and credits.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function salaryFromAnnual(v) {
+    var s = v.salary, hrs = v.hours, wks = v.weeks;
+    if (!fzOk(s) || s <= 0 || !fzOk(hrs) || hrs <= 0 || hrs > 100 || !fzOk(wks) || wks <= 0 || wks > 52) return err('Enter a yearly salary, hours per week (1 to 100) and paid weeks per year (1 to 52).');
+    var h = s / (hrs * wks);
+    var ans = [{ label: 'Hourly pay:', value: usd(h) }, { label: 'Monthly:', value: usd(s / 12) }, { label: 'Semi-monthly (24 paychecks):', value: usd(s / 24) }, { label: 'Biweekly (26 paychecks):', value: usd(s / 26) }, { label: 'Weekly:', value: usd(s / 52) }, { label: 'Daily (5-day week):', value: usd(s / 52 / 5) }];
+    var steps = ['Hours worked in a year = ' + fmt(hrs) + ' × ' + fmt(wks) + ' = ' + fmt(hrs * wks) + '.', 'Hourly = yearly ÷ hours = ' + usd(s) + ' ÷ ' + fmt(hrs * wks) + ' = ' + usd(h) + '.', 'Monthly = yearly ÷ 12 = ' + usd(s / 12) + '. Biweekly = yearly ÷ 26 = ' + usd(s / 26) + '. Weekly = yearly ÷ 52 = ' + usd(s / 52) + '.', 'All amounts are before tax.'];
+    return { answers: ans, steps: steps };
+  }
+  function salaryFromHourly(v) {
+    var h = v.hourly, hrs = v.hours, wks = v.weeks;
+    if (!fzOk(h) || h <= 0 || !fzOk(hrs) || hrs <= 0 || hrs > 100 || !fzOk(wks) || wks <= 0 || wks > 52) return err('Enter an hourly rate, hours per week (1 to 100) and paid weeks per year (1 to 52).');
+    var annual = h * hrs * wks;
+    var ans = [{ label: 'Yearly salary:', value: usd(annual) }, { label: 'Monthly:', value: usd(annual / 12) }, { label: 'Semi-monthly (24 paychecks):', value: usd(annual / 24) }, { label: 'Biweekly (26 paychecks):', value: usd(annual / 26) }, { label: 'Weekly:', value: usd(h * hrs) }, { label: 'Daily (5-day week):', value: usd(h * hrs / 5) }];
+    var steps = ['Yearly = hourly × hours per week × weeks = ' + usd(h) + ' × ' + fmt(hrs) + ' × ' + fmt(wks) + ' = ' + usd(annual) + '.', 'Monthly = yearly ÷ 12 = ' + usd(annual / 12) + '. Biweekly = yearly ÷ 26 = ' + usd(annual / 26) + '.', 'Weekly = ' + usd(h) + ' × ' + fmt(hrs) + ' = ' + usd(h * hrs) + '. All amounts are before tax.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function overtimeCalc(v) {
+    var rate = v.rate, reg = v.regular, ot = v.overtime, m = Number(v.mult) || 1.5;
+    if (!fzOk(rate) || rate <= 0 || !fzOk(reg) || reg < 0 || !fzOk(ot) || ot < 0) return err('Enter the hourly rate, regular hours and overtime hours.');
+    var otr = rate * m, regPay = rate * reg, otPay = otr * ot, tot = regPay + otPay, hrs = reg + ot;
+    var ans = [{ label: 'Total pay for the week:', value: usd(tot) }, { label: 'Overtime rate:', value: usd(otr) + ' an hour' }, { label: 'Regular pay:', value: usd(regPay) }, { label: 'Overtime pay:', value: usd(otPay) }, { label: 'Average hourly pay:', value: hrs > 0 ? usd(tot / hrs) : '$0.00' }, { label: 'Same week for a year:', value: usd(tot * 52) }];
+    var steps = ['Overtime rate = ' + usd(rate) + ' × ' + fmt(m) + ' = ' + usd(otr) + '.', 'Regular pay = ' + fmt(reg) + ' × ' + usd(rate) + ' = ' + usd(regPay) + '. Overtime pay = ' + fmt(ot) + ' × ' + usd(otr) + ' = ' + usd(otPay) + '.', 'Total = ' + usd(regPay) + ' + ' + usd(otPay) + ' = ' + usd(tot) + ' before tax.', 'Under the federal Fair Labor Standards Act, most hourly workers must get 1.5 times their regular rate for hours over 40 in a workweek. Some states add daily overtime or double time.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function fzRaiseAns(cur, nw) {
+    return [{ label: 'New salary:', value: usd(nw) }, { label: 'Increase per year:', value: usd(nw - cur) }, { label: 'Increase per month:', value: usd((nw - cur) / 12) }, { label: 'Increase per biweekly check:', value: usd((nw - cur) / 26) }, { label: 'New hourly equivalent (2,080 hours):', value: usd(nw / 2080) }];
+  }
+  function raiseFromPct(v) {
+    var cur = v.current, p = v.pct;
+    if (!fzOk(cur) || cur <= 0 || !fzOk(p)) return err('Enter your current yearly pay and the raise percent.');
+    var nw = cur * (1 + p / 100), ans = fzRaiseAns(cur, nw);
+    var steps = ['New pay = current × (1 + raise ÷ 100) = ' + usd(cur) + ' × ' + fmt(1 + p / 100) + ' = ' + usd(nw) + '.', 'Increase = ' + usd(nw) + ' − ' + usd(cur) + ' = ' + usd(nw - cur) + ' a year.', 'Hourly equivalent = ' + usd(nw) + ' ÷ 2,080 = ' + usd(nw / 2080) + ' (40 hours × 52 weeks).', 'These are before-tax amounts. Take-home pay rises by less because part of the raise is taxed.'];
+    return { answers: ans, steps: steps };
+  }
+  function raiseFromNew(v) {
+    var cur = v.current, nw = v.newpay;
+    if (!fzOk(cur) || cur <= 0 || !fzOk(nw) || nw <= 0) return err('Enter your current pay and the new pay, both above 0.');
+    var p = (nw - cur) / cur * 100, ans = [{ label: 'Raise percent:', value: fzPct(p, 2) }].concat(fzRaiseAns(cur, nw).slice(1));
+    var steps = ['Raise percent = (new − current) ÷ current × 100 = (' + usd(nw) + ' − ' + usd(cur) + ') ÷ ' + usd(cur) + ' × 100 = ' + fzPct(p, 2) + '.', 'Increase = ' + usd(nw - cur) + ' a year, or ' + usd((nw - cur) / 12) + ' a month.', 'A raise that is smaller than inflation is a cut in buying power. Compare the percent with the current inflation rate.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function bonusTaxCalc(v) {
+    var b = v.bonus, fed = fzOpt(v.fed, 22), st = fzOpt(v.state), fica = v.fica !== 'no';
+    if (!fzOk(b) || b <= 0) return err('Enter the bonus amount.');
+    if (fed < 0 || fed > 50 || st < 0 || st > 30) return err('Check the tax percentages.');
+    var f = b * fed / 100, fc = fica ? b * 0.0765 : 0, s = b * st / 100, tot = f + fc + s, net = b - tot;
+    var ans = [{ label: 'Bonus you take home:', value: usd(net) }, { label: 'Federal withholding (' + fmt(fed) + '%):', value: usd(f) }, { label: 'Social Security + Medicare (7.65%):', value: usd(fc) }, { label: 'State tax (' + fmt(st) + '%):', value: usd(s) }, { label: 'Total withheld:', value: usd(tot) + ' (' + fzPct(tot / b * 100, 1) + ')' }];
+    var steps = ['Employers usually withhold federal income tax on bonuses at a flat supplemental rate of 22% (37% on the part of supplemental pay over $1 million in a year).', 'Federal = ' + usd(b) + ' × ' + fmt(fed) + '% = ' + usd(f) + '.', fica ? 'Social Security (6.2%) and Medicare (1.45%) = ' + usd(b) + ' × 7.65% = ' + usd(fc) + '. Social Security stops once your pay for the year passes ' + usd(FZ_SSBASE) + '.' : 'FICA is turned off in this estimate.', 'State = ' + usd(b) + ' × ' + fmt(st) + '% = ' + usd(s) + '.', 'Take-home = ' + usd(b) + ' − ' + usd(tot) + ' = ' + usd(net) + '. Withholding is not your final tax. Your real tax is settled on your return, and a bonus is taxed as normal income at your bracket.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function commissionFlat(v) {
+    var sales = v.sales, r = v.rate, base = fzOpt(v.base);
+    if (!fzOk(sales) || sales < 0 || !fzOk(r) || r < 0) return err('Enter your sales and the commission rate.');
+    var c = sales * r / 100, tot = c + base;
+    var ans = [{ label: 'Commission earned:', value: usd(c) }, { label: 'Total pay (with base):', value: usd(tot) }, { label: 'Commission share of pay:', value: tot > 0 ? fzPct(c / tot * 100, 1) : '0%' }];
+    var steps = ['Commission = sales × rate = ' + usd(sales) + ' × ' + fmt(r) + '% = ' + usd(c) + '.', 'Total pay = commission + base pay = ' + usd(c) + ' + ' + usd(base) + ' = ' + usd(tot) + '.', 'To find the sales needed for a pay goal, subtract base pay from the goal and divide by the rate.'];
+    return { answers: ans, steps: steps };
+  }
+  function commissionTiered(v) {
+    var sales = v.sales, lim = v.limit, r1 = v.rate1, r2 = v.rate2, base = fzOpt(v.base);
+    if (!fzOk(sales) || sales < 0 || !fzOk(lim) || lim < 0 || !fzOk(r1) || r1 < 0 || !fzOk(r2) || r2 < 0) return err('Enter your sales, the tier limit and both commission rates.');
+    var a = Math.min(sales, lim), b = Math.max(0, sales - lim), c1 = a * r1 / 100, c2 = b * r2 / 100, c = c1 + c2;
+    var ans = [{ label: 'Commission earned:', value: usd(c) }, { label: 'Tier 1 commission:', value: usd(c1) }, { label: 'Tier 2 commission:', value: usd(c2) }, { label: 'Total pay (with base):', value: usd(c + base) }, { label: 'Effective commission rate:', value: sales > 0 ? fzPct(c / sales * 100, 2) : '0%' }];
+    var steps = ['The first ' + usd(lim) + ' of sales earns ' + fmt(r1) + '%: ' + usd(a) + ' × ' + fmt(r1) + '% = ' + usd(c1) + '.', 'Sales above that earn ' + fmt(r2) + '%: ' + usd(b) + ' × ' + fmt(r2) + '% = ' + usd(c2) + '.', 'Total commission = ' + usd(c) + '. Add base pay of ' + usd(base) + ' to get ' + usd(c + base) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function selfEmploymentCalc(v) {
+    var p = v.profit, fp = fzOpt(v.fed, 12), sp = fzOpt(v.state);
+    if (!fzOk(p) || p <= 0) return err('Enter your net self-employment profit for the year.');
+    if (fp < 0 || fp > 50 || sp < 0 || sp > 20) return err('Check the tax percentages.');
+    var se = p * 0.9235;
+    if (se < 400) return { answers: [{ label: 'Self-employment tax:', value: '$0.00 (net earnings under $400)' }], steps: ['Self-employment tax applies when net earnings from self-employment are $400 or more. Yours are ' + usd(se) + ' after the 92.35% adjustment.'] };
+    var ss = 0.124 * Math.min(se, FZ_SSBASE), md = 0.029 * se, tax = ss + md, half = tax / 2, inc = Math.max(0, p - half) * fp / 100, st = Math.max(0, p - half) * sp / 100, total = tax + inc + st;
+    var ans = [{ label: 'Self-employment tax:', value: usd(tax) }, { label: 'Deductible half of SE tax:', value: usd(half) }, { label: 'Suggested set-aside per quarter:', value: usd(total / 4) }, { label: 'Total to set aside this year:', value: usd(total) + ' (' + fzPct(total / p * 100, 1) + ' of profit)' }, { label: 'Social Security part:', value: usd(ss) }, { label: 'Medicare part:', value: usd(md) }];
+    var steps = ['Net earnings = profit × 92.35% = ' + usd(p) + ' × 0.9235 = ' + usd(se) + '.', 'Social Security = 12.4% × earnings up to ' + usd(FZ_SSBASE) + ' = ' + usd(ss) + '. Medicare = 2.9% × earnings = ' + usd(md) + '. Total SE tax = ' + usd(tax) + '.', 'You can deduct half of SE tax (' + usd(half) + ') when figuring income tax.', 'Income tax estimate = (' + usd(p) + ' − ' + usd(half) + ') × ' + fmt(fp) + '% = ' + usd(inc) + '. State tax at ' + fmt(sp) + '% = ' + usd(st) + '.', 'Set aside ' + usd(total) + ' for the year, or ' + usd(total / 4) + ' per quarter. Estimated payments are due in April, June, September and January. A 0.9% extra Medicare tax applies to high earners and is not included.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function freelanceRateCalc(v) {
+    var tgt = v.target, exp = fzOpt(v.expenses), tax = fzOpt(v.tax, 25), hrs = v.hours, off = fzOpt(v.weeksOff);
+    if (!fzOk(tgt) || tgt <= 0 || !fzOk(hrs) || hrs <= 0 || hrs > 80) return err('Enter the take-home pay you want and the billable hours per week (1 to 80).');
+    if (exp < 0 || tax < 0 || tax >= 90 || off < 0 || off >= 52) return err('Check the expenses, tax rate and weeks off.');
+    var gross = tgt / (1 - tax / 100), rev = gross + exp, wks = 52 - off, bh = hrs * wks, rate = rev / bh;
+    var ans = [{ label: 'Hourly rate to charge:', value: usd(rate) }, { label: 'Yearly revenue needed:', value: usd(rev) }, { label: 'Monthly revenue needed:', value: usd(rev / 12) }, { label: 'Billable hours per year:', value: fmt(bh) }, { label: 'Day rate (8 billable hours):', value: usd(rate * 8) }];
+    var steps = ['Pre-tax profit needed = take-home ÷ (1 − tax rate) = ' + usd(tgt) + ' ÷ ' + fmt(1 - tax / 100) + ' = ' + usd(gross) + '.', 'Add business expenses of ' + usd(exp) + ' to get revenue of ' + usd(rev) + '.', 'Billable hours = ' + fmt(hrs) + ' hours × ' + fmt(wks) + ' working weeks = ' + fmt(bh) + '. Only count hours you can actually bill, not time spent on admin and finding clients.', 'Rate = ' + usd(rev) + ' ÷ ' + fmt(bh) + ' = ' + usd(rate) + ' an hour.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function mileageCalc(v) {
+    var miles = v.miles, rate = Number(v.rate), tax = fzOpt(v.tax, 22);
+    if (!fzOk(miles) || miles <= 0 || !isFinite(rate) || rate <= 0) return err('Enter the miles driven and choose a rate.');
+    if (tax < 0 || tax > 50) return err('Enter a tax rate between 0 and 50.');
+    var amt = miles * rate / 100, save = amt * tax / 100;
+    var ans = [{ label: 'Mileage reimbursement or deduction:', value: usd(amt) }, { label: 'Rate used:', value: fmt(rate) + ' cents per mile' }, { label: 'Tax savings if deducted at ' + fmt(tax) + '%:', value: usd(save) }, { label: 'Average per month (if over a year):', value: usd(amt / 12) }];
+    var steps = ['Amount = miles × rate = ' + fmt(miles) + ' × $' + fmt(rate / 100) + ' = ' + usd(amt) + '.', 'The IRS 2026 standard rates are 72.5 cents (business), 20.5 cents (medical, and certain military moves) and 14 cents (charity).', 'If you can deduct it, the tax savings are about ' + usd(amt) + ' × ' + fmt(tax) + '% = ' + usd(save) + '. Commuting miles do not count as business miles.', 'Keep a log of the date, miles and purpose of each trip.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function taxBracketCalc(v) {
+    var inc = v.income, st = v.status, ded = v.deduction, cfg = FZ_FED[st] || FZ_FED.single;
+    if (!fzOk(inc) || inc < 0) return err('Enter your yearly income.');
+    var d = isNum(ded) && ded >= 0 ? ded : cfg.sd, taxable = Math.max(0, inc - d), r = fzFedTax(taxable, st);
+    var eff = inc > 0 ? r.tax / inc * 100 : 0, effT = taxable > 0 ? r.tax / taxable * 100 : 0;
+    var ans = [{ label: 'Federal tax bracket (marginal rate):', value: fzPct(r.marginal * 100, 0) }, { label: 'Estimated federal income tax:', value: usd(r.tax) }, { label: 'Taxable income:', value: usd(taxable) }, { label: 'Effective rate on total income:', value: fzPct(eff, 2) }, { label: 'Next bracket starts at taxable income of:', value: r.next === null ? 'None, you are in the top bracket' : usd(r.next) + ' (' + usd(r.next - taxable) + ' away)' }];
+    var steps = ['Taxable income = ' + usd(inc) + ' − ' + usd(d) + (isNum(ded) && ded >= 0 ? ' deductions' : ' standard deduction (2026, ' + cfg.name + ')') + ' = ' + usd(taxable) + '.'];
+    r.rows.forEach(function (x) { steps.push(fzPct(x.rate * 100, 0) + ' bracket: ' + usd(x.amt) + ' × ' + fzPct(x.rate * 100, 0) + ' = ' + usd(x.tax) + '.'); });
+    steps.push('Total tax = ' + usd(r.tax) + '. Your marginal rate is ' + fzPct(r.marginal * 100, 0) + ', which applies only to income above the start of that bracket. The effective rate on taxable income is ' + fzPct(effT, 2) + '.');
+    steps.push('This uses 2026 federal ordinary-income brackets. It does not include credits, other taxes, or state tax.');
+    return { answers: ans, steps: steps };
+  }
+
+  function capitalGainsCalc(v) {
+    var buy = v.buy, sell = v.sell, fees = fzOpt(v.fees), term = v.term, other = fzOpt(v.income), st = v.status, cfg = FZ_FED[st] || FZ_FED.single;
+    if (!fzOk(buy) || buy < 0 || !fzOk(sell) || sell < 0) return err('Enter what you paid and what you sold for.');
+    if (fees < 0 || other < 0) return err('Fees and income cannot be negative.');
+    var gain = sell - buy - fees;
+    if (gain <= 0) return { answers: [{ label: 'Result:', value: gain === 0 ? 'No gain, no tax' : 'Capital loss of ' + usd(-gain) }, { label: 'Tax owed:', value: '$0.00' }], steps: ['Gain = ' + usd(sell) + ' − ' + usd(buy) + ' − ' + usd(fees) + ' = ' + usd(gain) + '.', 'A loss can offset other capital gains, and up to $3,000 a year of losses can offset ordinary income. Extra losses carry forward.'] };
+    var tax = 0, parts = [], steps;
+    if (term === 'short') {
+      var a = fzFedTax(other + gain, st).tax, b = fzFedTax(other, st).tax; tax = a - b;
+      steps = ['Held a year or less, so the gain is taxed as ordinary income. Gain = ' + usd(sell) + ' − ' + usd(buy) + ' − ' + usd(fees) + ' = ' + usd(gain) + '.', 'Adding the gain on top of ' + usd(other) + ' of other taxable income raises federal tax from ' + usd(b) + ' to ' + usd(a) + ', so the tax on the gain is ' + usd(tax) + '.'];
+    } else {
+      var t0 = cfg.ltcg[0], t15 = cfg.ltcg[1], at0 = Math.max(0, Math.min(gain, t0 - other)), room15 = Math.max(0, t15 - Math.max(other, t0)), at15 = Math.min(gain - at0, room15), at20 = gain - at0 - at15;
+      tax = at15 * 0.15 + at20 * 0.20;
+      steps = ['Held more than a year, so long-term rates apply. Gain = ' + usd(sell) + ' − ' + usd(buy) + ' − ' + usd(fees) + ' = ' + usd(gain) + '.', '2026 thresholds (' + cfg.name + '): 0% up to ' + usd(t0) + ' of taxable income, 15% up to ' + usd(t15) + ', 20% above. Your other taxable income is ' + usd(other) + ', and the gain sits on top of it.', usd(at0) + ' of the gain is taxed at 0%, ' + usd(at15) + ' at 15% and ' + usd(at20) + ' at 20%, so tax = ' + usd(tax) + '.'];
+    }
+    steps.push('Not included: the 3.8% net investment income tax for high earners, state tax, and special rates for collectibles and depreciation recapture.');
+    var ans = [{ label: 'Estimated federal tax on the gain:', value: usd(tax) }, { label: 'Capital gain:', value: usd(gain) }, { label: 'Money left after tax:', value: usd(sell - fees - tax) }, { label: 'Effective tax rate on the gain:', value: fzPct(tax / gain * 100, 1) }, { label: 'Holding period:', value: term === 'short' ? 'Short-term (a year or less)' : 'Long-term (more than a year)' }];
+    return { answers: ans, steps: steps };
+  }
+
+  /* ---------- everyday money ---------- */
+  function unitPriceCalc(v) {
+    var lines = fzParseLines(v.items), items = [], i;
+    if (lines.length < 2) return err('Enter at least two products to compare, one per line: name, price, quantity.');
+    if (lines.length > 10) return err('Please compare 10 products or fewer.');
+    for (i = 0; i < lines.length; i++) {
+      var p = lines[i].split(','); if (p.length < 3) return err('Line ' + (i + 1) + ' needs three parts: name, price, quantity.');
+      var pr = fzNum(p[p.length - 2]), q = fzNum(p[p.length - 1]);
+      if (!fzOk(pr) || pr < 0 || !fzOk(q) || q <= 0) return err('Line ' + (i + 1) + ': enter a price of 0 or more and a quantity above 0.');
+      items.push({ name: p.slice(0, -2).join(',').trim() || ('Item ' + (i + 1)), price: pr, qty: q, unit: pr / q });
+    }
+    var sorted = items.slice().sort(function (a, b) { return a.unit - b.unit; }), best = sorted[0], worst = sorted[sorted.length - 1], pct = worst.unit > 0 ? (1 - best.unit / worst.unit) * 100 : 0;
+    var ans = [{ label: 'Best value:', value: best.name + ' at $' + fmt(Math.round(best.unit * 10000) / 10000) + ' per unit' }];
+    items.forEach(function (x) { ans.push({ label: x.name + ':', value: '$' + fmt(Math.round(x.unit * 10000) / 10000) + ' per unit' }); });
+    ans.push({ label: 'Savings, best vs most expensive:', value: fzPct(pct, 1) + ' less per unit' });
+    var steps = ['Unit price = price ÷ quantity. Use the same unit for every product (ounces, sheets, pounds).'];
+    items.forEach(function (x) { steps.push(x.name + ': ' + usd(x.price) + ' ÷ ' + fmt(x.qty) + ' = $' + fmt(Math.round(x.unit * 10000) / 10000) + ' per unit.'); });
+    steps.push('The lowest unit price is ' + best.name + '. A bigger package is not always cheaper per unit, and it only saves money if you will use it all.');
+    return { answers: ans, steps: steps };
+  }
+
+  function vatAdd(v) {
+    var net = v.amount, r = v.rate;
+    if (!fzOk(net) || net < 0 || !fzOk(r) || r < 0) return err('Enter the price before VAT and a VAT rate.');
+    var vat = net * r / 100, gross = net + vat;
+    return { answers: [{ label: 'Price including VAT:', value: usd(gross) }, { label: 'VAT amount:', value: usd(vat) }, { label: 'Price before VAT:', value: usd(net) }], steps: ['VAT = price × rate = ' + usd(net) + ' × ' + fmt(r) + '% = ' + usd(vat) + '.', 'Price with VAT = ' + usd(net) + ' + ' + usd(vat) + ' = ' + usd(gross) + ', which is ' + usd(net) + ' × ' + fmt(1 + r / 100) + '.'] };
+  }
+  function vatRemove(v) {
+    var gross = v.amount, r = v.rate;
+    if (!fzOk(gross) || gross < 0 || !fzOk(r) || r < 0) return err('Enter the price including VAT and a VAT rate.');
+    var net = gross / (1 + r / 100), vat = gross - net;
+    return { answers: [{ label: 'Price before VAT:', value: usd(net) }, { label: 'VAT amount:', value: usd(vat) }, { label: 'Price including VAT:', value: usd(gross) }], steps: ['Price before VAT = price with VAT ÷ (1 + rate) = ' + usd(gross) + ' ÷ ' + fmt(1 + r / 100) + ' = ' + usd(net) + '.', 'VAT = ' + usd(gross) + ' − ' + usd(net) + ' = ' + usd(vat) + '.', 'Do not subtract the rate from the total. 20% of ' + usd(gross) + ' is not the VAT in it, because the VAT is a percent of the lower, pre-VAT price.'] };
+  }
+
+  function billSplitCalc(v) {
+    var bill = v.bill, tip = fzOpt(v.tip), n = v.people, round = v.round === 'yes';
+    if (!fzOk(bill) || bill <= 0 || !fzOk(n) || n < 1 || !Number.isInteger(n)) return err('Enter the bill and a whole number of people (1 or more).');
+    if (tip < 0) return err('Tip cannot be negative.');
+    var tipAmt = bill * tip / 100, total = bill + tipAmt, each = total / n, shown = round ? Math.ceil(each) : each;
+    var ans = [{ label: 'Each person pays:', value: usd(shown) }, { label: 'Tip total:', value: usd(tipAmt) }, { label: 'Grand total:', value: usd(total) }, { label: 'Tip per person:', value: usd(tipAmt / n) }, { label: 'Bill per person (before tip):', value: usd(bill / n) }];
+    if (round) ans.push({ label: 'Extra from rounding up:', value: usd(shown * n - total) });
+    var steps = ['Tip = ' + usd(bill) + ' × ' + fmt(tip) + '% = ' + usd(tipAmt) + '. Total = ' + usd(bill) + ' + ' + usd(tipAmt) + ' = ' + usd(total) + '.', 'Each person = ' + usd(total) + ' ÷ ' + n + ' = ' + usd(each) + (round ? ', rounded up to ' + usd(shown) + '.' : '.'), 'If the bill already includes an automatic gratuity, set the tip to 0 or add only what you want on top.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function proratedRentCalc(v) {
+    var rent = v.rent, ds = v.date, method = v.method;
+    if (!fzOk(rent) || rent <= 0) return err('Enter the monthly rent.');
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds || '')); if (!m) return err('Choose your move-in (or move-out) date.');
+    var y = +m[1], mo = +m[2], d = +m[3], dim = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    if (d > dim) return err('That date is not valid.');
+    var base = method === '30' ? 30 : dim, left = dim - d + 1, daysCharged = Math.min(left, base), daily = rent / base, first = daily * daysCharged;
+    var monthName = new Date(Date.UTC(y, mo - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    var ans = [{ label: 'Prorated rent for ' + monthName + ' (move in):', value: usd(first) }, { label: 'Days charged:', value: left + ' of ' + dim }, { label: 'Daily rent:', value: usd(daily) }, { label: 'If this is a move-out date, rent through that day:', value: usd(daily * Math.min(d, base)) + ' for ' + d + ' days' }, { label: 'First full month, plus prorated:', value: usd(first + rent) }];
+    var steps = ['Daily rent = monthly rent ÷ days = ' + usd(rent) + ' ÷ ' + base + ' = ' + usd(daily) + (method === '30' ? ' (using a 30-day month)' : ' (' + monthName + ' has ' + dim + ' days)') + '.', 'Moving in on day ' + d + ', you live there ' + left + ' days that month (the move-in day counts).', 'Prorated rent = ' + usd(daily) + ' × ' + left + ' = ' + usd(first) + '.', 'Leases vary. Some use 30 days, some use the actual days, and some charge the full month. Check your lease for the method.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function budget503020Calc(v) {
+    var inc = v.income, ne = v.needs, wa = v.wants, sa = v.savings;
+    if (!fzOk(inc) || inc <= 0) return err('Enter your monthly take-home pay.');
+    var n = inc * 0.5, w = inc * 0.3, s = inc * 0.2;
+    var ans = [{ label: 'Needs (50%):', value: usd(n) }, { label: 'Wants (30%):', value: usd(w) }, { label: 'Savings and debt payoff (20%):', value: usd(s) }, { label: 'Per week (needs / wants / savings):', value: usd(n * 12 / 52) + ' / ' + usd(w * 12 / 52) + ' / ' + usd(s * 12 / 52) }];
+    var steps = ['Needs = ' + usd(inc) + ' × 50% = ' + usd(n) + ' (rent, utilities, groceries, insurance, transportation, minimum debt payments).', 'Wants = ' + usd(inc) + ' × 30% = ' + usd(w) + ' (dining out, entertainment, subscriptions, hobbies, trips).', 'Savings = ' + usd(inc) + ' × 20% = ' + usd(s) + ' (emergency fund, retirement, investing, and extra debt payments).'];
+    if (isNum(ne) && isNum(wa) && isNum(sa)) {
+      var tot = ne + wa + sa; ans.push({ label: 'Your actual split:', value: fzPct(ne / inc * 100, 0) + ' / ' + fzPct(wa / inc * 100, 0) + ' / ' + fzPct(sa / inc * 100, 0) });
+      ans.push({ label: 'Needs vs target:', value: (ne <= n ? usd(n - ne) + ' under' : usd(ne - n) + ' over') }); ans.push({ label: 'Savings vs target:', value: (sa >= s ? usd(sa - s) + ' ahead' : usd(s - sa) + ' short') });
+      steps.push('Your actual numbers: needs ' + usd(ne) + ' (' + fzPct(ne / inc * 100, 1) + '), wants ' + usd(wa) + ' (' + fzPct(wa / inc * 100, 1) + '), savings ' + usd(sa) + ' (' + fzPct(sa / inc * 100, 1) + '). Together they come to ' + usd(tot) + ' of your ' + usd(inc) + '.');
+    }
+    steps.push('The 50/30/20 rule is a starting point. In high-cost areas needs may take more than half, and that is fine if savings still happen.');
+    return { answers: ans, steps: steps };
+  }
+
+  function groceryBudgetCalc(v) {
+    var n = v.people, lvl = v.level, out = fzOpt(v.eatout), cost = fzOpt(v.mealcost, 15);
+    if (!fzOk(n) || n < 1 || !Number.isInteger(n) || n > 20) return err('Enter a whole number of people from 1 to 20.');
+    if (out < 0 || cost < 0) return err('Eating-out numbers cannot be negative.');
+    var plans = { thrifty: 1018.2, low: 1122.0, moderate: 1386.7, liberal: 1675.3 }, names = { thrifty: 'Thrifty', low: 'Low-cost', moderate: 'Moderate-cost', liberal: 'Liberal' };
+    var base = plans[lvl] || plans.moderate, per = base / 4, f = n === 1 ? 1.2 : n === 2 ? 1.1 : n === 3 ? 1.05 : n <= 4 ? 1 : n <= 6 ? 0.95 : 0.9, groceries = per * n * f, eat = out * cost * 52 / 12;
+    var ans = [{ label: 'Monthly grocery budget:', value: usd(groceries) }, { label: 'Weekly grocery budget:', value: usd(groceries * 12 / 52) }, { label: 'Per person per month:', value: usd(groceries / n) }, { label: 'Eating out per month:', value: usd(eat) }, { label: 'Food total per month:', value: usd(groceries + eat) }];
+    var steps = ['USDA estimates a family of four (two adults and two children) spends about ' + usd(base) + ' a month on the ' + names[lvl] + ' food plan (mid-2026 prices). That is about ' + usd(per) + ' per person.', 'USDA adjusts for household size because larger households save through bulk buying: ' + (f === 1 ? 'no adjustment for 4 people' : (f > 1 ? '+' : '') + Math.round((f - 1) * 100) + '% for ' + n + ' people') + '.', 'Groceries = ' + usd(per) + ' × ' + n + ' × ' + fmt(f) + ' = ' + usd(groceries) + ' a month.', 'Eating out = ' + fmt(out) + ' meals a week × ' + usd(cost) + ' × 52 ÷ 12 = ' + usd(eat) + ' a month.', 'These are home-cooked food costs only. Household supplies, pet food and takeout are extra. Real costs depend on your area, ages and diet.'];
+    return { answers: ans, steps: steps };
+  }
+
+  var FZ_WED = [['Venue and catering', 45], ['Photography and video', 12], ['Attire, hair and makeup', 8], ['Flowers and decor', 8], ['Music and entertainment', 8], ['Rings', 3], ['Planner, officiant and fees', 3], ['Invitations and stationery', 2], ['Cake and desserts', 2], ['Transport, favors and extras', 4], ['Cushion for surprises', 5]];
+  function weddingBudgetCalc(v) {
+    var b = v.budget, g = v.guests;
+    if (!fzOk(b) || b <= 0 || !fzOk(g) || g <= 0) return err('Enter your total budget and the number of guests.');
+    var ans = [{ label: 'Budget per guest:', value: usd(b / g) }, { label: 'Venue and catering budget per guest:', value: usd(b * 0.45 / g) }];
+    FZ_WED.forEach(function (x) { ans.push({ label: x[0] + ' (' + x[1] + '%):', value: usd(b * x[1] / 100) }); });
+    var steps = ['Split the total of ' + usd(b) + ' using common planning shares. The largest piece, venue and catering, is usually about 45%.', 'Budget per guest = ' + usd(b) + ' ÷ ' + fmt(g) + ' = ' + usd(b / g) + '. Each guest added raises catering, rentals and favors, so the guest count is the biggest lever.', 'Cushion: set aside about 5% for things that cost more than expected.', 'These shares are a starting point, not a rule. Move money between categories based on what matters most to you.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function zeroBasedCalc(v) {
+    var inc = v.income, lines = fzParseLines(v.items), items = [], i;
+    if (!fzOk(inc) || inc <= 0) return err('Enter your monthly income.');
+    if (!lines.length) return err('Enter at least one line: name, amount.');
+    for (i = 0; i < lines.length; i++) {
+      var p = lines[i].split(','); if (p.length < 2) return err('Line ' + (i + 1) + ' needs a name and an amount separated by a comma.');
+      var a = fzNum(p[p.length - 1]); if (!fzOk(a) || a < 0) return err('Line ' + (i + 1) + ': enter the amount as a number.');
+      items.push({ name: p.slice(0, -1).join(',').trim() || ('Item ' + (i + 1)), amt: a });
+    }
+    var tot = items.reduce(function (s, x) { return s + x.amt; }, 0), left = inc - tot;
+    var status = Math.abs(left) < 0.005 ? 'Zero-based. Every dollar has a job.' : (left > 0 ? 'Give the remaining ' + usd(left) + ' a job (savings, debt or a category above).' : 'Over by ' + usd(-left) + '. Cut a category or find more income.');
+    var top = items.slice().sort(function (a, b) { return b.amt - a.amt; })[0];
+    var ans = [{ label: left >= 0 ? 'Left to assign:' : 'Over budget by:', value: usd(Math.abs(left)) }, { label: 'Status:', value: status }, { label: 'Total planned:', value: usd(tot) + ' (' + fzPct(tot / inc * 100, 1) + ' of income)' }, { label: 'Largest line:', value: top.name + ', ' + usd(top.amt) + ' (' + fzPct(top.amt / inc * 100, 1) + ')' }];
+    var steps = ['Income ' + usd(inc) + ' minus planned spending ' + usd(tot) + ' = ' + usd(left) + '.', 'In a zero-based budget, income minus every planned dollar equals zero. Savings and debt payments count as spending lines, because they are jobs you give your money.', items.map(function (x) { return x.name + ' ' + usd(x.amt) + ' (' + fzPct(x.amt / inc * 100, 1) + ')'; }).join('; ') + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function vacationBudgetCalc(v) {
+    var tr = v.travelers, nights = v.nights, fl = fzOpt(v.flight), lod = fzOpt(v.lodging), food = fzOpt(v.food), act = fzOpt(v.activities), loc = fzOpt(v.transport), buf = fzOpt(v.buffer, 10), mo = fzOpt(v.months);
+    if (!fzOk(tr) || tr < 1 || !fzOk(nights) || nights < 1) return err('Enter the number of travelers and nights.');
+    if (fl < 0 || lod < 0 || food < 0 || act < 0 || loc < 0 || buf < 0) return err('Costs cannot be negative.');
+    var days = nights + 1, F = fl * tr, L = lod * nights, Fo = food * tr * days, A = act * days, sub = F + L + Fo + A + loc, B = sub * buf / 100, tot = sub + B;
+    var ans = [{ label: 'Total trip budget:', value: usd(tot) }, { label: 'Per person:', value: usd(tot / tr) }, { label: 'Per day:', value: usd(tot / days) }, { label: 'Transportation to the destination:', value: usd(F) }, { label: 'Lodging:', value: usd(L) }, { label: 'Food:', value: usd(Fo) }, { label: 'Activities:', value: usd(A) }, { label: 'Local transportation:', value: usd(loc) }, { label: 'Buffer (' + fmt(buf) + '%):', value: usd(B) }];
+    if (mo > 0) ans.push({ label: 'Save per month for ' + fmt(mo) + ' months:', value: usd(tot / mo) });
+    var steps = ['Getting there: ' + usd(fl) + ' × ' + tr + ' travelers = ' + usd(F) + '. Lodging: ' + usd(lod) + ' × ' + nights + ' nights = ' + usd(L) + '.', 'Food: ' + usd(food) + ' × ' + tr + ' people × ' + days + ' days = ' + usd(Fo) + '. Activities: ' + usd(act) + ' × ' + days + ' days = ' + usd(A) + '. Local transportation: ' + usd(loc) + '.', 'Subtotal ' + usd(sub) + ' plus a ' + fmt(buf) + '% buffer of ' + usd(B) + ' = ' + usd(tot) + '.', mo > 0 ? 'Saving ' + usd(tot) + ' over ' + fmt(mo) + ' months takes ' + usd(tot / mo) + ' a month.' : 'Enter the months until your trip to see how much to save each month.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function carOwnershipCalc(v) {
+    var price = v.price, resale = fzOpt(v.resale), yrs = v.years, ins = fzOpt(v.insurance), fuel = fzOpt(v.fuel), maint = fzOpt(v.maint), other = fzOpt(v.other), intr = fzOpt(v.interest), miles = v.miles;
+    if (!fzOk(price) || price <= 0 || !fzOk(yrs) || yrs <= 0 || !fzOk(miles) || miles <= 0) return err('Enter the purchase price, how many years you will keep the car and the miles you drive per year.');
+    if (resale < 0 || ins < 0 || fuel < 0 || maint < 0 || other < 0 || intr < 0) return err('Costs cannot be negative.');
+    if (resale > price) return err('The resale value is higher than the purchase price. Check the numbers.');
+    var dep = price - resale, run = (ins + fuel + maint + other) * yrs, tot = dep + run + intr, tm = yrs * 12, tmi = miles * yrs;
+    var ans = [{ label: 'Total cost of owning:', value: usd(tot) }, { label: 'Per month:', value: usd(tot / tm) }, { label: 'Per year:', value: usd(tot / yrs) }, { label: 'Per mile:', value: '$' + fmt(Math.round(tot / tmi * 1000) / 1000) }, { label: 'Depreciation (lost value):', value: usd(dep) + ' (' + fzPct(dep / price * 100, 0) + ' of price)' }, { label: 'Insurance, fuel, upkeep and fees:', value: usd(run) }];
+    var steps = ['Depreciation = price − resale value = ' + usd(price) + ' − ' + usd(resale) + ' = ' + usd(dep) + '.', 'Running costs = (' + usd(ins) + ' insurance + ' + usd(fuel) + ' fuel + ' + usd(maint) + ' maintenance + ' + usd(other) + ' fees) × ' + fmt(yrs) + ' years = ' + usd(run) + '.', 'Add loan interest of ' + usd(intr) + '. Total = ' + usd(dep) + ' + ' + usd(run) + ' + ' + usd(intr) + ' = ' + usd(tot) + '.', 'Per month = ' + usd(tot) + ' ÷ ' + tm + ' = ' + usd(tot / tm) + '. Per mile = ' + usd(tot) + ' ÷ ' + fmt(tmi) + ' miles = $' + fmt(Math.round(tot / tmi * 1000) / 1000) + '. The car payment alone is only part of what a car costs.'];
+    return { answers: ans, steps: steps };
+  }
+
+  function purchasingPowerCalc(v) {
+    var amt = v.amount, inf = v.inflation, yrs = v.years;
+    if (!fzOk(amt) || amt <= 0 || !fzOk(inf) || !fzOk(yrs) || yrs <= 0) return err('Enter an amount, an inflation rate and the number of years.');
+    var f = Math.pow(1 + inf / 100, yrs), need = amt * f, power = amt / f, loss = (1 - 1 / f) * 100;
+    var ans = [{ label: 'Money needed in ' + fmt(yrs) + ' years to match ' + usd(amt) + ' today:', value: usd(need) }, { label: 'What ' + usd(amt) + ' will buy then (in today\'s dollars):', value: usd(power) }, { label: 'Loss of buying power:', value: fzPct(loss, 1) }, { label: 'Total price increase:', value: fzPct((f - 1) * 100, 1) }];
+    var steps = ['Prices grow by ' + fmt(inf) + '% a year, so after ' + fmt(yrs) + ' years they are ' + fmt(Math.round(f * 10000) / 10000) + ' times higher: (1 + ' + fmt(inf / 100) + ')^' + fmt(yrs) + '.', 'To buy the same things you need ' + usd(amt) + ' × ' + fmt(Math.round(f * 10000) / 10000) + ' = ' + usd(need) + '.', 'Cash that sits still buys less: ' + usd(amt) + ' ÷ ' + fmt(Math.round(f * 10000) / 10000) + ' = ' + usd(power) + ' in today\'s dollars, a drop of ' + fzPct(loss, 1) + '.'];
+    return { answers: ans, steps: steps };
+  }
+
+  /* ---------- business ---------- */
+  function contributionMarginCalc(v) {
+    var price = v.price, vc = v.variable, fixed = fzOpt(v.fixed), units = fzOpt(v.units);
+    if (!fzOk(price) || price <= 0 || !fzOk(vc) || vc < 0) return err('Enter the selling price per unit and the variable cost per unit.');
+    if (fixed < 0 || units < 0) return err('Fixed costs and units cannot be negative.');
+    var cm = price - vc, ratio = cm / price * 100;
+    var ans = [{ label: 'Contribution margin per unit:', value: usd(cm) }, { label: 'Contribution margin ratio:', value: fzPct(ratio, 2) }];
+    var steps = ['Contribution margin = price − variable cost = ' + usd(price) + ' − ' + usd(vc) + ' = ' + usd(cm) + ' per unit.', 'Ratio = ' + usd(cm) + ' ÷ ' + usd(price) + ' = ' + fzPct(ratio, 2) + '. Each sale contributes this much toward fixed costs and profit.'];
+    if (cm > 0 && fixed > 0) { var be = Math.ceil(fixed / cm); ans.push({ label: 'Break-even units:', value: fmt(be) + ' units (' + usd(be * price) + ' in sales)' }); steps.push('Break-even units = fixed costs ÷ contribution margin = ' + usd(fixed) + ' ÷ ' + usd(cm) + ' = ' + fmt(Math.round(fixed / cm * 100) / 100) + ', so ' + fmt(be) + ' whole units.'); }
+    if (units > 0) { var p = cm * units - fixed; ans.push({ label: 'Profit at ' + fmt(units) + ' units:', value: (p < 0 ? '−' : '') + usd(Math.abs(p)) }); steps.push('Profit = contribution margin × units − fixed costs = ' + usd(cm) + ' × ' + fmt(units) + ' − ' + usd(fixed) + ' = ' + usd(p) + '.'); }
+    if (cm <= 0) steps.push('The contribution margin is zero or negative, so each sale loses money before fixed costs. Raise the price or cut variable costs.');
+    return { answers: ans, steps: steps };
+  }
+
+  function cogsCalc(v) {
+    var b = v.begin, p = v.purchases, e = v.end, rev = v.revenue;
+    if (!fzOk(b) || b < 0 || !fzOk(p) || p < 0 || !fzOk(e) || e < 0) return err('Enter beginning inventory, purchases and ending inventory.');
+    if (e > b + p) return err('Ending inventory cannot be more than beginning inventory plus purchases.');
+    var avail = b + p, cogs = avail - e, ans = [{ label: 'Cost of goods sold (COGS):', value: usd(cogs) }, { label: 'Goods available for sale:', value: usd(avail) }];
+    var steps = ['Goods available for sale = beginning inventory + purchases = ' + usd(b) + ' + ' + usd(p) + ' = ' + usd(avail) + '.', 'COGS = goods available − ending inventory = ' + usd(avail) + ' − ' + usd(e) + ' = ' + usd(cogs) + '.'];
+    if (isNum(rev) && rev > 0) { var gp = rev - cogs; ans.push({ label: 'Gross profit:', value: (gp < 0 ? '−' : '') + usd(Math.abs(gp)) }); ans.push({ label: 'Gross margin:', value: fzPct(gp / rev * 100, 2) }); steps.push('Gross profit = revenue − COGS = ' + usd(rev) + ' − ' + usd(cogs) + ' = ' + usd(gp) + ', a margin of ' + fzPct(gp / rev * 100, 2) + '.'); }
+    steps.push('COGS covers the direct cost of the products you sold, such as materials and freight in. It leaves out rent, marketing and other overhead.');
+    return { answers: ans, steps: steps };
+  }
+
+  function clvCalc(v) {
+    var aov = v.order, freq = v.orders, yrs = v.years, gm = v.margin, cac = fzOpt(v.cac);
+    if (!fzOk(aov) || aov <= 0 || !fzOk(freq) || freq <= 0 || !fzOk(yrs) || yrs <= 0 || !fzOk(gm) || gm <= 0 || gm > 100) return err('Enter the average order, orders per year, customer lifespan in years and gross margin (1 to 100).');
+    if (cac < 0) return err('Acquisition cost cannot be negative.');
+    var rev = aov * freq * yrs, clv = rev * gm / 100, yearly = aov * freq * gm / 100;
+    var ans = [{ label: 'Customer lifetime value (profit):', value: usd(clv) }, { label: 'Lifetime revenue per customer:', value: usd(rev) }, { label: 'Profit per customer per year:', value: usd(yearly) }];
+    var steps = ['Revenue per year = order × orders per year = ' + usd(aov) + ' × ' + fmt(freq) + ' = ' + usd(aov * freq) + '. Over ' + fmt(yrs) + ' years = ' + usd(rev) + '.', 'Lifetime value = revenue × gross margin = ' + usd(rev) + ' × ' + fmt(gm) + '% = ' + usd(clv) + '.'];
+    if (cac > 0) { var ratio = clv / cac, pb = cac / yearly * 12; ans.push({ label: 'LTV to CAC ratio:', value: fmt(Math.round(ratio * 100) / 100) + ' : 1' }); ans.push({ label: 'Months to earn back acquisition cost:', value: fmt(Math.round(pb * 10) / 10) + ' months' }); steps.push('LTV ÷ CAC = ' + usd(clv) + ' ÷ ' + usd(cac) + ' = ' + fmt(Math.round(ratio * 100) / 100) + '. A ratio of 3 or more is a common target.'); steps.push('Payback = CAC ÷ monthly profit per customer = ' + usd(cac) + ' ÷ ' + usd(yearly / 12) + ' = ' + fmt(Math.round(pb * 10) / 10) + ' months.'); }
+    return { answers: ans, steps: steps };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -2954,7 +3962,8 @@
     molecularWeightCalc: molecularWeightCalc, densityCalc_density: densityCalc_density, densityCalc_mass: densityCalc_mass, densityCalc_volume: densityCalc_volume, molarityCalc_m: molarityCalc_m, molarityCalc_moles: molarityCalc_moles, molarityCalc_volume: molarityCalc_volume, speedCalc: speedCalc, distanceCalc: distanceCalc, timeFromSpeedCalc: timeFromSpeedCalc, velocityCalc: velocityCalc, accelerationCalc: accelerationCalc, forceCalc_f: forceCalc_f, forceCalc_m: forceCalc_m, forceCalc_a: forceCalc_a, momentumCalc_p: momentumCalc_p, momentumCalc_m: momentumCalc_m, momentumCalc_v: momentumCalc_v, kineticEnergyCalc_ke: kineticEnergyCalc_ke, kineticEnergyCalc_m: kineticEnergyCalc_m, kineticEnergyCalc_v: kineticEnergyCalc_v, potentialEnergyCalc_pe: potentialEnergyCalc_pe, potentialEnergyCalc_m: potentialEnergyCalc_m, potentialEnergyCalc_h: potentialEnergyCalc_h, workCalc: workCalc, powerCalc: powerCalc, frictionCalc_f: frictionCalc_f, frictionCalc_mu: frictionCalc_mu, frictionCalc_n: frictionCalc_n, pressureCalc_p: pressureCalc_p, pressureCalc_f: pressureCalc_f, pressureCalc_a: pressureCalc_a, idealGasCalc_p: idealGasCalc_p, idealGasCalc_v: idealGasCalc_v, idealGasCalc_n: idealGasCalc_n, idealGasCalc_t: idealGasCalc_t, ohmsLawCalc_v: ohmsLawCalc_v, ohmsLawCalc_i: ohmsLawCalc_i, ohmsLawCalc_r: ohmsLawCalc_r,
     dateDiffCalc: dateDiffCalc, dateAddCalc: dateAddCalc, ageCalc: ageCalc, militaryTimeCalc_to24: militaryTimeCalc_to24, militaryTimeCalc_to12: militaryTimeCalc_to12, timeZoneCalc: timeZoneCalc, sunriseSunsetCalc: sunriseSunsetCalc, bmiCalc: bmiCalc, heartRateCalc: heartRateCalc, dueDateCalc: dueDateCalc,
     acresToSqftCalc: acresToSqftCalc, amortizationCalc: amortizationCalc, annulusCalc: annulusCalc, areaCircle: areaCircle, areaConvert: areaConvert, areaEllipse: areaEllipse, areaParallelogram: areaParallelogram, areaRect: areaRect, areaTrapezoid: areaTrapezoid, areaTriangle: areaTriangle, aspectRatioResize: aspectRatioResize, aspectRatioSimplify: aspectRatioSimplify, businessDaysAdd: businessDaysAdd, businessDaysBetween: businessDaysBetween, cmToInchesCalc: cmToInchesCalc, cubeFromSide: cubeFromSide, cubeFromVolume: cubeFromVolume, cubeRootCalc: cubeRootCalc, cuftToCuydCalc: cuftToCuydCalc, cuydToCuftCalc: cuydToCuftCalc, dayOfWeekCalc: dayOfWeekCalc, daysUntilCalc: daysUntilCalc, decimalToFraction: decimalToFraction, feetToMetersCalc: feetToMetersCalc, finalGradeCalc: finalGradeCalc, gpaCalc: gpaCalc, heightCmToFtIn: heightCmToFtIn, heightFtInToCm: heightFtInToCm, houseAffordCalc: houseAffordCalc, inchesToCmCalc: inchesToCmCalc, kgToLbCalc: kgToLbCalc, lawCosSAS: lawCosSAS, lawCosSSS: lawCosSSS, lawSinesAAS: lawSinesAAS, lawSinesSSA: lawSinesSSA, lbToKgCalc: lbToKgCalc, lengthConvert: lengthConvert, metersToFeetCalc: metersToFeetCalc, paceFromTime: paceFromTime, percentDiffCalc: percentDiffCalc, percentErrorCalc: percentErrorCalc, randomNamePick: randomNamePick, rectangleCalc: rectangleCalc, rectangleFromArea: rectangleFromArea, sqftToAcresCalc: sqftToAcresCalc, sqrtCalc: sqrtCalc, squareCalc: squareCalc, squareFromArea: squareFromArea, temperatureConvert: temperatureConvert, timeFromPace: timeFromPace, timeUnitConvert: timeUnitConvert, trigFunctions: trigFunctions, volumeConvert: volumeConvert, weightedGradeCalc: weightedGradeCalc,
-    speedConvert: speedConvert, weightConvert: weightConvert, pressureConvert: pressureConvert, energyConvert: energyConvert, powerConvert: powerConvert, forceConvert: forceConvert, dataStorageConvert: dataStorageConvert, bandwidthConvert: bandwidthConvert, angleConvert: angleConvert, cookingConvert: cookingConvert, fuelEconomyConvert: fuelEconomyConvert, shoeSizeConvert: shoeSizeConvert, randomNumberCalc: randomNumberCalc, diceRollCalc: diceRollCalc, coinFlipCalc: coinFlipCalc, wordCharCountCalc: wordCharCountCalc, battingAverageCalc: battingAverageCalc, eraCalc: eraCalc
+    speedConvert: speedConvert, weightConvert: weightConvert, pressureConvert: pressureConvert, energyConvert: energyConvert, powerConvert: powerConvert, forceConvert: forceConvert, dataStorageConvert: dataStorageConvert, bandwidthConvert: bandwidthConvert, angleConvert: angleConvert, cookingConvert: cookingConvert, fuelEconomyConvert: fuelEconomyConvert, shoeSizeConvert: shoeSizeConvert, randomNumberCalc: randomNumberCalc, diceRollCalc: diceRollCalc, coinFlipCalc: coinFlipCalc, wordCharCountCalc: wordCharCountCalc, battingAverageCalc: battingAverageCalc, eraCalc: eraCalc,
+    mortgagePayoffCalc: mortgagePayoffCalc, refinanceCalc: refinanceCalc, studentLoanCalc: studentLoanCalc, debtSnowballCalc: debtSnowballCalc, debtToIncomeCalc: debtToIncomeCalc, creditUtilCalc: creditUtilCalc, balloonCalc: balloonCalc, interestRateCalc: interestRateCalc, loanTermCalc: loanTermCalc, carLeaseCalc: carLeaseCalc, carAffordCalc: carAffordCalc, helocCalc: helocCalc, biweeklyCalc: biweeklyCalc, loanCompareCalc: loanCompareCalc, rentVsBuyCalc: rentVsBuyCalc, rentFromIncome: rentFromIncome, incomeFromRent: incomeFromRent, downPaymentCalc: downPaymentCalc, closingCostsCalc: closingCostsCalc, pmiCalc: pmiCalc, mortgagePointsCalc: mortgagePointsCalc, homeSaleCalc: homeSaleCalc, futureValueCalc: futureValueCalc, apyFromRate: apyFromRate, aprFromApy: aprFromApy, continuousCalc: continuousCalc, sinkingFundCalc: sinkingFundCalc, k401Calc: k401Calc, rothIraCalc: rothIraCalc, rothVsTradCalc: rothVsTradCalc, retirementCalc: retirementCalc, fireCalc: fireCalc, savingsRateCalc: savingsRateCalc, emergencyFundCalc: emergencyFundCalc, netWorthCalc: netWorthCalc, dividendCalc: dividendCalc, stockProfitCalc: stockProfitCalc, stockAverageCalc: stockAverageCalc, bondYieldCalc: bondYieldCalc, irrCalc: irrCalc, paybackCalc: paybackCalc, realRateCalc: realRateCalc, lumpVsAnnuityCalc: lumpVsAnnuityCalc, collegeCalc: collegeCalc, latteCalc: latteCalc, subscriptionCalc: subscriptionCalc, investFeeCalc: investFeeCalc, paycheckCalc: paycheckCalc, salaryFromAnnual: salaryFromAnnual, salaryFromHourly: salaryFromHourly, overtimeCalc: overtimeCalc, raiseFromPct: raiseFromPct, raiseFromNew: raiseFromNew, bonusTaxCalc: bonusTaxCalc, commissionFlat: commissionFlat, commissionTiered: commissionTiered, selfEmploymentCalc: selfEmploymentCalc, freelanceRateCalc: freelanceRateCalc, mileageCalc: mileageCalc, taxBracketCalc: taxBracketCalc, capitalGainsCalc: capitalGainsCalc, unitPriceCalc: unitPriceCalc, vatAdd: vatAdd, vatRemove: vatRemove, billSplitCalc: billSplitCalc, proratedRentCalc: proratedRentCalc, budget503020Calc: budget503020Calc, groceryBudgetCalc: groceryBudgetCalc, weddingBudgetCalc: weddingBudgetCalc, zeroBasedCalc: zeroBasedCalc, vacationBudgetCalc: vacationBudgetCalc, carOwnershipCalc: carOwnershipCalc, purchasingPowerCalc: purchasingPowerCalc, contributionMarginCalc: contributionMarginCalc, cogsCalc: cogsCalc, clvCalc: clvCalc
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

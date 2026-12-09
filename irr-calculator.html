@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRR Calculator: Internal Rate of Return</title>
+<meta name="description" content="Free IRR calculator. Enter a series of cash flows, with money invested as a negative number, to find the internal rate of return on a project or investment.">
+<link rel="canonical" href="https://calcproject.org/irr-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="IRR Calculator: Internal Rate of Return">
+<meta property="og:description" content="Free IRR calculator. Enter a series of cash flows, with money invested as a negative number, to find the internal rate of return on a project or investment.">
+<meta property="og:url" content="https://calcproject.org/irr-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "IRR Calculator", "url": "https://calcproject.org/irr-calculator.html", "description": "Free IRR calculator. Enter a series of cash flows, with money invested as a negative number, to find the internal rate of return on a project or investment.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Personal Finance & Budgeting", "item": "https://calcproject.org/personal-finance-budgeting-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "IRR Calculator", "item": "https://calcproject.org/irr-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is IRR?", "acceptedAnswer": {"@type": "Answer", "text": "The internal rate of return is the annual rate that makes the present value of all your cash inflows equal to the money you put in."}}, {"@type": "Question", "name": "How do I calculate IRR?", "acceptedAnswer": {"@type": "Answer", "text": "There is no direct formula, so the calculator tries rates until the net present value is zero."}}, {"@type": "Question", "name": "What is a good IRR?", "acceptedAnswer": {"@type": "Answer", "text": "Compare it with your cost of capital or the return from other options. A higher IRR is better if the risk is similar."}}, {"@type": "Question", "name": "What is the difference between IRR and NPV?", "acceptedAnswer": {"@type": "Answer", "text": "NPV gives a dollar value at a chosen discount rate. IRR gives the rate at which NPV is zero."}}, {"@type": "Question", "name": "Why does the calculator need a negative cash flow?", "acceptedAnswer": {"@type": "Answer", "text": "IRR measures the return on money you put in, so at least one flow must be negative and one positive."}}, {"@type": "Question", "name": "Can IRR be negative?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If you get back less than you invested, the IRR is negative."}}]}</script>
+</head>
+<body data-sheet-my="My money results" data-sheet-kind="Money results" data-sheet-foot="Free money calculators with steps at CalcProject.org">
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> &rsaquo; <span>IRR Calculator</span></nav>
+  <span class="eyebrow">Personal finance &middot; Every step shown</span>
+  <h1>IRR Calculator</h1>
+  <p class="lead">Enter your cash flows in order to find the internal rate of return (IRR).</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="irr" data-tid="irr">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: IRR</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="irr-s-flows">Cash flows in order, separated by commas</label><textarea id="irr-s-flows" data-f="flows" rows="3" placeholder="-10000, 3000, 4000, 5000">-10000, 3000, 4000, 5000, 2000</textarea></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> IRR is the rate that makes the net present value of all cash flows equal to zero. <strong>Investing $10,000 and receiving $3,000, $4,000, $5,000 and $2,000 over four years gives an IRR of 15.322% per year.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>How to enter cash flows:</strong> list them in order, starting with the initial investment as a negative number, separated by commas. Each number is one period (usually a year). Example: <em>-10000, 3000, 4000, 5000, 2000</em>.</p><p><strong>What IRR means:</strong> it is the discount rate at which the project breaks even in present value terms. If IRR is higher than your required return (or the cost of borrowing), the project looks worthwhile.</p><h3>Checking the answer</h3><p>At a 15.322% discount rate: 3,000 ÷ 1.15322 + 4,000 ÷ 1.15322² + 5,000 ÷ 1.15322³ + 2,000 ÷ 1.15322⁴ = $10,000. That equals the investment, so the NPV is zero.</p><p>IRR has limits: it can give more than one answer when cash flows change sign more than once, and it assumes you can reinvest at the IRR itself. To find the value at a chosen rate, use the <a href="npv-calculator.html">NPV calculator</a>, and for growth between two values, see the <a href="cagr-calculator.html">CAGR calculator</a>.</p><p><strong>What is IRR?</strong><br>The internal rate of return is the annual rate that makes the present value of all your cash inflows equal to the money you put in.</p><p><strong>How do I calculate IRR?</strong><br>There is no direct formula, so the calculator tries rates until the net present value is zero.</p><p><strong>What is a good IRR?</strong><br>Compare it with your cost of capital or the return from other options. A higher IRR is better if the risk is similar.</p><p><strong>What is the difference between IRR and NPV?</strong><br>NPV gives a dollar value at a chosen discount rate. IRR gives the rate at which NPV is zero.</p><p><strong>Why does the calculator need a negative cash flow?</strong><br>IRR measures the return on money you put in, so at least one flow must be negative and one positive.</p><p><strong>Can IRR be negative?</strong><br>Yes. If you get back less than you invested, the IRR is negative.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="npv-calculator.html"><strong>Net Present Value (NPV) Calculator</strong><span>Today's value of a stream of future cash flows, minus the cost.</span></a><a class="calc-card" href="cagr-calculator.html"><strong>CAGR Calculator</strong><span>Compound annual growth rate between two values.</span></a><a class="calc-card" href="roi-calculator.html"><strong>ROI Calculator</strong><span>Return on investment from cost and final value.</span></a><a class="calc-card" href="payback-period-calculator.html"><strong>Payback Period Calculator</strong><span>Years to recover an investment from its cash flows.</span></a></div>
+    <p class="cat-more"><a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators are for planning and education, not financial, tax or legal advice. Results are estimates based on the numbers you enter. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>
