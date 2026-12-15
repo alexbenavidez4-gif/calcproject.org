@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Margin Calculator: Gross Margin, Markup and Price</title>
+<meta name="description" content="Free margin calculator. Find gross margin and markup from cost and price, or find the selling price you need to reach a target margin, with steps.">
+<link rel="canonical" href="https://calcproject.org/margin-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Margin Calculator: Gross Margin, Markup and Price">
+<meta property="og:description" content="Free margin calculator. Find gross margin and markup from cost and price, or find the selling price you need to reach a target margin, with steps.">
+<meta property="og:url" content="https://calcproject.org/margin-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Margin Calculator", "url": "https://calcproject.org/margin-calculator.html", "description": "Free margin calculator. Find gross margin and markup from cost and price, or find the selling price you need to reach a target margin, with steps.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Financial, Accounting & Business Calculators", "item": "https://calcproject.org/financial-business-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Margin Calculator", "item": "https://calcproject.org/margin-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between margin and markup?", "acceptedAnswer": {"@type": "Answer", "text": "Margin is profit divided by the selling price; markup is profit divided by cost. A 25% markup equals a 20% margin."}}, {"@type": "Question", "name": "What is a good gross margin?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the industry. Retail often sees 25% to 50%, software and services much more, and grocery much less."}}, {"@type": "Question", "name": "How do I set a price from a margin?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the cost by (1 minus the margin). A 40% margin on a $60 cost needs a $100 price."}}, {"@type": "Question", "name": "Why can't margin reach 100%?", "acceptedAnswer": {"@type": "Answer", "text": "A 100% margin would mean the cost is zero. Margin is always less than 100%, while markup can be any size."}}, {"@type": "Question", "name": "Is gross margin the same as net margin?", "acceptedAnswer": {"@type": "Answer", "text": "No. Gross margin only subtracts the cost of the goods. Net margin also subtracts operating costs, interest and taxes."}}]}</script>
+</head>
+<body data-sheet-my="My money results" data-sheet-kind="Money results" data-sheet-foot="Free money calculators with steps at CalcProject.org">
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="financial-business-calculators.html">Financial, Accounting &amp; Business Calculators</a> &rsaquo; <span>Margin Calculator</span></nav>
+  <span class="eyebrow">Business & finance &middot; Every step shown</span>
+  <h1>Margin Calculator</h1>
+  <p class="lead">Enter your cost and selling price to find your gross margin, or enter your cost and the margin you want to find what to charge.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="margin" data-tid="margin">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Margin</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="margin-mode">What do you want to find?</label><select id="margin-mode" class="mode-sel"><option value="cp">Find the margin from cost and price</option><option value="cm">Find the price from cost and margin</option></select></div><div class="field" data-mode="cp"><label for="margin-cp-cost">Cost ($)</label><input type="number" id="margin-cp-cost" data-f="cost" step="any" inputmode="decimal" value="60" autocomplete="off"></div><div class="field" data-mode="cp"><label for="margin-cp-price">Selling price ($)</label><input type="number" id="margin-cp-price" data-f="price" step="any" inputmode="decimal" value="100" autocomplete="off"></div><div class="field" data-mode="cm"><label for="margin-cm-cost">Cost ($)</label><input type="number" id="margin-cm-cost" data-f="cost" step="any" inputmode="decimal" value="60" autocomplete="off"></div><div class="field" data-mode="cm"><label for="margin-cm-margin">Target margin (%)</label><input type="number" id="margin-cm-margin" data-f="margin" step="any" inputmode="decimal" value="40" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Margin is profit as a share of the selling price. <strong>An item that costs $60 and sells for $100 has a gross margin of 40%, a profit of $40.00 and a markup of 66.67%.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Formulas:</strong> margin = (price − cost) ÷ price. Price from margin = cost ÷ (1 − margin). Markup = (price − cost) ÷ cost.</p><p><strong>Example:</strong> to earn a 40% margin on a $60 cost, price = $60 ÷ 0.60 = $100. The profit is $40, which is 40% of the price but 66.7% of the cost.</p><h3>Price needed for a target margin</h3><p>$60 cost.</p><div class="tbl-wrap"><table class="chart-tbl"><thead><tr><th>Target margin</th><th>Selling price</th><th>Markup</th></tr></thead><tbody><tr><td>20%</td><td>$75.00</td><td>25%</td></tr><tr><td>30%</td><td>$85.71</td><td>42.86%</td></tr><tr><td>40%</td><td>$100.00</td><td>66.67%</td></tr><tr><td>50%</td><td>$120.00</td><td>100%</td></tr><tr><td>60%</td><td>$150.00</td><td>150%</td></tr></tbody></table></div><p>Margin and markup are often confused: a 50% markup is only a 33.3% margin. Use the <a href="markup-calculator.html">markup calculator</a> to start from markup, and the <a href="profit-margin-calculator.html">profit margin calculator</a> for net margin.</p><p><strong>What is the difference between margin and markup?</strong><br>Margin is profit divided by the selling price; markup is profit divided by cost. A 25% markup equals a 20% margin.</p><p><strong>What is a good gross margin?</strong><br>It depends on the industry. Retail often sees 25% to 50%, software and services much more, and grocery much less.</p><p><strong>How do I set a price from a margin?</strong><br>Divide the cost by (1 minus the margin). A 40% margin on a $60 cost needs a $100 price.</p><p><strong>Why can't margin reach 100%?</strong><br>A 100% margin would mean the cost is zero. Margin is always less than 100%, while markup can be any size.</p><p><strong>Is gross margin the same as net margin?</strong><br>No. Gross margin only subtracts the cost of the goods. Net margin also subtracts operating costs, interest and taxes.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="markup-calculator.html"><strong>Markup Calculator</strong><span>Markup amount and percentage from cost and price.</span></a><a class="calc-card" href="profit-margin-calculator.html"><strong>Profit Margin Calculator</strong><span>Profit and profit margin from revenue and cost.</span></a><a class="calc-card" href="selling-price-calculator.html"><strong>Selling Price Calculator</strong><span>Set a price from your cost and a markup or margin target.</span></a><a class="calc-card" href="break-even-point-calculator.html"><strong>Break-Even Point Calculator</strong><span>Units and revenue needed to cover fixed costs.</span></a></div>
+    <p class="cat-more"><a href="financial-business-calculators.html">Financial, Accounting &amp; Business Calculators &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators are for planning and education, not financial, tax or legal advice. Results are estimates based on the numbers you enter. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

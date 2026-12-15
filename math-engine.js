@@ -3948,6 +3948,1166 @@
     return { answers: ans, steps: steps };
   }
 
+  /* ================= Batch 4A: finance (depreciation, annuities, business ratios) ================= */
+  function q4Pos(x) { return isNum(x) && x > 0; }
+  function q4Opt(x, d) { return isNum(x) ? x : (d || 0); }
+  function q4Pct(n, d) { d = d == null ? 2 : d; var f = Math.pow(10, d); return fmt(Math.round(n * f) / f) + '%'; }
+  function q4Ratio(n, d) { d = d == null ? 2 : d; var f = Math.pow(10, d); return fmt(Math.round(n * f) / f); }
+  function q4Fv(pmt, i, n, due) { var f = i === 0 ? n : (Math.pow(1 + i, n) - 1) / i; return pmt * f * (due ? (1 + i) : 1); }
+  function q4Pv(pmt, i, n, due) { var f = i === 0 ? n : (1 - Math.pow(1 + i, -n)) / i; return pmt * f * (due ? (1 + i) : 1); }
+
+  function ddbDepreciationCalc(v) {
+    var cost = v.cost, salv = q4Opt(v.salvage), life = Math.round(v.life), yr = isNum(v.year) ? Math.round(v.year) : 1;
+    if (!q4Pos(cost) || !isNum(life) || life < 1 || life > 60) return err('Enter the asset cost and a useful life from 1 to 60 years.');
+    if (salv < 0 || salv >= cost) return err('Salvage value must be zero or more and less than the cost.');
+    if (yr < 1 || yr > life) return err('The year must be between 1 and ' + life + '.');
+    var rate = 2 / life, bv = cost, rows = [], acc = 0;
+    for (var y = 1; y <= life; y++) {
+      var d = Math.max(0, Math.min(bv * rate, bv - salv)); bv -= d; acc += d; rows.push({ y: y, d: d, end: bv, acc: acc });
+    }
+    var r = rows[yr - 1];
+    var steps = ['Straight-line rate = 1 ÷ ' + life + ' = ' + q4Pct(100 / life) + '. The double-declining rate is twice that: ' + q4Pct(rate * 100) + '.',
+      'Each year, depreciation = beginning book value × ' + q4Pct(rate * 100) + ', but it never takes the book value below the salvage value of ' + usd(salv) + '.'];
+    var show = life <= 10 ? rows : rows.slice(0, 5);
+    show.forEach(function (x) { steps.push('Year ' + x.y + ': depreciation ' + usd(x.d) + ', book value at year end ' + usd(x.end) + '.'); });
+    if (life > 10) steps.push('… (the remaining years follow the same rule, ending at ' + usd(rows[life - 1].end) + ').');
+    return { answers: [{ label: 'Depreciation in year ' + yr + ':', value: usd(r.d) }, { label: 'Book value at end of year ' + yr + ':', value: usd(r.end) }, { label: 'Accumulated depreciation:', value: usd(r.acc) }, { label: 'Double-declining rate:', value: q4Pct(rate * 100) }], steps: steps };
+  }
+
+  function realEstateDepCalc(v) {
+    var price = v.price, land = q4Opt(v.land), month = Math.round(v.month), life = v.type === 'com' ? 39 : 27.5;
+    if (!q4Pos(price)) return err('Enter the purchase price.');
+    if (land < 0 || land >= price) return err('Land value must be zero or more and less than the purchase price.');
+    if (!isNum(month) || month < 1 || month > 12) return err('Choose the month the property was placed in service.');
+    var basis = price - land, annual = basis / life, first = annual * (12 - month + 0.5) / 12, rem = basis - first;
+    var full = Math.floor(rem / annual + 1e-9), last = rem - full * annual, yrs = 1 + full + (last > 0.005 ? 1 : 0);
+    var steps = ['Only the building can be depreciated: ' + usd(price) + ' − ' + usd(land) + ' land = ' + usd(basis) + '.',
+      (v.type === 'com' ? 'Commercial property is depreciated over 39 years' : 'Residential rental property is depreciated over 27.5 years') + ', straight line: ' + usd(basis) + ' ÷ ' + life + ' = ' + usd(annual) + ' a year.',
+      'Mid-month convention: the property counts as placed in service in the middle of month ' + month + ', so the first year gets ' + fmt(12 - month + 0.5) + ' of 12 months: ' + usd(annual) + ' × ' + fmt(12 - month + 0.5) + ' ÷ 12 = ' + usd(first) + '.',
+      'The rest (' + usd(rem) + ') is deducted ' + usd(annual) + ' a year, with a final partial year of ' + usd(last) + ', so the deductions run over ' + yrs + ' tax years.'];
+    return { answers: [{ label: 'Full-year depreciation:', value: usd(annual) }, { label: 'First-year deduction:', value: usd(first) }, { label: 'Monthly depreciation:', value: usd(annual / 12) }, { label: 'Depreciable basis:', value: usd(basis) }, { label: 'Tax years to fully depreciate:', value: String(yrs) }], steps: steps };
+  }
+
+  function fvAnnuityCalc(v) {
+    var p = v.pmt, rate = v.rate, yrs = v.years, f = Number(v.freq), due = v.type === 'begin';
+    if (!q4Pos(p) || !isNum(rate) || rate < 0 || !q4Pos(yrs) || !(f > 0)) return err('Enter the payment, an interest rate of 0 or more, and the number of years.');
+    var n = Math.round(yrs * f), i = rate / 100 / f, fv = q4Fv(p, i, n, due), tot = p * n;
+    var steps = ['Rate per period i = ' + fmt(rate) + '% ÷ ' + f + ' = ' + fmt(i * 100) + '%, number of payments n = ' + fmt(yrs) + ' × ' + f + ' = ' + n + '.',
+      'Future value = payment × ((1 + i)^n − 1) ÷ i' + (due ? ', times (1 + i) because payments are made at the start of each period' : '') + '.',
+      'FV = ' + usd(p) + ' × ' + q4Ratio(i === 0 ? n : (Math.pow(1 + i, n) - 1) / i, 4) + (due ? ' × ' + q4Ratio(1 + i, 6) : '') + ' = ' + usd(fv) + '.',
+      'You paid in ' + usd(tot) + ', so interest earned = ' + usd(fv) + ' − ' + usd(tot) + ' = ' + usd(fv - tot) + '.'];
+    return { answers: [{ label: 'Future value of the annuity:', value: usd(fv) }, { label: 'Total payments made:', value: usd(tot) }, { label: 'Interest earned:', value: usd(fv - tot) }], steps: steps };
+  }
+
+  function pvAnnuityCalc(v) {
+    var p = v.pmt, rate = v.rate, yrs = v.years, f = Number(v.freq), due = v.type === 'begin';
+    if (!q4Pos(p) || !isNum(rate) || rate < 0 || !q4Pos(yrs) || !(f > 0)) return err('Enter the payment, an interest rate of 0 or more, and the number of years.');
+    var n = Math.round(yrs * f), i = rate / 100 / f, pv = q4Pv(p, i, n, due), tot = p * n;
+    var steps = ['Rate per period i = ' + fmt(rate) + '% ÷ ' + f + ' = ' + fmt(i * 100) + '%, number of payments n = ' + n + '.',
+      'Present value = payment × (1 − (1 + i)^−n) ÷ i' + (due ? ', times (1 + i) because payments come at the start of each period' : '') + '.',
+      'PV = ' + usd(p) + ' × ' + q4Ratio(i === 0 ? n : (1 - Math.pow(1 + i, -n)) / i, 4) + (due ? ' × ' + q4Ratio(1 + i, 6) : '') + ' = ' + usd(pv) + '.',
+      'The payments add up to ' + usd(tot) + ', but because of interest they are worth ' + usd(pv) + ' today (a difference of ' + usd(tot - pv) + ').'];
+    return { answers: [{ label: 'Present value of the annuity:', value: usd(pv) }, { label: 'Total of all payments:', value: usd(tot) }, { label: 'Value lost to discounting:', value: usd(tot - pv) }], steps: steps };
+  }
+
+  function emiCalc(v) {
+    var P = v.amount, rate = v.rate, t = v.tenure, n = v.unit === 'months' ? Math.round(t) : Math.round(t * 12);
+    if (!q4Pos(P) || !isNum(rate) || rate < 0 || !q4Pos(t) || n < 1) return err('Enter the loan amount, an interest rate of 0 or more, and the tenure.');
+    var r = rate / 1200, emi = r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1), tot = emi * n, int1 = P * r;
+    var steps = ['Monthly rate r = ' + fmt(rate) + '% ÷ 12 = ' + q4Ratio(r * 100, 5) + '%, number of EMIs n = ' + n + '.',
+      'EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1) = ' + usd(P) + ' × ' + q4Ratio(r, 6) + ' × ' + q4Ratio(Math.pow(1 + r, n), 5) + ' ÷ ' + q4Ratio(Math.pow(1 + r, n) - 1, 5) + ' = ' + usd(emi) + '.',
+      'Total repaid = ' + usd(emi) + ' × ' + n + ' = ' + usd(tot) + ', so total interest = ' + usd(tot - P) + '.',
+      'In the first EMI, interest is ' + usd(P) + ' × ' + q4Ratio(r, 6) + ' = ' + usd(int1) + ' and principal is ' + usd(emi - int1) + '.'];
+    return { answers: [{ label: 'Monthly EMI:', value: usd(emi) }, { label: 'Total interest:', value: usd(tot - P) }, { label: 'Total payment:', value: usd(tot) }, { label: 'Interest share of total:', value: q4Pct((tot - P) / tot * 100, 1) }], steps: steps };
+  }
+
+  function equalPrincipalCalc(v) {
+    var P = v.amount, rate = v.rate, yrs = v.years, n = Math.round(yrs * 12);
+    if (!q4Pos(P) || !isNum(rate) || rate < 0 || !q4Pos(yrs) || n < 1) return err('Enter the loan amount, an interest rate of 0 or more, and the number of years.');
+    var r = rate / 1200, pr = P / n, first = pr + P * r, last = pr + pr * r, totInt = r * P * (n + 1) / 2;
+    var steps = ['Each payment repays the same principal: ' + usd(P) + ' ÷ ' + n + ' = ' + usd(pr) + '.',
+      'Interest is charged on the balance that is left, so payments shrink every month.',
+      'Payment 1 = ' + usd(pr) + ' + interest on ' + usd(P) + ' (' + usd(P * r) + ') = ' + usd(first) + '.',
+      'Payment 2 = ' + usd(pr) + ' + interest on ' + usd(P - pr) + ' (' + usd((P - pr) * r) + ') = ' + usd(pr + (P - pr) * r) + '.',
+      'Last payment = ' + usd(pr) + ' + interest on ' + usd(pr) + ' (' + usd(pr * r) + ') = ' + usd(last) + '.',
+      'Total interest = r × P × (n + 1) ÷ 2 = ' + usd(totInt) + '.'];
+    return { answers: [{ label: 'First payment:', value: usd(first) }, { label: 'Last payment:', value: usd(last) }, { label: 'Principal each month:', value: usd(pr) }, { label: 'Total interest:', value: usd(totInt) }, { label: 'Total paid:', value: usd(P + totInt) }], steps: steps };
+  }
+
+  function equivalentRateCalc(v) {
+    var rate = v.rate, from = v.from, to = v.to;
+    if (!isNum(rate) || rate < 0) return err('Enter an interest rate of 0 or more.');
+    var names = { '1': 'annually', '2': 'semiannually', '4': 'quarterly', '12': 'monthly', '365': 'daily', c: 'continuously' };
+    var ear = from === 'c' ? Math.exp(rate / 100) - 1 : Math.pow(1 + rate / 100 / Number(from), Number(from)) - 1;
+    var out = to === 'c' ? Math.log(1 + ear) * 100 : Number(to) * (Math.pow(1 + ear, 1 / Number(to)) - 1) * 100;
+    var steps = ['First find the effective annual rate (the true yearly growth) of ' + fmt(rate) + '% compounded ' + names[from] + ': ' + (from === 'c' ? 'e^' + fmt(rate / 100) + ' − 1' : '(1 + ' + fmt(rate) + '% ÷ ' + from + ')^' + from + ' − 1') + ' = ' + q4Pct(ear * 100, 4) + '.',
+      'Now find the rate that gives the same effective annual rate when compounded ' + names[to] + ': ' + (to === 'c' ? 'ln(1 + ' + q4Ratio(ear, 6) + ')' : to + ' × ((1 + ' + q4Ratio(ear, 6) + ')^(1/' + to + ') − 1)') + ' = ' + q4Pct(out, 4) + '.'];
+    return { answers: [{ label: 'Equivalent rate, compounded ' + names[to] + ':', value: q4Pct(out, 4) }, { label: 'Effective annual rate:', value: q4Pct(ear * 100, 4) }], steps: steps };
+  }
+
+  function loanAffordCalc(v) {
+    var pay = v.pay, rate = v.rate, yrs = v.years, down = q4Opt(v.down);
+    if (!q4Pos(pay) || !isNum(rate) || rate < 0 || !q4Pos(yrs)) return err('Enter the monthly payment you can afford, an interest rate of 0 or more, and the loan term.');
+    if (down < 0) return err('Down payment cannot be negative.');
+    var n = Math.round(yrs * 12), r = rate / 1200, loan = q4Pv(pay, r, n, false), totInt = pay * n - loan;
+    var steps = ['Monthly rate r = ' + fmt(rate) + '% ÷ 12 = ' + q4Ratio(r * 100, 5) + '%, number of payments n = ' + n + '.',
+      'Loan you can carry = payment × (1 − (1 + r)^−n) ÷ r = ' + usd(pay) + ' × ' + q4Ratio(r === 0 ? n : (1 - Math.pow(1 + r, -n)) / r, 4) + ' = ' + usd(loan) + '.',
+      'Add your down payment of ' + usd(down) + ' to get the total price you can buy: ' + usd(loan + down) + '.',
+      'Over the whole loan you would pay ' + usd(pay * n) + ', of which ' + usd(totInt) + ' is interest.'];
+    return { answers: [{ label: 'Loan you can afford:', value: usd(loan) }, { label: 'Price including down payment:', value: usd(loan + down) }, { label: 'Total interest:', value: usd(totInt) }, { label: 'Total of payments:', value: usd(pay * n) }], steps: steps };
+  }
+
+  function pitiCalc(v) {
+    var price = v.price, dp = v.down, rate = v.rate, yrs = v.years, tax = q4Opt(v.tax), ins = q4Opt(v.ins), hoa = q4Opt(v.hoa), pmiRate = q4Opt(v.pmi, 0.5);
+    if (!q4Pos(price) || !isNum(dp) || dp < 0 || dp >= 100 || !isNum(rate) || rate < 0 || !q4Pos(yrs)) return err('Enter the home price, a down payment from 0% to under 100%, the interest rate and the loan term.');
+    var loan = price * (1 - dp / 100), n = Math.round(yrs * 12), r = rate / 1200, pi = r === 0 ? loan / n : loan * r / (1 - Math.pow(1 + r, -n));
+    var mt = price * tax / 100 / 12, mi = ins / 12, pm = dp < 20 ? loan * pmiRate / 100 / 12 : 0, tot = pi + mt + mi + hoa + pm;
+    var steps = ['Loan amount = ' + usd(price) + ' × (1 − ' + fmt(dp) + '%) = ' + usd(loan) + '.',
+      'Principal and interest = ' + usd(pi) + ' a month (' + fmt(rate) + '% over ' + n + ' months).',
+      'Property tax = ' + usd(price) + ' × ' + fmt(tax) + '% ÷ 12 = ' + usd(mt) + '. Homeowners insurance = ' + usd(ins) + ' ÷ 12 = ' + usd(mi) + '.',
+      dp < 20 ? 'Because the down payment is under 20%, private mortgage insurance is added: ' + usd(loan) + ' × ' + fmt(pmiRate) + '% ÷ 12 = ' + usd(pm) + '.' : 'The down payment is 20% or more, so no mortgage insurance is added.',
+      'Total monthly payment = ' + usd(pi) + ' + ' + usd(mt) + ' + ' + usd(mi) + ' + ' + usd(hoa) + ' HOA + ' + usd(pm) + ' PMI = ' + usd(tot) + '.'];
+    return { answers: [{ label: 'Total monthly payment:', value: usd(tot) }, { label: 'Principal and interest:', value: usd(pi) }, { label: 'Property tax:', value: usd(mt) }, { label: 'Homeowners insurance:', value: usd(mi) }, { label: 'HOA dues:', value: usd(hoa) }, { label: 'Mortgage insurance (PMI):', value: usd(pm) }, { label: 'Loan amount:', value: usd(loan) }], steps: steps };
+  }
+
+  function investmentCalc(v) {
+    var start = q4Opt(v.start), mo = q4Opt(v.monthly), rate = v.rate, yrs = v.years, infl = q4Opt(v.infl);
+    if (!isNum(rate) || rate < -50 || !q4Pos(yrs) || start < 0 || mo < 0 || (start === 0 && mo === 0)) return err('Enter a starting amount or a monthly contribution, a yearly return and the number of years.');
+    var n = Math.round(yrs * 12), i = rate / 1200, g = Math.pow(1 + i, n), fv = start * g + mo * (i === 0 ? n : (g - 1) / i), put = start + mo * n;
+    var steps = ['Monthly return i = ' + fmt(rate) + '% ÷ 12 = ' + q4Ratio(i * 100, 5) + '%, months n = ' + n + '.',
+      'Growth of the starting amount = ' + usd(start) + ' × (1 + i)^n = ' + usd(start * g) + '.',
+      'Growth of the monthly deposits = ' + usd(mo) + ' × ((1 + i)^n − 1) ÷ i = ' + usd(fv - start * g) + '.',
+      'Future value = ' + usd(fv) + '. You put in ' + usd(put) + ', so growth is ' + usd(fv - put) + '.'];
+    var ans = [{ label: 'Future value:', value: usd(fv) }, { label: 'Total you contributed:', value: usd(put) }, { label: 'Investment growth:', value: usd(fv - put) }];
+    if (infl > 0) { var real = fv / Math.pow(1 + infl / 100, yrs); ans.push({ label: 'Worth in today\'s dollars (' + fmt(infl) + '% inflation):', value: usd(real) }); steps.push('Adjusting for ' + fmt(infl) + '% inflation over ' + fmt(yrs) + ' years: ' + usd(fv) + ' ÷ ' + q4Ratio(Math.pow(1 + infl / 100, yrs), 4) + ' = ' + usd(real) + ' in today\'s buying power.'); }
+    return { answers: ans, steps: steps };
+  }
+
+  function layawayCalc(v) {
+    var price = v.price, dp = q4Opt(v.deposit), fee = q4Opt(v.fee), wk = Math.round(v.weeks);
+    if (!q4Pos(price) || dp < 0 || dp > 100 || fee < 0 || !isNum(wk) || wk < 1) return err('Enter the item price, a deposit from 0% to 100%, any fee, and the number of weeks.');
+    var dep = price * dp / 100, bal = price - dep, tot = price + fee, per = (bal + fee) / wk;
+    var steps = ['Deposit = ' + usd(price) + ' × ' + fmt(dp) + '% = ' + usd(dep) + '.', 'Left to pay = ' + usd(price) + ' − ' + usd(dep) + ' = ' + usd(bal) + ', plus the layaway fee of ' + usd(fee) + ' = ' + usd(bal + fee) + '.',
+      'Spread over ' + wk + ' weeks: ' + usd(bal + fee) + ' ÷ ' + wk + ' = ' + usd(per) + ' a week.', 'Total cost = ' + usd(price) + ' + ' + usd(fee) + ' fee = ' + usd(tot) + '.'];
+    return { answers: [{ label: 'Weekly payment:', value: usd(per) }, { label: 'Deposit due today:', value: usd(dep) }, { label: 'Balance plus fee:', value: usd(bal + fee) }, { label: 'Total cost:', value: usd(tot) }], steps: steps };
+  }
+
+  function marginFromPrice(v) {
+    var c = v.cost, p = v.price;
+    if (!isNum(c) || !isNum(p) || c < 0 || p <= 0) return err('Enter the cost (0 or more) and a selling price above 0.');
+    var profit = p - c, m = profit / p * 100, mk = c > 0 ? profit / c * 100 : null;
+    var steps = ['Profit = selling price − cost = ' + usd(p) + ' − ' + usd(c) + ' = ' + usd(profit) + '.', 'Gross margin = profit ÷ selling price = ' + usd(profit) + ' ÷ ' + usd(p) + ' = ' + q4Pct(m) + '.'];
+    var ans = [{ label: 'Gross margin:', value: q4Pct(m) }, { label: 'Profit:', value: usd(profit) }];
+    if (mk !== null) { ans.push({ label: 'Markup on cost:', value: q4Pct(mk) }); steps.push('For comparison, markup = profit ÷ cost = ' + usd(profit) + ' ÷ ' + usd(c) + ' = ' + q4Pct(mk) + '. Margin is measured against the price, markup against the cost.'); }
+    return { answers: ans, steps: steps };
+  }
+  function priceFromMargin(v) {
+    var c = v.cost, m = v.margin;
+    if (!isNum(c) || c < 0 || !isNum(m) || m < 0 || m >= 100) return err('Enter the cost and a margin from 0% to under 100%.');
+    var p = c / (1 - m / 100), profit = p - c;
+    return { answers: [{ label: 'Selling price:', value: usd(p) }, { label: 'Profit:', value: usd(profit) }, { label: 'Markup on cost:', value: c > 0 ? q4Pct(profit / c * 100) : 'n/a' }], steps: ['Margin is a share of the selling price, so cost is ' + fmt(100 - m) + '% of the price.', 'Price = cost ÷ (1 − margin) = ' + usd(c) + ' ÷ ' + q4Ratio(1 - m / 100, 4) + ' = ' + usd(p) + '.', 'Profit = ' + usd(p) + ' − ' + usd(c) + ' = ' + usd(profit) + ', which is ' + fmt(m) + '% of ' + usd(p) + '.'] };
+  }
+
+  function markdownCalc(v) {
+    var c = v.cost, p = v.price, md = v.markdown;
+    if (!isNum(c) || c < 0 || !q4Pos(p) || !isNum(md) || md < 0 || md >= 100) return err('Enter the cost, the regular price and a markdown from 0% to under 100%.');
+    var np = p * (1 - md / 100), op = p - c, nprofit = np - c, om = op / p * 100, nm = nprofit / np * 100;
+    var steps = ['Sale price = ' + usd(p) + ' × (1 − ' + fmt(md) + '%) = ' + usd(np) + ' (you save the customer ' + usd(p - np) + ').', 'Profit per unit falls from ' + usd(op) + ' (margin ' + q4Pct(om) + ') to ' + usd(nprofit) + ' (margin ' + (np > 0 ? q4Pct(nm) : 'n/a') + ').'];
+    var ans = [{ label: 'New selling price:', value: usd(np) }, { label: 'Profit per unit:', value: usd(nprofit) }, { label: 'New gross margin:', value: np > 0 ? q4Pct(nm) : 'n/a' }, { label: 'Old gross margin:', value: q4Pct(om) }];
+    if (nprofit > 0 && op > 0) { var more = op / nprofit; ans.push({ label: 'Sales needed to earn the same profit:', value: q4Ratio(more, 2) + '× the old volume' }); steps.push('To earn the same total profit you must sell ' + usd(op) + ' ÷ ' + usd(nprofit) + ' = ' + q4Ratio(more, 2) + ' times as many units.'); }
+    else if (nprofit <= 0) steps.push('At this markdown the price is at or below cost, so every sale loses money or breaks even.');
+    return { answers: ans, steps: steps };
+  }
+
+  function profitCalc(v) {
+    var p = v.price, u = v.units, uc = q4Opt(v.ucost), fx = q4Opt(v.fixed);
+    if (!q4Pos(p) || !q4Pos(u) || uc < 0 || fx < 0) return err('Enter the price per unit, the units sold, and your costs (0 or more).');
+    var rev = p * u, vc = uc * u, gp = rev - vc, np = gp - fx, be = p > uc ? fx / (p - uc) : null;
+    var steps = ['Revenue = ' + usd(p) + ' × ' + fmt(u) + ' units = ' + usd(rev) + '.', 'Variable costs = ' + usd(uc) + ' × ' + fmt(u) + ' = ' + usd(vc) + ', so gross profit = ' + usd(gp) + '.', 'Net profit = gross profit − fixed costs = ' + usd(gp) + ' − ' + usd(fx) + ' = ' + usd(np) + '.', 'Net profit margin = ' + usd(np) + ' ÷ ' + usd(rev) + ' = ' + q4Pct(np / rev * 100) + '.'];
+    var ans = [{ label: 'Net profit:', value: usd(np) }, { label: 'Revenue:', value: usd(rev) }, { label: 'Gross profit:', value: usd(gp) }, { label: 'Net profit margin:', value: q4Pct(np / rev * 100) }];
+    if (be !== null) { ans.push({ label: 'Break-even units:', value: fmt(Math.ceil(be)) }); steps.push('Break-even = fixed costs ÷ (price − unit cost) = ' + usd(fx) + ' ÷ ' + usd(p - uc) + ' = ' + q4Ratio(be, 2) + ', so about ' + Math.ceil(be) + ' units.'); }
+    return { answers: ans, steps: steps };
+  }
+
+  function sellingPriceCalc(v) {
+    var c = v.cost, pct = v.pct, m = v.method;
+    if (!isNum(c) || c < 0 || !isNum(pct) || pct < 0) return err('Enter the cost and the percentage you want to earn.');
+    if (m === 'margin' && pct >= 100) return err('A margin must be under 100%.');
+    var p = m === 'margin' ? c / (1 - pct / 100) : c * (1 + pct / 100), profit = p - c;
+    var other = m === 'margin' ? (c > 0 ? profit / c * 100 : null) : profit / p * 100;
+    var steps = [m === 'margin' ? 'Margin is a share of the selling price: price = cost ÷ (1 − margin) = ' + usd(c) + ' ÷ ' + q4Ratio(1 - pct / 100, 4) + ' = ' + usd(p) + '.' : 'Markup is added to the cost: price = cost × (1 + markup) = ' + usd(c) + ' × ' + q4Ratio(1 + pct / 100, 4) + ' = ' + usd(p) + '.', 'Profit per item = ' + usd(p) + ' − ' + usd(c) + ' = ' + usd(profit) + '.'];
+    return { answers: [{ label: 'Selling price:', value: usd(p) }, { label: 'Profit per item:', value: usd(profit) }, { label: m === 'margin' ? 'Equivalent markup:' : 'Equivalent margin:', value: other === null ? 'n/a' : q4Pct(other) }], steps: steps };
+  }
+
+  function q4PayBlock(annual, steps) {
+    return [{ label: 'Gross pay per year:', value: usd(annual) }, { label: 'Per month:', value: usd(annual / 12) }, { label: 'Per paycheck, semimonthly (24):', value: usd(annual / 24) }, { label: 'Per paycheck, biweekly (26):', value: usd(annual / 26) }, { label: 'Per week:', value: usd(annual / 52) }];
+  }
+  function grossPayHourly(v) {
+    var rate = v.rate, h = v.hours, ot = q4Opt(v.ot), mult = isNum(v.mult) ? v.mult : 1.5;
+    if (!q4Pos(rate) || !q4Pos(h) || ot < 0 || mult < 1) return err('Enter an hourly rate, regular hours per week, and overtime hours (0 or more).');
+    var reg = rate * h, otp = rate * mult * ot, wk = reg + otp;
+    return { answers: q4PayBlock(wk * 52), steps: ['Regular pay = ' + usd(rate) + ' × ' + fmt(h) + ' hours = ' + usd(reg) + '.', 'Overtime pay = ' + usd(rate) + ' × ' + fmt(mult) + ' × ' + fmt(ot) + ' hours = ' + usd(otp) + '.', 'Gross pay per week = ' + usd(reg) + ' + ' + usd(otp) + ' = ' + usd(wk) + '.', 'Annual = weekly × 52 = ' + usd(wk * 52) + '. Monthly = annual ÷ 12. This is before taxes and deductions.'] };
+  }
+  function grossPaySalary(v) {
+    var s = v.salary;
+    if (!q4Pos(s)) return err('Enter your annual salary.');
+    return { answers: q4PayBlock(s), steps: ['Annual salary: ' + usd(s) + '.', 'Per month = ' + usd(s) + ' ÷ 12 = ' + usd(s / 12) + '. Semimonthly = ÷ 24 = ' + usd(s / 24) + '. Biweekly = ÷ 26 = ' + usd(s / 26) + '. Weekly = ÷ 52 = ' + usd(s / 52) + '.', 'These are gross amounts, before taxes and deductions. Divide by 2,080 hours to get the equivalent hourly rate: ' + usd(s / 2080) + '.'] };
+  }
+
+  function q4ParseTime(tok) {
+    var m = /^\s*(\d{1,2})(?::(\d{2}))?\s*([ap]\.?m\.?)?\s*$/i.exec(tok);
+    if (!m) return null;
+    var h = Number(m[1]), mi = m[2] ? Number(m[2]) : 0, ap = m[3] ? m[3][0].toLowerCase() : null;
+    if (mi > 59 || h > 24) return null;
+    if (ap) { if (h < 1 || h > 12) return null; h = (h % 12) + (ap === 'p' ? 12 : 0); }
+    return h * 60 + mi;
+  }
+  function q4HM(mins) { var h = Math.floor(mins / 60), m = Math.round(mins % 60); if (m === 60) { h++; m = 0; } return h + ':' + (m < 10 ? '0' : '') + m; }
+  function timeCardCalc(v) {
+    var lines = String(v.lines || '').split(/\n/).map(function (s) { return s.trim(); }).filter(Boolean), rate = q4Opt(v.rate), ota = isNum(v.otafter) ? v.otafter : 40, total = 0, steps = [];
+    if (!lines.length) return err('Enter at least one day, like "8:00 AM, 5:00 PM, 30".');
+    for (var k = 0; k < lines.length; k++) {
+      var parts = lines[k].split(/[,;|]+|\s+-\s+|\s+to\s+/i).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (parts.length < 2) return err('Line ' + (k + 1) + ' needs a start time and an end time, like "8:00 AM, 5:00 PM, 30".');
+      var a = q4ParseTime(parts[0]), b = q4ParseTime(parts[1]), br = parts.length > 2 ? Number(parts[2]) : 0;
+      if (a === null || b === null || !isFinite(br) || br < 0) return err('Line ' + (k + 1) + ' has a time or break that is not readable. Use times like 8:00 AM or 17:30, and a break in minutes.');
+      var d = b - a; if (d <= 0) d += 1440; d -= br;
+      if (d < 0) return err('Line ' + (k + 1) + ': the break is longer than the shift.');
+      total += d; steps.push('Day ' + (k + 1) + ': ' + parts[0] + ' to ' + parts[1] + ' minus ' + br + ' minute break = ' + q4HM(d) + ' (' + q4Ratio(d / 60, 2) + ' hours).');
+    }
+    var th = total / 60, reg = Math.min(th, ota), ot = Math.max(0, th - ota);
+    steps.push('Total = ' + q4HM(total) + ' = ' + q4Ratio(th, 2) + ' hours. Hours over ' + fmt(ota) + ' count as overtime: ' + q4Ratio(ot, 2) + '.');
+    var ans = [{ label: 'Total hours:', value: q4HM(total) + ' (' + q4Ratio(th, 2) + ' decimal)' }, { label: 'Regular hours:', value: q4Ratio(reg, 2) }, { label: 'Overtime hours:', value: q4Ratio(ot, 2) }];
+    if (rate > 0) { var pay = rate * reg + rate * 1.5 * ot; ans.push({ label: 'Gross pay:', value: usd(pay) }); steps.push('Pay = ' + usd(rate) + ' × ' + q4Ratio(reg, 2) + ' + ' + usd(rate) + ' × 1.5 × ' + q4Ratio(ot, 2) + ' = ' + usd(pay) + '.'); }
+    return { answers: ans, steps: steps };
+  }
+
+  function liquidityCalc(v) {
+    var cash = q4Opt(v.cash), rec = q4Opt(v.rec), inv = q4Opt(v.inv), oth = q4Opt(v.other), cl = v.cl;
+    if (!q4Pos(cl) || cash < 0 || rec < 0 || inv < 0 || oth < 0) return err('Enter your current liabilities (above 0) and your current assets (0 or more).');
+    var ca = cash + rec + inv + oth, cur = ca / cl, quick = (cash + rec) / cl, cr = cash / cl;
+    var read = cur >= 2 ? 'comfortable' : cur >= 1 ? 'adequate but thin' : 'below 1, meaning short-term debts exceed short-term assets';
+    return { answers: [{ label: 'Current ratio:', value: q4Ratio(cur) }, { label: 'Quick (acid-test) ratio:', value: q4Ratio(quick) }, { label: 'Cash ratio:', value: q4Ratio(cr) }, { label: 'Working capital:', value: usd(ca - cl) }], steps: ['Current assets = cash + receivables + inventory + other = ' + usd(ca) + '.', 'Current ratio = current assets ÷ current liabilities = ' + usd(ca) + ' ÷ ' + usd(cl) + ' = ' + q4Ratio(cur, 3) + ' (' + read + ').', 'Quick ratio leaves out inventory: (' + usd(cash) + ' + ' + usd(rec) + ') ÷ ' + usd(cl) + ' = ' + q4Ratio(quick, 3) + '.', 'Cash ratio = ' + usd(cash) + ' ÷ ' + usd(cl) + ' = ' + q4Ratio(cr, 3) + '. Working capital = ' + usd(ca) + ' − ' + usd(cl) + ' = ' + usd(ca - cl) + '.'] };
+  }
+
+  function profitabilityCalc(v) {
+    var rev = v.revenue, cogs = q4Opt(v.cogs), opex = q4Opt(v.opex), intr = q4Opt(v.interest), tax = q4Opt(v.tax), assets = v.assets, eq = v.equity;
+    if (!q4Pos(rev) || cogs < 0 || opex < 0 || intr < 0 || tax < 0) return err('Enter revenue above 0 and costs of 0 or more.');
+    var gp = rev - cogs, oi = gp - opex, ni = oi - intr - tax;
+    var steps = ['Gross profit = revenue − cost of goods sold = ' + usd(rev) + ' − ' + usd(cogs) + ' = ' + usd(gp) + ', a gross margin of ' + q4Pct(gp / rev * 100) + '.', 'Operating income = gross profit − operating expenses = ' + usd(oi) + ', an operating margin of ' + q4Pct(oi / rev * 100) + '.', 'Net income = operating income − interest − taxes = ' + usd(ni) + ', a net margin of ' + q4Pct(ni / rev * 100) + '.'];
+    var ans = [{ label: 'Gross profit margin:', value: q4Pct(gp / rev * 100) }, { label: 'Operating margin:', value: q4Pct(oi / rev * 100) }, { label: 'Net profit margin:', value: q4Pct(ni / rev * 100) }, { label: 'Net income:', value: usd(ni) }];
+    if (q4Pos(assets)) { ans.push({ label: 'Return on assets (ROA):', value: q4Pct(ni / assets * 100) }); steps.push('ROA = net income ÷ total assets = ' + usd(ni) + ' ÷ ' + usd(assets) + ' = ' + q4Pct(ni / assets * 100) + '.'); }
+    if (q4Pos(eq)) { ans.push({ label: 'Return on equity (ROE):', value: q4Pct(ni / eq * 100) }); steps.push('ROE = net income ÷ shareholders\' equity = ' + usd(ni) + ' ÷ ' + usd(eq) + ' = ' + q4Pct(ni / eq * 100) + '.'); }
+    return { answers: ans, steps: steps };
+  }
+
+  function debtRatioCalc(v) {
+    var a = v.assets, l = v.liabilities;
+    if (!q4Pos(a) || !isNum(l) || l < 0) return err('Enter total assets above 0 and total liabilities of 0 or more.');
+    var eq = a - l, dr = l / a, steps = ['Debt ratio = total liabilities ÷ total assets = ' + usd(l) + ' ÷ ' + usd(a) + ' = ' + q4Ratio(dr, 4) + ' (' + q4Pct(dr * 100) + ' of assets are financed by debt).', 'Equity = assets − liabilities = ' + usd(eq) + '.'];
+    var ans = [{ label: 'Debt ratio:', value: q4Ratio(dr, 3) + ' (' + q4Pct(dr * 100) + ')' }, { label: 'Equity:', value: usd(eq) }];
+    if (eq > 0) { ans.push({ label: 'Debt-to-equity ratio:', value: q4Ratio(l / eq, 3) }, { label: 'Equity multiplier:', value: q4Ratio(a / eq, 3) }); steps.push('Debt-to-equity = ' + usd(l) + ' ÷ ' + usd(eq) + ' = ' + q4Ratio(l / eq, 3) + '. Equity multiplier = assets ÷ equity = ' + q4Ratio(a / eq, 3) + '.'); }
+    else steps.push('Liabilities are at least as large as assets, so equity is zero or negative and equity-based ratios are not meaningful.');
+    return { answers: ans, steps: steps };
+  }
+
+  function stockRatiosCalc(v) {
+    var price = v.price, eps = v.eps, div = q4Opt(v.div), bv = v.bv, g = v.growth;
+    if (!q4Pos(price) || !isNum(eps)) return err('Enter the share price and earnings per share.');
+    var ans = [], steps = [];
+    if (eps > 0) { ans.push({ label: 'Price-to-earnings (P/E):', value: q4Ratio(price / eps) }, { label: 'Earnings yield:', value: q4Pct(eps / price * 100) }); steps.push('P/E = price ÷ earnings per share = ' + usd(price) + ' ÷ ' + usd(eps) + ' = ' + q4Ratio(price / eps, 3) + '. Earnings yield = ' + usd(eps) + ' ÷ ' + usd(price) + ' = ' + q4Pct(eps / price * 100) + '.'); }
+    else { ans.push({ label: 'Price-to-earnings (P/E):', value: 'n/a (negative earnings)' }); steps.push('Earnings per share is zero or negative, so P/E is not meaningful.'); }
+    if (div > 0) { ans.push({ label: 'Dividend yield:', value: q4Pct(div / price * 100) }); steps.push('Dividend yield = annual dividend ÷ price = ' + usd(div) + ' ÷ ' + usd(price) + ' = ' + q4Pct(div / price * 100) + '.'); if (eps > 0) { ans.push({ label: 'Payout ratio:', value: q4Pct(div / eps * 100) }); steps.push('Payout ratio = dividend ÷ earnings = ' + usd(div) + ' ÷ ' + usd(eps) + ' = ' + q4Pct(div / eps * 100) + '.'); } }
+    if (q4Pos(bv)) { ans.push({ label: 'Price-to-book (P/B):', value: q4Ratio(price / bv) }); steps.push('P/B = price ÷ book value per share = ' + usd(price) + ' ÷ ' + usd(bv) + ' = ' + q4Ratio(price / bv, 3) + '.'); }
+    if (q4Pos(g) && eps > 0) { ans.push({ label: 'PEG ratio:', value: q4Ratio(price / eps / g) }); steps.push('PEG = P/E ÷ expected earnings growth = ' + q4Ratio(price / eps, 3) + ' ÷ ' + fmt(g) + ' = ' + q4Ratio(price / eps / g, 3) + '.'); }
+    return { answers: ans, steps: steps };
+  }
+
+  function gstAdd(v) {
+    var a = v.amount, r = v.rate;
+    if (!q4Pos(a) || !isNum(r) || r < 0) return err('Enter the amount before GST and a GST rate of 0 or more.');
+    var g = a * r / 100;
+    return { answers: [{ label: 'Total including GST:', value: usd(a + g) }, { label: 'GST amount:', value: usd(g) }, { label: 'CGST + SGST (half each):', value: usd(g / 2) + ' + ' + usd(g / 2) }], steps: ['GST = amount × rate = ' + usd(a) + ' × ' + fmt(r) + '% = ' + usd(g) + '.', 'Total = ' + usd(a) + ' + ' + usd(g) + ' = ' + usd(a + g) + '.', 'Where GST is split into a central and a state part (as in India), each half is ' + usd(g / 2) + '.'] };
+  }
+  function gstRemove(v) {
+    var t = v.total, r = v.rate;
+    if (!q4Pos(t) || !isNum(r) || r < 0) return err('Enter the price including GST and a GST rate of 0 or more.');
+    var net = t / (1 + r / 100), g = t - net;
+    return { answers: [{ label: 'Price before GST:', value: usd(net) }, { label: 'GST included:', value: usd(g) }, { label: 'CGST + SGST (half each):', value: usd(g / 2) + ' + ' + usd(g / 2) }], steps: ['The price includes GST, so price before GST = total ÷ (1 + rate) = ' + usd(t) + ' ÷ ' + q4Ratio(1 + r / 100, 4) + ' = ' + usd(net) + '.', 'GST = ' + usd(t) + ' − ' + usd(net) + ' = ' + usd(g) + '.', 'Do not subtract the rate from the total: ' + fmt(r) + '% of ' + usd(t) + ' would give the wrong answer, because GST was added to the smaller pre-tax price.'] };
+  }
+
+  function deferredAnnuityCalc(v) {
+    var p = v.pmt, rate = v.rate, yrs = v.years, df = q4Opt(v.defer);
+    if (!q4Pos(p) || !isNum(rate) || rate < 0 || !q4Pos(yrs) || df < 0) return err('Enter the monthly payment, a rate of 0 or more, the years of payments and the years until they start.');
+    var n = Math.round(yrs * 12), i = rate / 1200, pvStart = q4Pv(p, i, n, false), k = Math.round(df * 12), today = pvStart / Math.pow(1 + i, k);
+    return { answers: [{ label: 'Value today:', value: usd(today) }, { label: 'Value when payments begin:', value: usd(pvStart) }, { label: 'Total of all payments:', value: usd(p * n) }], steps: ['Monthly rate i = ' + fmt(rate) + '% ÷ 12 = ' + q4Ratio(i * 100, 5) + '%. Payments: ' + n + ' months, starting after ' + k + ' months.', 'Value at the start of the payments = ' + usd(p) + ' × (1 − (1 + i)^−' + n + ') ÷ i = ' + usd(pvStart) + '.', 'Discount that back over the ' + k + '-month wait: ' + usd(pvStart) + ' ÷ (1 + i)^' + k + ' = ' + usd(today) + '.', 'The payments add up to ' + usd(p * n) + ' but are worth ' + usd(today) + ' today.'] };
+  }
+
+  function q4Flows(s) { var l = parseList(s); return l && l.length ? l : null; }
+  function pvCashFlowsCalc(v) {
+    var f = q4Flows(v.flows), r = v.rate;
+    if (!f) return err('Enter the cash flows as numbers separated by commas, for example 1000, 1500, 2000.');
+    if (!isNum(r) || r <= -100) return err('Enter a discount rate per period, such as 8.');
+    var pv = 0, steps = ['Each cash flow is divided by (1 + ' + fmt(r) + '%) raised to its period number.'];
+    f.forEach(function (c, k) { var d = c / Math.pow(1 + r / 100, k + 1); pv += d; if (k < 12) steps.push('Period ' + (k + 1) + ': ' + usd(c) + ' ÷ ' + q4Ratio(Math.pow(1 + r / 100, k + 1), 5) + ' = ' + usd(d) + '.'); });
+    if (f.length > 12) steps.push('… and so on for the remaining ' + (f.length - 12) + ' periods.');
+    var tot = f.reduce(function (a, b) { return a + b; }, 0);
+    steps.push('Present value = sum of the discounted flows = ' + usd(pv) + '.');
+    return { answers: [{ label: 'Present value:', value: usd(pv) }, { label: 'Total of the cash flows:', value: usd(tot) }, { label: 'Number of periods:', value: String(f.length) }], steps: steps };
+  }
+  function fvCashFlowsCalc(v) {
+    var f = q4Flows(v.flows), r = v.rate;
+    if (!f) return err('Enter the cash flows as numbers separated by commas, for example 1000, 1500, 2000.');
+    if (!isNum(r) || r <= -100) return err('Enter an interest rate per period, such as 8.');
+    var n = f.length, fv = 0, steps = ['Each cash flow grows at ' + fmt(r) + '% per period from its period to the end of period ' + n + '.'];
+    f.forEach(function (c, k) { var g = Math.pow(1 + r / 100, n - (k + 1)), d = c * g; fv += d; if (k < 12) steps.push('Period ' + (k + 1) + ': ' + usd(c) + ' × ' + q4Ratio(g, 5) + ' = ' + usd(d) + '.'); });
+    if (n > 12) steps.push('… and so on for the remaining ' + (n - 12) + ' periods.');
+    var tot = f.reduce(function (a, b) { return a + b; }, 0);
+    steps.push('Future value = sum of the grown flows = ' + usd(fv) + '.');
+    return { answers: [{ label: 'Future value:', value: usd(fv) }, { label: 'Total of the cash flows:', value: usd(tot) }, { label: 'Growth from interest:', value: usd(fv - tot) }], steps: steps };
+  }
+
+  /* ================= Batch 4B: algebra, number theory and fractions ================= */
+  function q4Int(x) { return isNum(x) && Math.floor(x) === x; }
+  function q4Commas(s) { return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function q4Clean(n) { return Number(n.toPrecision(12)); }
+  function q4BigText(b) {
+    var neg = b < BigInt(0), s = (neg ? -b : b).toString();
+    if (s.length <= 30) return (neg ? '-' : '') + q4Commas(s);
+    return (neg ? '-' : '') + s[0] + '.' + s.slice(1, 8) + ' × 10^' + (s.length - 1) + ' (' + s.length + ' digits)';
+  }
+  function q4Sup(n) { var m = '⁰¹²³⁴⁵⁶⁷⁸⁹'; return String(n).split('').map(function (c) { return m[+c]; }).join(''); }
+  function q4RadSym(i) { return i === 2 ? '√' : i === 3 ? '∛' : i === 4 ? '∜' : q4Sup(i) + '√'; }
+  function q4Divisors(n) {
+    var lo = [], hi = [];
+    for (var d = 1; d * d <= n; d++) { if (n % d === 0) { lo.push(d); if (d * d !== n) hi.push(n / d); } }
+    return lo.concat(hi.reverse());
+  }
+  function q4Frac(n, d) { var g = gcd(n, d) || 1; n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return { n: n, d: d, s: d === 1 ? String(n) : n + '/' + d }; }
+  function q4ParseFrac(t) {
+    t = String(t).trim(); var m;
+    if ((m = /^(-?\d+)\s*\/\s*(-?\d+)$/.exec(t))) { var n = +m[1], d = +m[2]; if (d === 0) return null; return q4Frac(n, d); }
+    if (/^-?\d+$/.test(t)) return q4Frac(+t, 1);
+    return null;
+  }
+
+  function cubicEquationCalc(v) {
+    var a = v.a, b = v.b, c = v.c, d = v.d;
+    if (![a, b, c, d].every(isNum)) return err('Enter all four coefficients a, b, c and d.');
+    if (a === 0) return err('The coefficient a cannot be 0, or it is not a cubic. Use the quadratic calculator instead.');
+    var B = b / a, C = c / a, D = d / a, p = C - B * B / 3, q = 2 * B * B * B / 27 - B * C / 3 + D, sh = -B / 3;
+    var disc = q * q / 4 + p * p * p / 27, tol = 1e-10 * Math.max(q * q / 4, Math.abs(p * p * p / 27), 1e-300);
+    var roots = [], kind;
+    if (Math.abs(disc) <= tol) {
+      if (Math.abs(p) < 1e-12 && Math.abs(q) < 1e-12) { roots = [{ re: sh, im: 0 }, { re: sh, im: 0 }, { re: sh, im: 0 }]; kind = 'one real root repeated three times'; }
+      else { roots = [{ re: 3 * q / p + sh, im: 0 }, { re: -3 * q / (2 * p) + sh, im: 0 }, { re: -3 * q / (2 * p) + sh, im: 0 }]; kind = 'three real roots, two of them equal'; }
+    } else if (disc > 0) {
+      var sd = Math.sqrt(disc), u = Math.cbrt(-q / 2 + sd), w = Math.cbrt(-q / 2 - sd);
+      roots = [{ re: u + w + sh, im: 0 }, { re: -(u + w) / 2 + sh, im: Math.sqrt(3) / 2 * (u - w) }, { re: -(u + w) / 2 + sh, im: -Math.sqrt(3) / 2 * (u - w) }];
+      kind = 'one real root and two complex roots';
+    } else {
+      var r = 2 * Math.sqrt(-p / 3), ph = Math.acos(Math.max(-1, Math.min(1, (3 * q / (2 * p)) * Math.sqrt(-3 / p))));
+      for (var k = 0; k < 3; k++) roots.push({ re: r * Math.cos((ph - 2 * Math.PI * k) / 3) + sh, im: 0 });
+      roots.sort(function (x, y) { return x.re - y.re; });
+      kind = 'three distinct real roots';
+    }
+    function show(z) { var re = q4Clean(z.re); if (Math.abs(z.im) < 1e-12) return fmt(re); return fmt(re) + (z.im > 0 ? ' + ' : ' − ') + fmt(q4Clean(Math.abs(z.im))) + 'i'; }
+    var answers = roots.map(function (z, i) { return { label: 'Root x' + (i + 1) + ':', value: show(z) }; });
+    answers.push({ label: 'Nature of the roots:', value: kind });
+    var steps = ['Divide every term by a = ' + fmt(a) + ' to get x³ + ' + fmt(B) + 'x² + ' + fmt(C) + 'x + ' + fmt(D) + ' = 0.',
+      'Substitute x = t − B/3 = t + ' + fmt(sh) + ' to remove the squared term. This gives t³ + pt + q = 0 with p = ' + fmt(p) + ' and q = ' + fmt(q) + '.',
+      'The discriminant q²/4 + p³/27 = ' + fmt(disc) + (disc > tol ? ' is positive, so there is one real root.' : disc < -tol ? ' is negative, so there are three distinct real roots.' : ' is zero, so there is a repeated root.'),
+      'Solving for t and adding ' + fmt(sh) + ' back gives the roots: ' + roots.map(show).join(', ') + '.'];
+    return { answers: answers, steps: steps };
+  }
+
+  function diffSquaresAB(v) {
+    var a = v.a, b = v.b;
+    if (!isNum(a) || !isNum(b)) return err('Enter both numbers a and b.');
+    var s = a * a - b * b;
+    return { answers: [{ label: 'a² − b² =', value: fmt(s) }, { label: 'Factored: (a − b)(a + b) =', value: '(' + fmt(a - b) + ') × (' + fmt(a + b) + ')' }],
+      steps: ['The difference of two squares factors as a² − b² = (a − b)(a + b).', 'a − b = ' + fmt(a) + ' − ' + fmt(b) + ' = ' + fmt(a - b) + ' and a + b = ' + fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(a + b) + '.', 'Multiply: ' + fmt(a - b) + ' × ' + fmt(a + b) + ' = ' + fmt(s) + ', which matches ' + fmt(a * a) + ' − ' + fmt(b * b) + '.'] };
+  }
+  function diffSquaresN(v) {
+    var n = v.n;
+    if (!q4Int(n) || n < 1 || n > 1e12) return err('Enter a whole number from 1 to 1,000,000,000,000.');
+    var pairs = [], lim = Math.floor(Math.sqrt(n));
+    for (var p = 1; p <= lim; p++) { if (n % p === 0) { var q = n / p; if ((p + q) % 2 === 0) pairs.push([(p + q) / 2, (q - p) / 2, p, q]); } }
+    var steps = ['x² − y² = (x − y)(x + y), so write ' + fmt(n) + ' as a product p × q where p and q are both odd or both even.', 'Then x = (p + q) ÷ 2 and y = (q − p) ÷ 2.'];
+    if (!pairs.length) {
+      steps.push(n % 4 === 2 ? fmt(n) + ' leaves a remainder of 2 when divided by 4, and no such number is a difference of two squares.' : 'No factor pair of ' + fmt(n) + ' has both factors of the same parity, so it is not a difference of two integer squares.');
+      return { answers: [{ label: 'Representations:', value: 'None with whole numbers' }], steps: steps };
+    }
+    pairs.slice(0, 12).forEach(function (r) { steps.push(fmt(n) + ' = ' + r[2] + ' × ' + r[3] + ' gives x = ' + r[0] + ', y = ' + r[1] + ': ' + r[0] + '² − ' + r[1] + '² = ' + (r[0] * r[0]) + ' − ' + (r[1] * r[1]) + ' = ' + fmt(n) + '.'); });
+    var answers = [{ label: 'Number of representations:', value: String(pairs.length) }];
+    pairs.slice(0, 6).forEach(function (r) { answers.push({ label: fmt(n) + ' =', value: r[0] + '² − ' + r[1] + '²' }); });
+    return { answers: answers, steps: steps };
+  }
+
+  function dotProductCalc(v) {
+    var a = parseList(v.a), b = parseList(v.b);
+    if (!a || !b) return err('Enter each vector as numbers separated by commas, such as 1, 2, 3.');
+    if (a.length !== b.length) return err('Both vectors need the same number of components (you entered ' + a.length + ' and ' + b.length + ').');
+    if (a.length < 2 || a.length > 10) return err('Enter vectors with 2 to 10 components.');
+    var dot = 0, ma = 0, mb = 0, terms = [];
+    for (var i = 0; i < a.length; i++) { dot += a[i] * b[i]; ma += a[i] * a[i]; mb += b[i] * b[i]; terms.push('(' + fmt(a[i]) + ' × ' + fmt(b[i]) + ')'); }
+    ma = Math.sqrt(ma); mb = Math.sqrt(mb);
+    var answers = [{ label: 'Dot product a · b:', value: fmt(q4Clean(dot)) }, { label: '|a|:', value: fmt(q4Clean(ma)) }, { label: '|b|:', value: fmt(q4Clean(mb)) }];
+    var steps = ['Multiply matching components and add: a · b = ' + terms.join(' + ') + ' = ' + fmt(q4Clean(dot)) + '.', '|a| = √(sum of squares of a) = ' + fmt(q4Clean(ma)) + ' and |b| = ' + fmt(q4Clean(mb)) + '.'];
+    if (ma === 0 || mb === 0) { answers.push({ label: 'Angle between:', value: 'undefined (a zero vector)' }); }
+    else {
+      var cs = Math.max(-1, Math.min(1, dot / (ma * mb))), ang = Math.acos(cs) * 180 / Math.PI;
+      answers.push({ label: 'Angle between the vectors:', value: fmt(q4Clean(ang)) + '°' });
+      answers.push({ label: 'Orthogonal (perpendicular)?', value: Math.abs(dot) < 1e-9 ? 'Yes' : 'No' });
+      steps.push('cos θ = (a · b) ÷ (|a| |b|) = ' + fmt(q4Clean(cs)) + ', so θ = ' + fmt(q4Clean(ang)) + '°.');
+    }
+    return { answers: answers, steps: steps };
+  }
+
+  function inequalityCalc(v) {
+    var a = v.a, b = v.b, c = v.c, op = v.op;
+    if (![a, b, c].every(isNum)) return err('Enter the numbers a, b and c.');
+    if (a === 0) return err('The coefficient a cannot be 0 because there would be no x to solve for.');
+    var flip = { '<': '>', '<=': '≥', '>': '<', '>=': '≤' }, same = { '<': '<', '<=': '≤', '>': '>', '>=': '≥' };
+    if (!same[op]) return err('Choose an inequality sign.');
+    var rhs = q4Clean((c - b) / a), sym = a < 0 ? flip[op] : same[op], strict = sym === '<' || sym === '>';
+    var interval = (sym === '<' || sym === '≤') ? '(−∞, ' + fmt(rhs) + (strict ? ')' : ']') : (strict ? '(' : '[') + fmt(rhs) + ', ∞)';
+    var steps = ['Start with ' + fmt(a) + 'x ' + (b < 0 ? '− ' + fmt(-b) : '+ ' + fmt(b)) + ' ' + same[op] + ' ' + fmt(c) + '.', 'Subtract ' + fmt(b) + ' from both sides: ' + fmt(a) + 'x ' + same[op] + ' ' + fmt(c - b) + '.',
+      'Divide both sides by ' + fmt(a) + (a < 0 ? '. Because you divide by a negative number, the inequality sign flips to ' + sym + '.' : '. The sign stays the same.'), 'Solution: x ' + sym + ' ' + fmt(rhs) + '.'];
+    return { answers: [{ label: 'Solution:', value: 'x ' + sym + ' ' + fmt(rhs) }, { label: 'Interval notation:', value: interval }], steps: steps };
+  }
+
+  function largeExponentCalc(v) {
+    var b = v.base, e = v.exp;
+    if (!q4Int(b) || !q4Int(e) || e < 0) return err('Enter a whole-number base and a whole-number exponent of 0 or more.');
+    if (Math.abs(b) > 1e9 || e > 1e6) return err('Please use a base up to 1,000,000,000 and an exponent up to 1,000,000.');
+    if (Math.abs(b) > 1 && e * Math.log10(Math.abs(b)) > 20000) return err('That answer has more than 20,000 digits. Try a smaller base or exponent.');
+    var r = BigInt(b) ** BigInt(e), s = (r < BigInt(0) ? -r : r).toString(), len = s.length;
+    var sci = len === 1 ? s : s[0] + '.' + (s.slice(1, 10).replace(/0+$/, '') || '0') + ' × 10^' + (len - 1);
+    var answers = [{ label: fmt(b) + '^' + fmt(e) + ' =', value: q4BigText(r) }, { label: 'Number of digits:', value: q4Commas(len) }, { label: 'Scientific notation:', value: (r < BigInt(0) ? '-' : '') + sci }];
+    var steps = ['Multiply ' + fmt(b) + ' by itself ' + fmt(e) + ' times, using exact whole-number arithmetic so no digits are rounded.', 'The result has ' + q4Commas(len) + ' digits, so in scientific notation it is ' + (r < BigInt(0) ? '-' : '') + sci + '.'];
+    if (len > 30 && len <= 600) steps.push('Full value: ' + (r < BigInt(0) ? '-' : '') + s + '.');
+    else if (len > 600) steps.push('First 40 digits: ' + s.slice(0, 40) + '… and last 40 digits: …' + s.slice(-40) + '.');
+    return { answers: answers, steps: steps };
+  }
+
+  function percentToleranceCalc(v) {
+    var n = v.nominal, t = v.tol, m = v.measured;
+    if (!isNum(n) || !isNum(t) || t < 0) return err('Enter the nominal (target) value and a tolerance of 0% or more.');
+    var abs = Math.abs(n) * t / 100, lo = n - abs, hi = n + abs;
+    var answers = [{ label: 'Lowest allowed value:', value: fmt(q4Clean(lo)) }, { label: 'Highest allowed value:', value: fmt(q4Clean(hi)) }, { label: 'Tolerance as ± amount:', value: '± ' + fmt(q4Clean(abs)) }];
+    var steps = ['Tolerance amount = nominal × tolerance ÷ 100 = ' + fmt(n) + ' × ' + fmt(t) + ' ÷ 100 = ' + fmt(q4Clean(abs)) + '.', 'Lowest = ' + fmt(n) + ' − ' + fmt(q4Clean(abs)) + ' = ' + fmt(q4Clean(lo)) + ' and highest = ' + fmt(n) + ' + ' + fmt(q4Clean(abs)) + ' = ' + fmt(q4Clean(hi)) + '.'];
+    if (isNum(m)) {
+      var ok = m >= lo - 1e-12 && m <= hi + 1e-12, dev = n === 0 ? null : (m - n) / Math.abs(n) * 100;
+      answers.push({ label: 'Measured value ' + fmt(m) + ':', value: ok ? 'Within tolerance' : 'Out of tolerance' });
+      if (dev !== null) { answers.push({ label: 'Deviation from nominal:', value: fmt(q4Clean(dev)) + '%' }); steps.push('The measured value ' + fmt(m) + ' is ' + fmt(q4Clean(dev)) + '% from the nominal, so it is ' + (ok ? 'inside' : 'outside') + ' the ±' + fmt(t) + '% limit.'); }
+    }
+    return { answers: answers, steps: steps };
+  }
+
+  function simplifyRadicalsCalc(v) {
+    var n = v.n, k = v.index;
+    if (!q4Int(n) || !q4Int(k) || k < 2 || k > 10) return err('Enter a whole number under the root and a root index from 2 to 10.');
+    if (Math.abs(n) > 1e12) return err('Please use a number up to 1,000,000,000,000.');
+    if (n < 0 && k % 2 === 0) return err('An even root of a negative number is not a real number.');
+    var sign = n < 0 ? -1 : 1, m = Math.abs(n);
+    if (m === 0) return { answers: [{ label: 'Simplified:', value: '0' }], steps: ['The ' + k + '-th root of 0 is 0.'] };
+    var fs = primeFactors(m), counts = {}, order = [];
+    fs.forEach(function (p) { if (!counts[p]) { counts[p] = 0; order.push(p); } counts[p]++; });
+    var out = 1, inn = 1, parts = [];
+    order.forEach(function (p) { var e = counts[p], q = Math.floor(e / k), r = e % k; out *= Math.pow(p, q); inn *= Math.pow(p, r); parts.push(p + (e > 1 ? q4Sup(e) : '')); });
+    out *= sign;
+    var sym = q4RadSym(k), res;
+    if (inn === 1) res = fmt(out);
+    else res = (out === 1 ? '' : out === -1 ? '-' : fmt(out)) + sym + (k === 2 ? '' : '') + fmt(inn);
+    var steps = ['Factor ' + fmt(m) + ' into primes: ' + (m === 1 ? '1' : parts.join(' × ')) + '.', 'For a ' + (k === 2 ? 'square' : k === 3 ? 'cube' : k + 'th') + ' root, every group of ' + k + ' equal prime factors comes out of the root as one factor.', 'Outside the root: ' + fmt(out) + '. Left inside: ' + fmt(inn) + '.', 'Simplified: ' + res + '.'];
+    var dec = sign * Math.pow(m, 1 / k);
+    return { answers: [{ label: 'Simplified form:', value: res }, { label: 'Decimal value:', value: fmt(q4Clean(dec)) }], steps: steps };
+  }
+
+  function absoluteValueCalc(v) {
+    var x = v.x;
+    if (!isNum(x)) return err('Enter a number.');
+    return { answers: [{ label: '|' + fmt(x) + '| =', value: fmt(Math.abs(x)) }, { label: 'Distance from zero on the number line:', value: fmt(Math.abs(x)) + ' units' }],
+      steps: [x < 0 ? 'The number is negative, so the absolute value removes the minus sign: |' + fmt(x) + '| = ' + fmt(-x) + '.' : 'The number is zero or positive, so the absolute value is unchanged: |' + fmt(x) + '| = ' + fmt(x) + '.', 'Absolute value is the distance from 0 on the number line, so it is never negative.'] };
+  }
+  function absoluteDifferenceCalc(v) {
+    var a = v.a, b = v.b;
+    if (!isNum(a) || !isNum(b)) return err('Enter both numbers.');
+    var d = q4Clean(Math.abs(a - b));
+    return { answers: [{ label: '|a − b| =', value: fmt(d) }, { label: 'Signed difference a − b:', value: fmt(q4Clean(a - b)) }],
+      steps: ['Subtract the numbers: ' + fmt(a) + ' − ' + (b < 0 ? '(' + fmt(b) + ')' : fmt(b)) + ' = ' + fmt(q4Clean(a - b)) + '.', 'Take the absolute value: |' + fmt(q4Clean(a - b)) + '| = ' + fmt(d) + '. This is the distance between the two numbers on the number line.'] };
+  }
+
+  function pascalsTriangleCalc(v) {
+    var n = v.rows;
+    if (!q4Int(n) || n < 1 || n > 20) return err('Enter a number of rows from 1 to 20.');
+    var rows = [[1]];
+    for (var i = 1; i < n; i++) { var p = rows[i - 1], r = [1]; for (var j = 1; j < i; j++) r.push(p[j - 1] + p[j]); r.push(1); rows.push(r); }
+    var last = rows[n - 1];
+    var steps = ['Each number is the sum of the two numbers directly above it, and each row starts and ends with 1.'];
+    rows.forEach(function (r, i) { steps.push('Row ' + i + ': ' + r.join(' ')); });
+    return { answers: [{ label: 'Row ' + (n - 1) + ' (row ' + n + ' counting from 1):', value: last.join(' ') }, { label: 'Sum of that row (2^' + (n - 1) + '):', value: q4Commas(Math.pow(2, n - 1)) }, { label: 'Numbers in the triangle:', value: String(n * (n + 1) / 2) }], steps: steps };
+  }
+
+  function combWithRepCalc(v) {
+    var n = v.n, r = v.r;
+    if (!q4Int(n) || !q4Int(r) || n < 1 || r < 0 || n > 2000 || r > 2000) return err('Enter whole numbers: n from 1 to 2000 (types of items) and r from 0 to 2000 (items chosen).');
+    var res = BigInt(1), top = n - 1;
+    for (var i = 1; i <= r; i++) res = res * BigInt(top + i) / BigInt(i);
+    var ord = BigInt(n) ** BigInt(r);
+    return { answers: [{ label: 'Combinations with repetition:', value: q4BigText(res) }, { label: 'Ordered choices with repetition (n^r):', value: q4BigText(ord) }],
+      steps: ['The formula is C(n + r − 1, r) = (n + r − 1)! ÷ (r! (n − 1)!), with n = ' + n + ' and r = ' + r + '.', 'That is C(' + (n + r - 1) + ', ' + r + '), which equals ' + q4BigText(res) + '.', 'The order of the items does not matter and each item can be chosen again.'] };
+  }
+
+  function multifactorialCalc(v) {
+    var n = v.n, k = v.k;
+    if (!q4Int(n) || !q4Int(k) || n < 0 || n > 3000 || k < 1 || k > 10) return err('Enter n from 0 to 3000 and a step k from 1 to 10.');
+    var res = BigInt(1), terms = [];
+    for (var x = n; x > 0; x -= k) { res *= BigInt(x); terms.push(x); }
+    var bangs = new Array(k + 1).join('!');
+    var shown = terms.length > 12 ? terms.slice(0, 5).join(' × ') + ' × … × ' + terms.slice(-3).join(' × ') : (terms.join(' × ') || '1');
+    return { answers: [{ label: n + bangs + ' =', value: q4BigText(res) }, { label: 'Number of factors multiplied:', value: String(terms.length || 1) }],
+      steps: ['A multifactorial with step ' + k + ' multiplies n, n − ' + k + ', n − ' + (2 * k) + ' and so on, down to the last positive number.', n + bangs + ' = ' + shown + ' = ' + q4BigText(res) + '.'] };
+  }
+
+  function circularPermCalc(v) {
+    var n = v.n, t = v.type;
+    if (!q4Int(n) || n < 1 || n > 500) return err('Enter a whole number of objects from 1 to 500.');
+    var f = BigInt(1); for (var i = 2; i < n; i++) f *= BigInt(i);
+    var flip = t === 'flip' && n >= 3, res = flip ? f / BigInt(2) : f;
+    return { answers: [{ label: flip ? 'Circular arrangements (flips count as the same):' : 'Circular arrangements:', value: q4BigText(res) }, { label: 'Ordinary (line) arrangements n!:', value: q4BigText(f * BigInt(n)) }],
+      steps: ['In a circle there is no first seat, so fix one object in place and arrange the other ' + (n - 1) + ' in a line: (n − 1)! = ' + q4BigText(f) + '.'].concat(flip ? ['A necklace or bracelet can be turned over, so each arrangement is the same as its mirror image: divide by 2 to get ' + q4BigText(res) + '.'] : ['Rotations of the same seating count as one arrangement, which is why the answer is (n − 1)! and not n!.']) };
+  }
+
+  function commonFactorsCalc(v) {
+    var L = parseList(v.list);
+    if (!L || L.length < 2 || L.length > 8 || !L.every(function (x) { return q4Int(x) && x > 0 && x <= 1e12; })) return err('Enter 2 to 8 positive whole numbers separated by commas, such as 24, 36, 60.');
+    var g = L.reduce(function (a, b) { return gcd(a, b); }), cf = q4Divisors(g);
+    return { answers: [{ label: 'Common factors:', value: cf.join(', ') }, { label: 'Greatest common factor:', value: fmt(g) }, { label: 'Number of common factors:', value: String(cf.length) }],
+      steps: ['The greatest common factor (GCF) of ' + L.join(', ') + ' is ' + fmt(g) + '.', 'Every common factor divides the GCF, so list the factors of ' + fmt(g) + ': ' + cf.join(', ') + '.'] };
+  }
+
+  function factorsCalc(v) {
+    var n = v.n;
+    if (!q4Int(n) || n < 1 || n > 1e12) return err('Enter a whole number from 1 to 1,000,000,000,000.');
+    var d = q4Divisors(n), pf = n === 1 ? [] : primeFactors(n), pairs = [];
+    for (var i = 0; i < d.length / 2; i++) pairs.push(d[i] + ' × ' + d[d.length - 1 - i]);
+    var sum = d.reduce(function (a, b) { return a + b; }, 0), ps = d.length === 2 ? 'prime' : n === 1 ? 'neither prime nor composite' : 'composite';
+    var counts = {}, ord = []; pf.forEach(function (p) { if (!counts[p]) { counts[p] = 0; ord.push(p); } counts[p]++; });
+    var pstr = n === 1 ? '1' : ord.map(function (p) { return p + (counts[p] > 1 ? q4Sup(counts[p]) : ''); }).join(' × ');
+    return { answers: [{ label: 'Factors of ' + fmt(n) + ':', value: d.length > 60 ? d.slice(0, 30).join(', ') + ', … (' + d.length + ' in all)' : d.join(', ') }, { label: 'Number of factors:', value: String(d.length) }, { label: 'Prime factorization:', value: pstr }, { label: 'Sum of the factors:', value: q4Commas(sum) }, { label: 'Type of number:', value: ps }],
+      steps: ['Test every whole number up to √' + fmt(n) + ' ≈ ' + fmt(q4Clean(Math.sqrt(n))) + '; each one that divides ' + fmt(n) + ' evenly pairs with a second factor.', 'Factor pairs: ' + pairs.join(', ') + '.', 'Prime factorization: ' + pstr + '.'] };
+  }
+
+  function multiplesCalc(v) {
+    var n = v.n, c = v.count;
+    if (!q4Int(n) || n === 0 || Math.abs(n) > 1e9 || !q4Int(c) || c < 1 || c > 100) return err('Enter a whole number (not 0) and how many multiples to list, from 1 to 100.');
+    var L = []; for (var i = 1; i <= c; i++) L.push(n * i);
+    return { answers: [{ label: 'First ' + c + ' multiples of ' + fmt(n) + ':', value: L.join(', ') }, { label: 'The ' + c + 'th multiple:', value: q4Commas(L[c - 1]) }, { label: 'Sum of these multiples:', value: q4Commas(n * c * (c + 1) / 2) }],
+      steps: ['A multiple of ' + fmt(n) + ' is ' + fmt(n) + ' times a whole number: ' + fmt(n) + ' × 1, ' + fmt(n) + ' × 2, ' + fmt(n) + ' × 3, and so on.', 'The ' + c + 'th multiple is ' + fmt(n) + ' × ' + c + ' = ' + q4Commas(n * c) + '.'] };
+  }
+
+  function lcdCalc(v) {
+    var items = String(v.list || '').split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (items.length < 2 || items.length > 10) return err('Enter 2 to 10 fractions separated by commas, such as 1/2, 3/4, 5/6.');
+    var fr = items.map(function (t) { var m = /^(-?\d+)\s*\/\s*(\d+)$/.exec(t); if (m) return +m[2] === 0 ? null : { n: +m[1], d: +m[2] }; if (/^-?\d+$/.test(t)) return { n: +t, d: 1 }; return null; });
+    if (fr.some(function (f) { return !f; })) return err('Each fraction must look like 3/4 with a denominator that is not 0.');
+    var l = 1; fr.forEach(function (f) { l = l / gcd(l, f.d) * f.d; });
+    if (l > 1e12) return err('The least common denominator is too large to show.');
+    var conv = fr.map(function (f) { return (f.n * (l / f.d)) + '/' + l; });
+    var steps = ['The least common denominator (LCD) is the least common multiple of the denominators: ' + fr.map(function (f) { return f.d; }).join(', ') + '. LCM = ' + l + '.'];
+    fr.forEach(function (f, i) { steps.push((f.d === 1 ? f.n : f.n + '/' + f.d) + ' × (' + (l / f.d) + '/' + (l / f.d) + ') = ' + conv[i] + '.'); });
+    return { answers: [{ label: 'Least common denominator:', value: String(l) }, { label: 'Fractions rewritten:', value: conv.join(',  ') }], steps: steps };
+  }
+
+  function euclidCalc(v) {
+    var a = v.a, b = v.b;
+    if (!q4Int(a) || !q4Int(b) || a < 1 || b < 1 || a > 1e12 || b > 1e12) return err('Enter two positive whole numbers up to 1,000,000,000,000.');
+    var x = Math.max(a, b), y = Math.min(a, b), steps = ['Euclid\'s algorithm repeats: divide the larger number by the smaller and keep the remainder, until the remainder is 0. The last non-zero remainder is the GCD.'];
+    var s0 = 1, s1 = 0, t0 = 0, t1 = 1, p = x, q = y;
+    while (q) { var k = Math.floor(p / q), r = p % q; steps.push(p + ' = ' + k + ' × ' + q + ' + ' + r); var ns = s0 - k * s1, nt = t0 - k * t1; s0 = s1; s1 = ns; t0 = t1; t1 = nt; p = q; q = r; }
+    var g = p, lcm = x / g * y;
+    steps.push('The last non-zero remainder is ' + g + ', so GCD(' + a + ', ' + b + ') = ' + g + '.');
+    steps.push('Working back through the steps (the extended algorithm) gives Bézout\'s identity: ' + g + ' = ' + x + ' × (' + s0 + ') + ' + y + ' × (' + t0 + ').');
+    return { answers: [{ label: 'GCD (greatest common divisor):', value: String(g) }, { label: 'LCM (least common multiple):', value: q4Commas(lcm) }, { label: 'Bézout coefficients:', value: 'x = ' + s0 + ', y = ' + t0 + ' (for ' + x + 'x + ' + y + 'y)' }], steps: steps };
+  }
+
+  function goldenRatioCalc(v) {
+    var a = v.value, w = v.which, phi = (1 + Math.sqrt(5)) / 2;
+    if (!isNum(a) || a <= 0) return err('Enter a positive length.');
+    var lg, sh, tot;
+    if (w === 'short') { sh = a; lg = a * phi; } else if (w === 'total') { tot = a; lg = a / phi; sh = lg / phi; } else { lg = a; sh = a / phi; }
+    tot = lg + sh;
+    return { answers: [{ label: 'Longer part (a):', value: fmt(q4Clean(lg)) }, { label: 'Shorter part (b):', value: fmt(q4Clean(sh)) }, { label: 'Whole length (a + b):', value: fmt(q4Clean(tot)) }, { label: 'Golden ratio φ:', value: '1.618034' }],
+      steps: ['Two parts are in the golden ratio when (a + b) ÷ a = a ÷ b = φ = (1 + √5) ÷ 2 ≈ 1.618034.', w === 'short' ? 'Longer part = shorter part × φ = ' + fmt(a) + ' × 1.618034 = ' + fmt(q4Clean(lg)) + '.' : w === 'total' ? 'Longer part = whole ÷ φ = ' + fmt(a) + ' ÷ 1.618034 = ' + fmt(q4Clean(lg)) + ', and the shorter part = longer ÷ φ = ' + fmt(q4Clean(sh)) + '.' : 'Shorter part = longer part ÷ φ = ' + fmt(a) + ' ÷ 1.618034 = ' + fmt(q4Clean(sh)) + '.', 'Check: whole ÷ longer = ' + fmt(q4Clean(tot / lg)) + ' and longer ÷ shorter = ' + fmt(q4Clean(lg / sh)) + '.'] };
+  }
+
+  function decimalToPercentCalc(v) {
+    var x = v.x;
+    if (!isNum(x)) return err('Enter a decimal number.');
+    var p = q4Clean(x * 100);
+    return { answers: [{ label: fmt(x) + ' as a percent:', value: fmt(p) + '%' }], steps: ['To change a decimal to a percent, multiply by 100 (move the decimal point two places to the right).', fmt(x) + ' × 100 = ' + fmt(p) + ', so ' + fmt(x) + ' = ' + fmt(p) + '%.'] };
+  }
+  function percentToDecimalCalc(v) {
+    var p = v.p;
+    if (!isNum(p)) return err('Enter a percent.');
+    var d = q4Clean(p / 100);
+    return { answers: [{ label: fmt(p) + '% as a decimal:', value: fmt(d) }], steps: ['To change a percent to a decimal, divide by 100 (move the decimal point two places to the left).', fmt(p) + ' ÷ 100 = ' + fmt(d) + ', so ' + fmt(p) + '% = ' + fmt(d) + '.'] };
+  }
+
+  function q4MixedIn(v) {
+    var w = v.whole, n = v.num, d = v.den;
+    if (!q4Int(w) || !q4Int(n) || !q4Int(d)) return { e: 'Enter whole numbers for the whole part, numerator and denominator.' };
+    if (d <= 0) return { e: 'The denominator must be a positive whole number.' };
+    if (n < 0) return { e: 'Enter the numerator as 0 or more. For a negative mixed number, make the whole number negative.' };
+    return { w: w, n: n, d: d, neg: w < 0 || (w === 0 && Object.is(w, -0)) };
+  }
+  function mixedToDecimalCalc(v) {
+    var m = q4MixedIn(v); if (m.e) return err(m.e);
+    var sign = m.w < 0 ? -1 : 1, imp = Math.abs(m.w) * m.d + m.n, dec = q4Clean(sign * imp / m.d);
+    return { answers: [{ label: 'Decimal:', value: fmt(dec) }, { label: 'As an improper fraction:', value: q4Frac(sign * imp, m.d).s }, { label: 'As a percent:', value: fmt(q4Clean(dec * 100)) + '%' }],
+      steps: ['Divide the fraction part: ' + m.n + ' ÷ ' + m.d + ' = ' + fmt(q4Clean(m.n / m.d)) + '.', 'Add it to the whole number: ' + fmt(Math.abs(m.w)) + ' + ' + fmt(q4Clean(m.n / m.d)) + ' = ' + fmt(q4Clean(Math.abs(dec))) + (sign < 0 ? ', and the mixed number is negative, so the answer is ' + fmt(dec) + '.' : '.')] };
+  }
+  function mixedToImproperCalc(v) {
+    var m = q4MixedIn(v); if (m.e) return err(m.e);
+    var sign = m.w < 0 ? -1 : 1, imp = Math.abs(m.w) * m.d + m.n, s = q4Frac(sign * imp, m.d);
+    return { answers: [{ label: 'Improper fraction:', value: sign * imp + '/' + m.d }, { label: 'Simplified:', value: s.s }, { label: 'Decimal:', value: fmt(q4Clean(sign * imp / m.d)) }],
+      steps: ['Multiply the whole number by the denominator: ' + fmt(Math.abs(m.w)) + ' × ' + m.d + ' = ' + (Math.abs(m.w) * m.d) + '.', 'Add the numerator: ' + (Math.abs(m.w) * m.d) + ' + ' + m.n + ' = ' + imp + '.', 'Keep the same denominator: ' + (sign < 0 ? '−' : '') + imp + '/' + m.d + '.' + (s.s !== sign * imp + '/' + m.d ? ' In lowest terms that is ' + s.s + '.' : '')] };
+  }
+  function improperToMixedCalc(v) {
+    var n = v.num, d = v.den;
+    if (!q4Int(n) || !q4Int(d) || d === 0) return err('Enter a whole-number numerator and a denominator that is not 0.');
+    if (d < 0) { n = -n; d = -d; }
+    var neg = n < 0, a = Math.abs(n), w = Math.floor(a / d), r = a % d, s = q4Frac(r, d), sg = neg ? '−' : '';
+    var res = r === 0 ? sg + w : (w === 0 ? sg + s.s : sg + w + ' ' + s.s);
+    return { answers: [{ label: 'Mixed number:', value: res }, { label: 'Decimal:', value: fmt(q4Clean(n / d)) }],
+      steps: ['Divide ' + a + ' by ' + d + ': ' + a + ' ÷ ' + d + ' = ' + w + ' with a remainder of ' + r + '.', 'The quotient ' + w + ' is the whole number and the remainder ' + r + ' is the new numerator over ' + d + ': ' + r + '/' + d + '.', r === 0 ? 'The remainder is 0, so the fraction is exactly the whole number ' + sg + w + '.' : 'Simplify the fraction part: ' + r + '/' + d + ' = ' + s.s + '. Mixed number: ' + res + '.'] };
+  }
+
+  function compareFractionsCalc(v) {
+    var a = v.a, b = v.b, c = v.c, d = v.d;
+    if (![a, b, c, d].every(q4Int) || b === 0 || d === 0) return err('Enter whole numbers for both fractions. The denominators cannot be 0.');
+    var f1 = q4Frac(a, b), f2 = q4Frac(c, d), l = a * Math.sign(b) * Math.abs(d), r = c * Math.sign(d) * Math.abs(b);
+    var rel = l > r ? '>' : l < r ? '<' : '=';
+    var x = fmt(q4Clean(a / b)), y = fmt(q4Clean(c / d));
+    return { answers: [{ label: 'Comparison:', value: a + '/' + b + ' ' + rel + ' ' + c + '/' + d }, { label: 'Larger fraction:', value: rel === '=' ? 'They are equal' : (rel === '>' ? a + '/' + b : c + '/' + d) }, { label: 'As decimals:', value: x + ' and ' + y }],
+      steps: ['Cross-multiply: ' + a + ' × ' + Math.abs(d) + ' = ' + l + ' and ' + c + ' × ' + Math.abs(b) + ' = ' + r + '.', (l === r ? 'The cross products are equal, so the fractions are equal.' : 'Since ' + l + (l > r ? ' > ' : ' < ') + r + ', the first fraction is ' + (l > r ? 'greater' : 'less') + ' than the second.'), 'Check with decimals: ' + x + (rel === '=' ? ' = ' : rel === '>' ? ' > ' : ' < ') + y + '.'] };
+  }
+
+  function equivalentFractionsCalc(v) {
+    var n = v.num, d = v.den, c = v.count;
+    if (!q4Int(n) || !q4Int(d) || d === 0 || !q4Int(c) || c < 1 || c > 20) return err('Enter a whole-number numerator and denominator (not 0) and a count from 1 to 20.');
+    var s = q4Frac(n, d), L = [];
+    for (var k = 1; k <= c; k++) L.push((s.n * k) + '/' + (s.d * k));
+    return { answers: [{ label: 'Simplest form:', value: s.s }, { label: 'Equivalent fractions:', value: L.join(',  ') }, { label: 'Decimal value:', value: fmt(q4Clean(n / d)) }],
+      steps: ['Divide the top and bottom by their greatest common factor ' + (gcd(n, d) || 1) + ' to get the simplest form ' + s.s + '.', 'Multiply the top and bottom of ' + s.n + '/' + s.d + ' by 1, 2, 3, … to get equivalent fractions: ' + L.join(', ') + '.', 'Every fraction in the list equals ' + fmt(q4Clean(n / d)) + ' as a decimal.'] };
+  }
+
+  function orderFractionsCalc(v) {
+    var items = String(v.list || '').split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (items.length < 2 || items.length > 20) return err('Enter 2 to 20 fractions or decimals separated by commas, such as 3/4, 2/3, 0.7.');
+    var vals = [];
+    for (var i = 0; i < items.length; i++) {
+      var t = items[i], m = /^(-?\d+)\s*\/\s*(-?\d+)$/.exec(t), x;
+      if (m) { if (+m[2] === 0) return err('A fraction cannot have 0 as its denominator.'); x = +m[1] / +m[2]; }
+      else if (/^-?\d*\.?\d+$/.test(t)) x = Number(t);
+      else return err('"' + t + '" is not a fraction like 3/4 or a number like 0.7.');
+      vals.push({ t: t, x: x });
+    }
+    var desc = v.order === 'desc', sorted = vals.slice().sort(function (p, q) { return desc ? q.x - p.x : p.x - q.x; });
+    var sign = desc ? ' > ' : ' < ';
+    return { answers: [{ label: desc ? 'Greatest to least:' : 'Least to greatest:', value: sorted.map(function (o) { return o.t; }).join(sign) }, { label: 'Smallest:', value: vals.reduce(function (a, b) { return b.x < a.x ? b : a; }).t }, { label: 'Largest:', value: vals.reduce(function (a, b) { return b.x > a.x ? b : a; }).t }],
+      steps: ['Change each fraction to a decimal so they can be compared directly: ' + vals.map(function (o) { return o.t + ' = ' + fmt(q4Clean(o.x)); }).join('; ') + '.', 'Put the decimals in ' + (desc ? 'descending' : 'ascending') + ' order and write the original fractions in that order: ' + sorted.map(function (o) { return o.t; }).join(sign) + '.'] };
+  }
+
+  var q4Places = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions', 'trillions', 'ten trillions', 'hundred trillions'];
+  var q4Dec = ['tenths', 'hundredths', 'thousandths', 'ten-thousandths', 'hundred-thousandths', 'millionths', 'ten-millionths', 'hundred-millionths', 'billionths'];
+  function q4Digits(x) {
+    if (!isNum(x) || Math.abs(x) >= 1e15) return null;
+    var s = String(Math.abs(x)); if (/e/i.test(s)) return null;
+    var p = s.split('.'), ip = p[0], fp = p[1] || '', out = [];
+    if (fp.length > q4Dec.length) return null;
+    for (var i = 0; i < ip.length; i++) out.push({ d: +ip[i], pw: ip.length - 1 - i, name: q4Places[ip.length - 1 - i] });
+    for (var j = 0; j < fp.length; j++) out.push({ d: +fp[j], pw: -(j + 1), name: q4Dec[j] });
+    return out;
+  }
+  function expandedFormCalc(v) {
+    var x = v.n, ds = q4Digits(x);
+    if (!ds) return err('Enter a number below 1,000,000,000,000,000 with up to 9 decimal places.');
+    var parts = ds.filter(function (o) { return o.d !== 0; }).map(function (o) { return { val: q4Clean(o.d * Math.pow(10, o.pw)), prod: o.d + ' × ' + fmt(q4Clean(Math.pow(10, o.pw))) }; });
+    if (!parts.length) return { answers: [{ label: 'Expanded form:', value: '0' }], steps: ['Zero has no non-zero digits, so its expanded form is just 0.'] };
+    var sg = x < 0 ? 'Negative: ' : '';
+    return { answers: [{ label: 'Expanded form:', value: sg + parts.map(function (p) { return fmt(p.val); }).join(' + ') }, { label: 'Expanded form with multiplication:', value: sg + parts.map(function (p) { return '(' + p.prod + ')'; }).join(' + ') }],
+      steps: ['Write each digit with the value of its place: ' + ds.filter(function (o) { return o.d !== 0; }).map(function (o) { return o.d + ' in the ' + o.name + ' place = ' + fmt(q4Clean(o.d * Math.pow(10, o.pw))); }).join('; ') + '.', 'Add the place values to get back to ' + fmt(x) + '.'] };
+  }
+  function placeValueCalc(v) {
+    var x = v.n, ds = q4Digits(x);
+    if (!ds) return err('Enter a number below 1,000,000,000,000,000 with up to 9 decimal places.');
+    var steps = ['Each digit has a place that tells its value. Moving left, each place is worth 10 times more.'];
+    ds.forEach(function (o) { steps.push('The digit ' + o.d + ' is in the ' + o.name + ' place, so it is worth ' + fmt(q4Clean(o.d * Math.pow(10, o.pw))) + '.'); });
+    var first = ds[0];
+    return { answers: [{ label: 'Number of digits:', value: String(ds.length) }, { label: 'Leading digit ' + first.d + ' is in the:', value: first.name + ' place' }, { label: 'Value of the leading digit:', value: q4Commas(fmt(q4Clean(first.d * Math.pow(10, first.pw)))) }, { label: 'Last digit ' + ds[ds.length - 1].d + ' is in the:', value: ds[ds.length - 1].name + ' place' }], steps: steps };
+  }
+
+  function roundToMultipleCalc(v) {
+    var x = v.x, m = v.m, mode = v.mode;
+    if (!isNum(x) || !isNum(m) || m <= 0) return err('Enter a number and a positive multiple to round to.');
+    var q = x / m, k = mode === 'up' ? Math.ceil(q - 1e-12) : mode === 'down' ? Math.floor(q + 1e-12) : Math.floor(q + 0.5 + 1e-12);
+    var r = q4Clean(k * m), how = mode === 'up' ? 'rounded up' : mode === 'down' ? 'rounded down' : 'rounded to the nearest';
+    var lo = q4Clean(Math.floor(q + 1e-12) * m), hi = q4Clean(Math.ceil(q - 1e-12) * m);
+    return { answers: [{ label: fmt(x) + ' ' + how + ' multiple of ' + fmt(m) + ':', value: fmt(r) }, { label: 'Multiple below and above:', value: fmt(lo) + ' and ' + fmt(hi) }, { label: 'Change:', value: fmt(q4Clean(r - x)) }],
+      steps: ['Divide by the multiple: ' + fmt(x) + ' ÷ ' + fmt(m) + ' = ' + fmt(q4Clean(q)) + '.', 'Round that quotient ' + (mode === 'up' ? 'up' : mode === 'down' ? 'down' : 'to the nearest whole number') + ': ' + k + '.', 'Multiply back: ' + k + ' × ' + fmt(m) + ' = ' + fmt(r) + '.'] };
+  }
+
+  function q4Col(a, b, sub) {
+    var A = String(a), B = String(b), n = Math.max(A.length, B.length), names = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions', 'trillions', 'ten trillions', 'hundred trillions'];
+    A = new Array(n - A.length + 1).join('0') + A; B = new Array(n - B.length + 1).join('0') + B;
+    var out = [], carry = 0, res = '';
+    for (var i = n - 1; i >= 0; i--) {
+      var x = +A[i], y = +B[i], pos = names[n - 1 - i] || 'next';
+      if (!sub) { var t = x + y + carry; out.push('The ' + pos + ' column: ' + x + ' + ' + y + (carry ? ' + ' + carry + ' carried' : '') + ' = ' + t + (t > 9 ? ', so write ' + (t % 10) + ' and carry 1.' : ', so write ' + t + '.')); res = (t % 10) + res; carry = t > 9 ? 1 : 0; }
+      else { var xx = x - carry, bor = 0; if (xx < y) { xx += 10; bor = 1; } out.push('The ' + pos + ' column: ' + (carry ? x + ' − 1 borrowed = ' + (x - carry) : x) + (bor ? ', borrow 1 to make ' + xx : '') + '; ' + xx + ' − ' + y + ' = ' + (xx - y) + '.'); res = (xx - y) + res; carry = bor; }
+    }
+    if (!sub && carry) { out.push('Write the final carry 1 in front.'); res = '1' + res; }
+    return { res: res.replace(/^0+(?=\d)/, ''), steps: out };
+  }
+  function longAdditionCalc(v) {
+    var a = v.a, b = v.b;
+    if (!q4Int(a) || !q4Int(b) || a < 0 || b < 0 || a >= 1e15 || b >= 1e15) return err('Enter two whole numbers of 0 or more, each below 1,000,000,000,000,000.');
+    var c = q4Col(a, b, false);
+    return { answers: [{ label: fmt(a) + ' + ' + fmt(b) + ' =', value: q4Commas(c.res) }], steps: ['Line the numbers up by place value and add from the right (the ones column) to the left.'].concat(c.steps, ['The sum is ' + q4Commas(c.res) + '.']) };
+  }
+  function longSubtractionCalc(v) {
+    var a = v.a, b = v.b;
+    if (!q4Int(a) || !q4Int(b) || a < 0 || b < 0 || a >= 1e15 || b >= 1e15) return err('Enter two whole numbers of 0 or more, each below 1,000,000,000,000,000.');
+    if (b > a) return err('The second number must not be larger than the first, or the answer is negative. Swap them or use the absolute difference calculator.');
+    var c = q4Col(a, b, true);
+    return { answers: [{ label: fmt(a) + ' − ' + fmt(b) + ' =', value: q4Commas(c.res) }], steps: ['Line the numbers up by place value and subtract from the right (the ones column) to the left, borrowing when the top digit is smaller.'].concat(c.steps, ['The difference is ' + q4Commas(c.res) + '.']) };
+  }
+
+  function diamondProblemCalc(v) {
+    var p = v.prod, s = v.sum;
+    if (!isNum(p) || !isNum(s)) return err('Enter the product (top) and the sum (bottom).');
+    var D = s * s - 4 * p;
+    if (D < 0) return err('No real numbers have that product and sum, because s² − 4p is negative (' + fmt(D) + ').');
+    var r = Math.sqrt(D), x = q4Clean((s - r) / 2), y = q4Clean((s + r) / 2), whole = q4Int(x) && q4Int(y);
+    return { answers: [{ label: 'The two numbers:', value: fmt(x) + ' and ' + fmt(y) }, { label: 'Check product:', value: fmt(q4Clean(x * y)) }, { label: 'Check sum:', value: fmt(q4Clean(x + y)) }],
+      steps: ['Left and right corners are two numbers that multiply to the top (' + fmt(p) + ') and add to the bottom (' + fmt(s) + ').', 'They are the solutions of t² − ' + fmt(s) + 't + ' + fmt(p) + ' = 0, so t = (' + fmt(s) + ' ± √' + fmt(D) + ') ÷ 2.', 'The numbers are ' + fmt(x) + ' and ' + fmt(y) + (whole ? '.' : ', which are not whole numbers, so this diamond cannot be solved with integers.')] };
+  }
+
+  function inverseTrigCalc(v) {
+    var x = v.x, f = v.fn, r;
+    if (!isNum(x)) return err('Enter a number.');
+    if ((f === 'asin' || f === 'acos') && Math.abs(x) > 1) return err('For arcsin and arccos the input must be between −1 and 1.');
+    if ((f === 'acsc' || f === 'asec') && Math.abs(x) < 1) return err('For arccsc and arcsec the input must be 1 or more, or −1 or less.');
+    var nm = { asin: 'arcsin (sin⁻¹)', acos: 'arccos (cos⁻¹)', atan: 'arctan (tan⁻¹)', acsc: 'arccsc (csc⁻¹)', asec: 'arcsec (sec⁻¹)', acot: 'arccot (cot⁻¹)' };
+    if (!nm[f]) return err('Choose an inverse trig function.');
+    if (f === 'asin') r = Math.asin(x); else if (f === 'acos') r = Math.acos(x); else if (f === 'atan') r = Math.atan(x);
+    else if (f === 'acsc') r = Math.asin(1 / x); else if (f === 'asec') r = Math.acos(1 / x); else r = x === 0 ? Math.PI / 2 : (x > 0 ? Math.atan(1 / x) : Math.atan(1 / x) + Math.PI);
+    var deg = r * 180 / Math.PI;
+    return { answers: [{ label: nm[f].split(' ')[0] + '(' + fmt(x) + ') in degrees:', value: fmt(q4Clean(deg)) + '°' }, { label: 'In radians:', value: fmt(q4Clean(r)) }, { label: 'In terms of π:', value: fmt(q4Clean(r / Math.PI)) + 'π' }],
+      steps: ['The ' + nm[f] + ' function gives the angle whose ' + { asin: 'sine', acos: 'cosine', atan: 'tangent', acsc: 'cosecant', asec: 'secant', acot: 'cotangent' }[f] + ' is ' + fmt(x) + '.', (f === 'acsc' || f === 'asec' || f === 'acot') ? 'Use the reciprocal relationship: the answer is found from the ' + (f === 'acsc' ? 'arcsin' : f === 'asec' ? 'arccos' : 'arctan') + ' of 1 ÷ ' + fmt(x) + '.' : 'Evaluate the function on the principal range.', 'Result: ' + fmt(q4Clean(r)) + ' radians = ' + fmt(q4Clean(deg)) + '°.'] };
+  }
+
+  function sumListCalc(v) {
+    var L = parseList(v.list);
+    if (!L || L.length < 1 || L.length > 2000) return err('Enter numbers separated by commas, spaces or new lines (up to 2000).');
+    var s = L.reduce(function (a, b) { return a + b; }, 0), n = L.length, mean = s / n;
+    var steps = ['Add all ' + n + ' numbers' + (n <= 12 ? ': ' + L.map(fmt).join(' + ') + ' = ' + fmt(q4Clean(s)) + '.' : ' together to get ' + fmt(q4Clean(s)) + '.'), 'The average is the sum divided by the count: ' + fmt(q4Clean(s)) + ' ÷ ' + n + ' = ' + fmt(q4Clean(mean)) + '.'];
+    return { answers: [{ label: 'Sum:', value: fmt(q4Clean(s)) }, { label: 'Count:', value: String(n) }, { label: 'Average (mean):', value: fmt(q4Clean(mean)) }, { label: 'Smallest:', value: fmt(Math.min.apply(null, L)) }, { label: 'Largest:', value: fmt(Math.max.apply(null, L)) }], steps: steps };
+  }
+
+  /* ================= Batch 4C: geometry, statistics tools, physics, time, conversions, construction ================= */
+  function q4N(x) { return isNum(x); }
+  function q4R(x, d) { d = d == null ? 6 : d; return fmt(Number(x.toPrecision(d + 4)) && Number(Number(x.toPrecision(12)).toFixed(d))); }
+  function q4G(x) { x = Number(x); if (!isFinite(x)) return String(x); var a = Math.abs(x); if (a !== 0 && (a < 1e-3 || a >= 1e13)) { var m = /^(-?[\d.]+)e([+-])(\d+)$/.exec(x.toExponential(5).replace(/\.?0+e/, 'e')); return m[1] + ' × 10^' + (m[2] === '-' ? '-' : '') + m[3]; } return fmt(Number(x.toPrecision(8))); }
+  function q4Pi(x) { return Math.PI * x; }
+
+  /* ---- geometry ---- */
+  function hemisphereCalc(v) {
+    var x = v.val, g = v.given, r;
+    if (!q4N(x) || x <= 0) return err('Enter a positive number.');
+    if (g === 'd') r = x / 2; else if (g === 'v') r = Math.cbrt(3 * x / (2 * Math.PI)); else if (g === 'a') r = Math.sqrt(x / (3 * Math.PI)); else r = x;
+    var base = Math.PI * r * r, curved = 2 * base, total = 3 * base, vol = 2 / 3 * Math.PI * r * r * r;
+    var how = g === 'd' ? 'Radius = diameter ÷ 2 = ' + q4G(x) + ' ÷ 2 = ' + q4G(r) + '.' : g === 'v' ? 'Radius = ∛(3V ÷ 2π) = ∛(3 × ' + q4G(x) + ' ÷ 6.283185) = ' + q4G(r) + '.' : g === 'a' ? 'Radius = √(total surface area ÷ 3π) = √(' + q4G(x) + ' ÷ 9.424778) = ' + q4G(r) + '.' : 'Radius r = ' + q4G(r) + '.';
+    return { answers: [{ label: 'Radius:', value: q4G(r) }, { label: 'Diameter:', value: q4G(2 * r) }, { label: 'Volume (2/3 π r³):', value: q4G(vol) }, { label: 'Curved surface area (2π r²):', value: q4G(curved) }, { label: 'Base area (π r²):', value: q4G(base) }, { label: 'Total surface area (3π r²):', value: q4G(total) }],
+      steps: [how, 'Volume = (2/3) × π × r³ = (2/3) × 3.141593 × ' + q4G(r) + '³ = ' + q4G(vol) + '.', 'Curved surface = 2πr² = ' + q4G(curved) + ' and the flat circular base = πr² = ' + q4G(base) + '.', 'Total surface area = curved surface + base = 3πr² = ' + q4G(total) + '. A hemisphere is exactly half of a sphere, so its volume is half of 4/3 π r³.'] };
+  }
+  function frustumPyramidCalc(v) {
+    var a = v.a, b = v.b, h = v.h;
+    if (!q4N(a) || !q4N(b) || !q4N(h) || a <= 0 || b < 0 || h <= 0) return err('Enter positive lengths for the base side and height, and a top side of 0 or more.');
+    if (b > a) return err('The top side b should not be longer than the bottom side a. Swap them or flip the shape.');
+    var A1 = a * a, A2 = b * b, vol = h / 3 * (A1 + A2 + Math.sqrt(A1 * A2)), s = Math.sqrt(h * h + Math.pow((a - b) / 2, 2)), lat = 2 * (a + b) * s, tot = lat + A1 + A2;
+    return { answers: [{ label: 'Volume:', value: q4G(vol) }, { label: 'Slant height:', value: q4G(s) }, { label: 'Lateral surface area:', value: q4G(lat) }, { label: 'Total surface area:', value: q4G(tot) }, { label: 'Base area / top area:', value: q4G(A1) + ' / ' + q4G(A2) }],
+      steps: ['Base area A₁ = a² = ' + q4G(a) + '² = ' + q4G(A1) + ' and top area A₂ = b² = ' + q4G(A2) + '.', 'Volume = (h ÷ 3) × (A₁ + A₂ + √(A₁ × A₂)) = (' + q4G(h) + ' ÷ 3) × (' + q4G(A1) + ' + ' + q4G(A2) + ' + ' + q4G(Math.sqrt(A1 * A2)) + ') = ' + q4G(vol) + '.', 'Slant height s = √(h² + ((a − b) ÷ 2)²) = ' + q4G(s) + '.', 'Lateral area = 2(a + b) × s = ' + q4G(lat) + ', and total surface area = lateral + A₁ + A₂ = ' + q4G(tot) + '.'] };
+  }
+
+  /* ---- statistics and generators ---- */
+  function descriptiveStatsCalc(v) {
+    var L = parseList(v.list);
+    if (!L || L.length < 2 || L.length > 5000) return err('Enter at least 2 numbers separated by commas, spaces or new lines.');
+    var n = L.length, s = L.slice().sort(function (a, b) { return a - b; }), sum = L.reduce(function (a, b) { return a + b; }, 0), mean = sum / n;
+    var ss = L.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0), vs = ss / (n - 1), vp = ss / n;
+    var cnt = {}, best = 0; L.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; if (cnt[x] > best) best = cnt[x]; });
+    var modes = best > 1 ? Object.keys(cnt).filter(function (k) { return cnt[k] === best; }).map(Number).sort(function (a, b) { return a - b; }) : [];
+    var q = quartilesOf(s);
+    return { answers: [{ label: 'Count:', value: String(n) }, { label: 'Sum:', value: q4G(sum) }, { label: 'Mean:', value: q4G(mean) }, { label: 'Median:', value: q4G(q.q2) }, { label: 'Mode:', value: modes.length ? modes.map(q4G).join(', ') : 'none (no repeated value)' },
+      { label: 'Minimum / Maximum:', value: q4G(s[0]) + ' / ' + q4G(s[n - 1]) }, { label: 'Range:', value: q4G(s[n - 1] - s[0]) }, { label: 'Q1 / Q3:', value: q4G(q.q1) + ' / ' + q4G(q.q3) }, { label: 'Interquartile range (IQR):', value: q4G(q.q3 - q.q1) },
+      { label: 'Sample standard deviation (s):', value: q4G(Math.sqrt(vs)) }, { label: 'Population standard deviation (σ):', value: q4G(Math.sqrt(vp)) }, { label: 'Sample variance:', value: q4G(vs) }],
+      steps: ['Sorted data: ' + (n <= 25 ? s.map(q4G).join(', ') : s.slice(0, 10).map(q4G).join(', ') + ', … , ' + s.slice(-5).map(q4G).join(', ')) + '.', 'Mean = sum ÷ count = ' + q4G(sum) + ' ÷ ' + n + ' = ' + q4G(mean) + '. The median is the middle value of the sorted list: ' + q4G(q.q2) + '.', 'Sum of squared deviations = ' + q4G(ss) + '. Sample variance = ' + q4G(ss) + ' ÷ (n − 1) = ' + q4G(vs) + ', so s = ' + q4G(Math.sqrt(vs)) + '. Population variance divides by n instead: ' + q4G(vp) + '.', 'Quartiles use the median of the lower and upper halves: Q1 = ' + q4G(q.q1) + ', Q3 = ' + q4G(q.q3) + ', so IQR = ' + q4G(q.q3 - q.q1) + '.'] };
+  }
+  function votePercentCalc(v) {
+    var lines = String(v.list || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean), rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var m = /^(.*?)[\s,:;=\-]+([\d,]+(?:\.\d+)?)$/.exec(lines[i]);
+      if (!m) return err('Each line should look like "Name, 5200" (a name, then the number of votes).');
+      var votes = Number(m[2].replace(/,/g, '')); if (!isFinite(votes) || votes < 0) return err('Vote counts must be 0 or more.');
+      rows.push({ name: m[1].trim() || 'Candidate ' + (i + 1), votes: votes });
+    }
+    if (rows.length < 2 || rows.length > 30) return err('Enter 2 to 30 lines, one candidate or option per line.');
+    var total = rows.reduce(function (a, r) { return a + r.votes; }, 0);
+    if (total <= 0) return err('The total number of votes must be more than 0.');
+    var sorted = rows.slice().sort(function (a, b) { return b.votes - a.votes; }), w = sorted[0], second = sorted[1];
+    var pct = function (x) { return q4G(Math.round(x / total * 10000) / 100) + '%'; };
+    var answers = rows.map(function (r) { return { label: r.name + ':', value: pct(r.votes) + ' (' + q4Commas(r.votes) + ' votes)' }; });
+    answers.push({ label: 'Total votes:', value: q4Commas(total) });
+    answers.push({ label: w.votes === second.votes ? 'Result:' : 'Leader:', value: w.votes === second.votes ? 'Tie between ' + w.name + ' and ' + second.name : w.name + ' with ' + pct(w.votes) });
+    answers.push({ label: 'Margin between 1st and 2nd:', value: q4Commas(w.votes - second.votes) + ' votes (' + q4G(Math.round((w.votes - second.votes) / total * 10000) / 100) + ' points)' });
+    answers.push({ label: 'Votes needed for a majority:', value: q4Commas(Math.floor(total / 2) + 1) });
+    return { answers: answers, steps: ['Add all the votes to get the total: ' + rows.map(function (r) { return q4Commas(r.votes); }).join(' + ') + ' = ' + q4Commas(total) + '.', 'Each percentage is the candidate\'s votes ÷ total votes × 100, for example ' + w.name + ': ' + q4Commas(w.votes) + ' ÷ ' + q4Commas(total) + ' × 100 = ' + pct(w.votes) + '.', 'The margin is the difference between the top two candidates, and a majority is more than half of all votes cast: ' + q4Commas(Math.floor(total / 2) + 1) + '.'] };
+  }
+  function oddsFromProbCalc(v) {
+    var p = v.p;
+    if (!q4N(p) || p <= 0 || p >= 100) return err('Enter a probability above 0% and below 100%.');
+    var n = Math.round(p * 100), d = 10000 - n, g = gcd(n, d), fa = n / g, fb = d / g;
+    var ml = p >= 50 ? '−' + q4G(Math.round(p / (100 - p) * 10000) / 100) : '+' + q4G(Math.round((100 - p) / p * 10000) / 100);
+    return { answers: [{ label: 'Odds in favor:', value: fa + ' : ' + fb }, { label: 'Odds against:', value: fb + ' : ' + fa }, { label: 'Decimal odds (1 ÷ p):', value: q4G(100 / p) }, { label: 'American (moneyline) odds:', value: ml }, { label: 'Probability as a decimal:', value: q4G(p / 100) }],
+      steps: ['Odds in favor = probability ÷ (1 − probability) = ' + q4G(p) + '% ÷ ' + q4G(100 - p) + '% = ' + fa + ' : ' + fb + ' in lowest terms.', 'Odds against are the reverse: ' + fb + ' : ' + fa + '.', 'Decimal odds = 1 ÷ ' + q4G(p / 100) + ' = ' + q4G(100 / p) + '. Odds describe a chance as wins to losses; probability describes it as wins out of all outcomes.'] };
+  }
+  function probFromOddsCalc(v) {
+    var a = v.a, b = v.b, t = v.type;
+    if (!q4N(a) || !q4N(b) || a < 0 || b < 0 || a + b === 0) return err('Enter the two numbers of the odds (0 or more, not both 0).');
+    var p = t === 'against' ? b / (a + b) : a / (a + b), other = 1 - p;
+    return { answers: [{ label: 'Probability of the event:', value: q4G(Math.round(p * 1e6) / 1e4) + '%' }, { label: 'As a decimal:', value: q4G(p) }, { label: 'Probability it does not happen:', value: q4G(Math.round(other * 1e6) / 1e4) + '%' }, { label: 'As a fraction:', value: (function () { var n = t === 'against' ? b : a, g = gcd(n, a + b) || 1; return (n / g) + '/' + ((a + b) / g); })() }],
+      steps: [t === 'against' ? 'Odds of ' + q4G(a) + ' : ' + q4G(b) + ' against mean ' + q4G(a) + ' chances it does not happen for every ' + q4G(b) + ' chances it does.' : 'Odds of ' + q4G(a) + ' : ' + q4G(b) + ' in favor mean ' + q4G(a) + ' chances it happens for every ' + q4G(b) + ' chances it does not.', 'Probability = favorable chances ÷ total chances = ' + q4G(t === 'against' ? b : a) + ' ÷ ' + q4G(a + b) + ' = ' + q4G(p) + '.', 'As a percent that is ' + q4G(Math.round(p * 1e6) / 1e4) + '%.'] };
+  }
+
+  function q4Rand(n) {
+    var c = (typeof globalThis !== 'undefined' && globalThis.crypto) || (typeof window !== 'undefined' && (window.crypto || window.msCrypto));
+    if (c && c.getRandomValues) { var lim = Math.floor(4294967296 / n) * n, a = new Uint32Array(1); do { c.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; }
+    return Math.floor(Math.random() * n);
+  }
+  function passwordGenCalc(v) {
+    var len = v.len, cnt = v.count;
+    if (!q4Int(len) || len < 4 || len > 128) return err('Choose a length from 4 to 128 characters.');
+    if (!q4Int(cnt) || cnt < 1 || cnt > 20) return err('Choose how many passwords to make, from 1 to 20.');
+    var sets = [];
+    if (v.upper !== 'n') sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');
+    if (v.lower !== 'n') sets.push('abcdefghijkmnopqrstuvwxyz');
+    if (v.digits !== 'n') sets.push('23456789');
+    if (v.symbols !== 'n') sets.push('!@#$%^&*-_=+?');
+    if (!sets.length) return err('Turn on at least one kind of character.');
+    if (len < sets.length) return err('The length must be at least ' + sets.length + ' to include one of each chosen kind.');
+    var pool = sets.join(''), out = [];
+    for (var k = 0; k < cnt; k++) {
+      var ch = sets.map(function (s) { return s[q4Rand(s.length)]; });
+      while (ch.length < len) ch.push(pool[q4Rand(pool.length)]);
+      for (var i = ch.length - 1; i > 0; i--) { var j = q4Rand(i + 1), t = ch[i]; ch[i] = ch[j]; ch[j] = t; }
+      out.push(ch.join(''));
+    }
+    var bits = len * Math.log(pool.length) / Math.LN2, strength = bits < 40 ? 'Weak' : bits < 60 ? 'Fair' : bits < 80 ? 'Strong' : 'Very strong';
+    var answers = out.map(function (p, i) { return { label: cnt > 1 ? 'Password ' + (i + 1) + ':' : 'Your password:', value: p }; });
+    answers.push({ label: 'Strength:', value: strength + ' (about ' + Math.round(bits) + ' bits of entropy)' });
+    return { answers: answers, steps: ['Each password is built from a pool of ' + pool.length + ' characters (look-alike characters such as 0, O, 1 and l are left out), picked with your browser\'s secure random number generator.', 'At least one character from each selected kind is included, then the characters are shuffled.', 'Entropy = length × log₂(pool size) = ' + len + ' × ' + q4G(Math.log(pool.length) / Math.LN2) + ' = ' + Math.round(bits) + ' bits. Passwords are made on your device and are not sent anywhere.'] };
+  }
+  function pinGenCalc(v) {
+    var d = v.digits, cnt = v.count, mode = v.mode;
+    if (!q4Int(d) || d < 3 || d > 12) return err('Choose a PIN length from 3 to 12 digits.');
+    if (!q4Int(cnt) || cnt < 1 || cnt > 20) return err('Choose how many PINs to make, from 1 to 20.');
+    var out = [], guard = 0;
+    while (out.length < cnt && guard++ < 5000) {
+      var s = ''; for (var i = 0; i < d; i++) s += q4Rand(10);
+      if (mode === 'norepeat') { var ok = true; for (var a = 0; a < d - 1; a++) if (s[a] === s[a + 1]) ok = false; if (!ok) continue; }
+      if (mode === 'strong') { var bad = false; for (var b = 0; b < d - 1; b++) { if (s[b] === s[b + 1]) bad = true; if (Math.abs(s[b + 1] - s[b]) === 1 && b < d - 2 && s[b + 2] - s[b + 1] === s[b + 1] - s[b]) bad = true; } if (bad) continue; }
+      if (out.indexOf(s) < 0) out.push(s);
+    }
+    var answers = out.map(function (p, i) { return { label: cnt > 1 ? 'PIN ' + (i + 1) + ':' : 'Your PIN:', value: p }; });
+    answers.push({ label: 'Possible ' + d + '-digit PINs:', value: q4Commas(Math.pow(10, d)) });
+    return { answers: answers, steps: ['Each digit is chosen at random from 0 to 9 using your browser\'s secure random number generator.', mode === 'norepeat' ? 'PINs with the same digit twice in a row were skipped.' : mode === 'strong' ? 'PINs with repeated digits or runs like 123 and 321 were skipped, because they are the easiest to guess.' : 'Any combination of digits is allowed.', 'A ' + d + '-digit PIN has ' + q4Commas(Math.pow(10, d)) + ' possible combinations. PINs are made on your device and are not sent anywhere.'] };
+  }
+  function lotteryGenCalc(v) {
+    var pick = v.pick, mx = v.max, sets = v.sets, bonusMax = isNum(v.bonus) ? v.bonus : 0;
+    if (!q4Int(pick) || !q4Int(mx) || pick < 1 || pick > 20 || mx < pick || mx > 100) return err('Pick between 1 and 20 numbers from a range with a top number of at most 100.');
+    if (!q4Int(sets) || sets < 1 || sets > 20) return err('Choose how many sets of numbers to make, from 1 to 20.');
+    if (bonusMax !== 0 && (!q4Int(bonusMax) || bonusMax < 1 || bonusMax > 100)) return err('The bonus ball range must be 0 (none) or a whole number up to 100.');
+    var out = [];
+    for (var k = 0; k < sets; k++) {
+      var pool = []; for (var i = 1; i <= mx; i++) pool.push(i);
+      var chosen = []; for (var j = 0; j < pick; j++) { var idx = q4Rand(pool.length); chosen.push(pool[idx]); pool.splice(idx, 1); }
+      chosen.sort(function (a, b) { return a - b; });
+      out.push(chosen.map(function (x) { return (x < 10 ? ' ' : '') + x; }).join('  ').replace(/ {2,}/g, ' ').trim() + (bonusMax ? '  +  bonus ' + (1 + q4Rand(bonusMax)) : ''));
+    }
+    var comb = BigInt(1); for (var q = 1; q <= pick; q++) comb = comb * BigInt(mx - pick + q) / BigInt(q);
+    if (bonusMax) comb *= BigInt(bonusMax);
+    var answers = out.map(function (p, i) { return { label: sets > 1 ? 'Set ' + (i + 1) + ':' : 'Your numbers:', value: p }; });
+    answers.push({ label: 'Odds of matching all numbers:', value: '1 in ' + q4BigText(comb) });
+    return { answers: answers, steps: ['Each set picks ' + pick + ' different numbers from 1 to ' + mx + ' at random and sorts them' + (bonusMax ? ', plus one bonus number from 1 to ' + bonusMax : '') + '.', 'The number of possible combinations is C(' + mx + ', ' + pick + ')' + (bonusMax ? ' × ' + bonusMax : '') + ' = ' + q4BigText(comb) + ', so your chance of hitting the jackpot is 1 in that number.', 'Every combination is equally likely to win. This tool is for entertainment and cannot improve your chances.'] };
+  }
+
+  /* ---- physics ---- */
+  function displacementCalc(v) {
+    var x1 = v.x1, y1 = v.y1, x2 = v.x2, y2 = v.y2;
+    if (![x1, y1, x2, y2].every(q4N)) return err('Enter the starting and ending coordinates.');
+    var dx = x2 - x1, dy = y2 - y1, m = Math.sqrt(dx * dx + dy * dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    var answers = [{ label: 'Displacement (magnitude):', value: q4G(m) }, { label: 'Δx (horizontal):', value: q4G(dx) }, { label: 'Δy (vertical):', value: q4G(dy) }];
+    if (m > 0) answers.push({ label: 'Direction (from the +x axis):', value: q4G(ang) + '°' });
+    return { answers: answers, steps: ['Displacement is the straight-line change in position: Δx = x₂ − x₁ = ' + q4G(x2) + ' − ' + q4G(x1) + ' = ' + q4G(dx) + ' and Δy = ' + q4G(y2) + ' − ' + q4G(y1) + ' = ' + q4G(dy) + '.', 'Magnitude = √(Δx² + Δy²) = √(' + q4G(dx * dx) + ' + ' + q4G(dy * dy) + ') = ' + q4G(m) + '.', m > 0 ? 'Direction = tan⁻¹(Δy ÷ Δx) = ' + q4G(ang) + '° measured counterclockwise from the positive x-axis.' : 'The start and end points are the same, so the displacement is zero even if the object travelled a long way.'] };
+  }
+  function elasticPECalc(v) {
+    var k = v.k, x = v.x;
+    if (!q4N(k) || !q4N(x) || k <= 0) return err('Enter a positive spring constant and the stretch or compression distance.');
+    var u = 0.5 * k * x * x, f = k * x;
+    return { answers: [{ label: 'Elastic potential energy:', value: q4G(u) + ' J' }, { label: 'Spring force at that distance (kx):', value: q4G(Math.abs(f)) + ' N' }, { label: 'Work needed to stretch it:', value: q4G(u) + ' J' }],
+      steps: ['Elastic potential energy U = ½ k x², with k = ' + q4G(k) + ' N/m and x = ' + q4G(x) + ' m.', 'U = 0.5 × ' + q4G(k) + ' × ' + q4G(x) + '² = ' + q4G(u) + ' J.', 'Doubling the stretch makes the stored energy 4 times larger, because x is squared.'] };
+  }
+  function q4Hooke(v, solve) {
+    var F = v.f, k = v.k, x = v.x;
+    if (solve === 'f') { if (!q4N(k) || !q4N(x)) return err('Enter the spring constant and the displacement.'); var f = k * x; return { answers: [{ label: 'Spring force F = kx:', value: q4G(f) + ' N' }, { label: 'Elastic energy ½kx²:', value: q4G(0.5 * k * x * x) + ' J' }], steps: ['Hooke\'s law: F = k × x = ' + q4G(k) + ' N/m × ' + q4G(x) + ' m = ' + q4G(f) + ' N.', 'The spring pushes back with this force in the direction opposite to the stretch.', 'Energy stored in the spring = ½ k x² = ' + q4G(0.5 * k * x * x) + ' J.'] }; }
+    if (solve === 'k') { if (!q4N(F) || !q4N(x) || x === 0) return err('Enter the force and a displacement that is not 0.'); var kk = F / x; return { answers: [{ label: 'Spring constant k = F ÷ x:', value: q4G(kk) + ' N/m' }, { label: 'Elastic energy ½kx²:', value: q4G(0.5 * kk * x * x) + ' J' }], steps: ['Rearrange Hooke\'s law F = kx to k = F ÷ x.', 'k = ' + q4G(F) + ' N ÷ ' + q4G(x) + ' m = ' + q4G(kk) + ' N/m.', 'A larger k means a stiffer spring that needs more force for the same stretch.'] }; }
+    if (!q4N(F) || !q4N(k) || k === 0) return err('Enter the force and a spring constant that is not 0.'); var xx = F / k;
+    return { answers: [{ label: 'Displacement x = F ÷ k:', value: q4G(xx) + ' m' }, { label: 'Elastic energy ½kx²:', value: q4G(0.5 * k * xx * xx) + ' J' }], steps: ['Rearrange Hooke\'s law F = kx to x = F ÷ k.', 'x = ' + q4G(F) + ' N ÷ ' + q4G(k) + ' N/m = ' + q4G(xx) + ' m.', 'This is how far the spring stretches or compresses under that force, as long as it stays within its elastic limit.'] };
+  }
+  function hookesForce(v) { return q4Hooke(v, 'f'); }
+  function hookesConstant(v) { return q4Hooke(v, 'k'); }
+  function hookesStretch(v) { return q4Hooke(v, 'x'); }
+
+  function impulseForceCalc(v) {
+    var F = v.f, t = v.t;
+    if (!q4N(F) || !q4N(t) || t < 0) return err('Enter the force and the time it acts (0 or more).');
+    var J = F * t;
+    return { answers: [{ label: 'Impulse J = F × t:', value: q4G(J) + ' N·s' }, { label: 'Change in momentum:', value: q4G(J) + ' kg·m/s' }], steps: ['Impulse is force multiplied by the time it acts: J = F × Δt = ' + q4G(F) + ' N × ' + q4G(t) + ' s = ' + q4G(J) + ' N·s.', 'By the impulse-momentum theorem, impulse equals the change in momentum, so Δp = ' + q4G(J) + ' kg·m/s.', 'N·s and kg·m/s are the same unit.'] };
+  }
+  function impulseMomentumCalc(v) {
+    var m = v.m, vi = v.vi, vf = v.vf, t = v.t;
+    if (!q4N(m) || !q4N(vi) || !q4N(vf) || m <= 0) return err('Enter a positive mass and the starting and ending velocities.');
+    var dp = m * (vf - vi), answers = [{ label: 'Impulse J = m(v_f − v_i):', value: q4G(dp) + ' N·s' }, { label: 'Change in velocity:', value: q4G(vf - vi) + ' m/s' }];
+    var steps = ['Change in momentum = m × (v_f − v_i) = ' + q4G(m) + ' × (' + q4G(vf) + ' − ' + q4G(vi) + ') = ' + q4G(dp) + ' kg·m/s.', 'Impulse equals the change in momentum, so J = ' + q4G(dp) + ' N·s.'];
+    if (q4N(t) && t > 0) { answers.push({ label: 'Average force J ÷ t:', value: q4G(dp / t) + ' N' }); steps.push('Average force = impulse ÷ time = ' + q4G(dp) + ' ÷ ' + q4G(t) + ' = ' + q4G(dp / t) + ' N.'); }
+    return { answers: answers, steps: steps };
+  }
+
+  function q4Uam(a, rows, steps) { return { answers: rows.map(function (r) { return { label: r[0], value: q4G(r[1]) + ' ' + r[2] }; }), steps: steps }; }
+  function uamVat(v) {
+    var u = v.u, a = v.a, t = v.t;
+    if (!q4N(u) || !q4N(a) || !q4N(t) || t < 0) return err('Enter the starting velocity, acceleration and a time of 0 or more.');
+    var vf = u + a * t, s = u * t + 0.5 * a * t * t;
+    return q4Uam(0, [['Final velocity v:', vf, 'm/s'], ['Displacement s:', s, 'm'], ['Average velocity:', t > 0 ? s / t : u, 'm/s']], ['v = u + at = ' + q4G(u) + ' + ' + q4G(a) + ' × ' + q4G(t) + ' = ' + q4G(vf) + ' m/s.', 's = ut + ½at² = ' + q4G(u) + ' × ' + q4G(t) + ' + 0.5 × ' + q4G(a) + ' × ' + q4G(t) + '² = ' + q4G(s) + ' m.', 'These equations apply when acceleration is constant.']);
+  }
+  function uamVvt(v) {
+    var u = v.u, vf = v.v, t = v.t;
+    if (!q4N(u) || !q4N(vf) || !q4N(t) || t <= 0) return err('Enter the starting velocity, final velocity and a time above 0.');
+    var a = (vf - u) / t, s = (u + vf) / 2 * t;
+    return q4Uam(0, [['Acceleration a:', a, 'm/s²'], ['Displacement s:', s, 'm'], ['Average velocity:', (u + vf) / 2, 'm/s']], ['a = (v − u) ÷ t = (' + q4G(vf) + ' − ' + q4G(u) + ') ÷ ' + q4G(t) + ' = ' + q4G(a) + ' m/s².', 's = ½(u + v)t = 0.5 × (' + q4G(u) + ' + ' + q4G(vf) + ') × ' + q4G(t) + ' = ' + q4G(s) + ' m.', 'With constant acceleration, the average velocity is the mean of the starting and final velocities.']);
+  }
+  function uamVas(v) {
+    var u = v.u, a = v.a, s = v.s;
+    if (!q4N(u) || !q4N(a) || !q4N(s)) return err('Enter the starting velocity, acceleration and displacement.');
+    var d = u * u + 2 * a * s;
+    if (d < 0) return err('With these numbers the object never reaches that displacement (v² would be negative).');
+    var vf = Math.sqrt(d), t = a === 0 ? (u === 0 ? NaN : s / u) : (vf - u) / a;
+    var rows = [['Final velocity v:', vf, 'm/s']]; if (isFinite(t) && t >= 0) rows.push(['Time t:', t, 's']);
+    return q4Uam(0, rows, ['v² = u² + 2as = ' + q4G(u) + '² + 2 × ' + q4G(a) + ' × ' + q4G(s) + ' = ' + q4G(d) + ', so v = ' + q4G(vf) + ' m/s (taking the positive root).', isFinite(t) && t >= 0 ? 'Time t = (v − u) ÷ a = ' + q4G(t) + ' s.' : 'The time cannot be found for these values, or the positive root does not match the motion direction.', 'Use a negative acceleration for slowing down.']);
+  }
+  function uamVva(v) {
+    var u = v.u, vf = v.v, a = v.a;
+    if (!q4N(u) || !q4N(vf) || !q4N(a) || a === 0) return err('Enter the starting velocity, final velocity and an acceleration that is not 0.');
+    var t = (vf - u) / a, s = (vf * vf - u * u) / (2 * a);
+    if (t < 0) return err('These values give a negative time, so the acceleration has the wrong sign for going from u to v.');
+    return q4Uam(0, [['Time t:', t, 's'], ['Displacement s:', s, 'm']], ['t = (v − u) ÷ a = (' + q4G(vf) + ' − ' + q4G(u) + ') ÷ ' + q4G(a) + ' = ' + q4G(t) + ' s.', 's = (v² − u²) ÷ 2a = (' + q4G(vf * vf) + ' − ' + q4G(u * u) + ') ÷ ' + q4G(2 * a) + ' = ' + q4G(s) + ' m.', 'Check: ½(u + v) × t = ' + q4G((u + vf) / 2 * t) + ' m.']);
+  }
+
+  function avgVelDs(v) {
+    var d = v.d, t = v.t;
+    if (!q4N(d) || !q4N(t) || t <= 0) return err('Enter the displacement and a time above 0.');
+    var a = d / t;
+    return { answers: [{ label: 'Average velocity:', value: q4G(a) + ' m/s' }, { label: 'In km/h:', value: q4G(a * 3.6) }, { label: 'In mph:', value: q4G(a * 2.236936) }], steps: ['Average velocity = displacement ÷ time = ' + q4G(d) + ' m ÷ ' + q4G(t) + ' s = ' + q4G(a) + ' m/s.', 'Multiply m/s by 3.6 for km/h (' + q4G(a * 3.6) + ') or by 2.236936 for mph (' + q4G(a * 2.236936) + ').', 'Velocity uses displacement (straight-line change in position), while average speed uses total distance travelled.'] };
+  }
+  function avgVelVv(v) {
+    var u = v.u, vf = v.v;
+    if (!q4N(u) || !q4N(vf)) return err('Enter the starting and final velocities.');
+    var a = (u + vf) / 2;
+    return { answers: [{ label: 'Average velocity (u + v) ÷ 2:', value: q4G(a) + ' m/s' }, { label: 'Change in velocity:', value: q4G(vf - u) + ' m/s' }], steps: ['For constant acceleration, average velocity = (initial velocity + final velocity) ÷ 2.', '(' + q4G(u) + ' + ' + q4G(vf) + ') ÷ 2 = ' + q4G(a) + ' m/s.', 'This shortcut only works if the acceleration is constant.'] };
+  }
+  function wavelengthFromSpeed(v) {
+    var s = v.speed, f = v.freq;
+    if (!q4N(s) || !q4N(f) || s <= 0 || f <= 0) return err('Enter a wave speed and a frequency above 0.');
+    var l = s / f;
+    return { answers: [{ label: 'Wavelength λ = v ÷ f:', value: q4G(l) + ' m' }, { label: 'Period T = 1 ÷ f:', value: q4G(1 / f) + ' s' }, { label: 'Wavelength in cm:', value: q4G(l * 100) }], steps: ['Wavelength = wave speed ÷ frequency = ' + q4G(s) + ' m/s ÷ ' + q4G(f) + ' Hz = ' + q4G(l) + ' m.', 'The period (time for one wave) is 1 ÷ ' + q4G(f) + ' = ' + q4G(1 / f) + ' s.', 'Light travels at about 299,792,458 m/s and sound in air at about 343 m/s at 20 °C.'] };
+  }
+  function frequencyFromWavelength(v) {
+    var s = v.speed, l = v.wl;
+    if (!q4N(s) || !q4N(l) || s <= 0 || l <= 0) return err('Enter a wave speed and a wavelength above 0.');
+    var f = s / l;
+    return { answers: [{ label: 'Frequency f = v ÷ λ:', value: q4G(f) + ' Hz' }, { label: 'Period T = 1 ÷ f:', value: q4G(1 / f) + ' s' }], steps: ['Frequency = wave speed ÷ wavelength = ' + q4G(s) + ' m/s ÷ ' + q4G(l) + ' m = ' + q4G(f) + ' Hz.', 'The period is 1 ÷ ' + q4G(f) + ' = ' + q4G(1 / f) + ' s.', 'Higher frequency means a shorter wavelength when the speed stays the same.'] };
+  }
+  function weightCalc(v) {
+    var m = v.mass, g = Number(v.body), u = v.unit;
+    if (!q4N(m) || m < 0 || !(g > 0)) return err('Enter a mass of 0 or more and choose where you are.');
+    var kg = u === 'lb' ? m * 0.45359237 : m, W = kg * g, lbf = W * 0.224808943;
+    var names = { '9.80665': 'Earth', '1.62': 'the Moon', '3.71': 'Mars', '8.87': 'Venus', '24.79': 'Jupiter', '10.44': 'Saturn', '274': 'the Sun', '3.7': 'Mercury', '8.87 ': 'Venus' };
+    return { answers: [{ label: 'Weight (force):', value: q4G(W) + ' N' }, { label: 'Weight in pounds-force:', value: q4G(lbf) + ' lbf' }, { label: 'Mass in kg:', value: q4G(kg) }, { label: 'Gravity used:', value: q4G(g) + ' m/s²' }],
+      steps: ['Weight = mass × gravitational acceleration. ' + (u === 'lb' ? 'Convert the mass first: ' + q4G(m) + ' lb × 0.45359237 = ' + q4G(kg) + ' kg.' : 'Mass = ' + q4G(kg) + ' kg.'), 'W = m × g = ' + q4G(kg) + ' kg × ' + q4G(g) + ' m/s² = ' + q4G(W) + ' N.', 'In pounds-force that is ' + q4G(W) + ' × 0.224809 = ' + q4G(lbf) + ' lbf. Mass stays the same everywhere, but weight changes with gravity.'] };
+  }
+  function centripetalLinear(v) {
+    var m = v.m, s = v.v, r = v.r;
+    if (!q4N(m) || !q4N(s) || !q4N(r) || m <= 0 || r <= 0) return err('Enter a positive mass, speed and radius.');
+    var a = s * s / r, F = m * a;
+    return { answers: [{ label: 'Centripetal force F = mv² ÷ r:', value: q4G(F) + ' N' }, { label: 'Centripetal acceleration v² ÷ r:', value: q4G(a) + ' m/s²' }, { label: 'In g-forces:', value: q4G(a / 9.80665) + ' g' }], steps: ['Centripetal acceleration a = v² ÷ r = ' + q4G(s) + '² ÷ ' + q4G(r) + ' = ' + q4G(a) + ' m/s².', 'Force F = m × a = ' + q4G(m) + ' kg × ' + q4G(a) + ' = ' + q4G(F) + ' N, directed toward the center of the circle.', 'Doubling the speed makes the force 4 times larger; halving the radius doubles it.'] };
+  }
+  function centripetalAngular(v) {
+    var m = v.m, w = v.w, r = v.r;
+    if (!q4N(m) || !q4N(w) || !q4N(r) || m <= 0 || r <= 0) return err('Enter a positive mass and radius, and the angular velocity.');
+    var F = m * w * w * r, lin = w * r;
+    return { answers: [{ label: 'Centripetal force F = mω²r:', value: q4G(F) + ' N' }, { label: 'Linear speed v = ωr:', value: q4G(Math.abs(lin)) + ' m/s' }, { label: 'Centripetal acceleration ω²r:', value: q4G(w * w * r) + ' m/s²' }], steps: ['Linear speed v = ω × r = ' + q4G(w) + ' × ' + q4G(r) + ' = ' + q4G(lin) + ' m/s.', 'Force F = m × ω² × r = ' + q4G(m) + ' × ' + q4G(w) + '² × ' + q4G(r) + ' = ' + q4G(F) + ' N.', 'To convert revolutions per minute to rad/s, multiply by 2π ÷ 60 (about 0.10472).'] };
+  }
+
+  /* ---- time ---- */
+  function q4SubYMD(d, y, m, dd) {
+    var yr = d.getUTCFullYear() - y, mo = d.getUTCMonth() - m, day = d.getUTCDate();
+    while (mo < 0) { mo += 12; yr--; }
+    var last = new Date(Date.UTC(yr, mo + 1, 0)).getUTCDate();
+    var r = new Date(Date.UTC(yr, mo, Math.min(day, last)));
+    return new Date(r.getTime() - dd * 86400000);
+  }
+  function dobRangeCalc(v) {
+    var d = parseISODate(v.asof), age = v.age;
+    if (!d) return err('Enter a valid date for "as of".');
+    if (!q4Int(age) || age < 0 || age > 150) return err('Enter an age in whole years from 0 to 150.');
+    var latest = q4SubYMD(d, age, 0, 0), earliest = new Date(q4SubYMD(d, age + 1, 0, 0).getTime() + 86400000);
+    return { answers: [{ label: 'Earliest possible birth date:', value: fmtDateLong(earliest) }, { label: 'Latest possible birth date:', value: fmtDateLong(latest) }, { label: 'Birth year (one of):', value: earliest.getUTCFullYear() === latest.getUTCFullYear() ? String(latest.getUTCFullYear()) : earliest.getUTCFullYear() + ' or ' + latest.getUTCFullYear() }],
+      steps: ['A person who is ' + age + ' on ' + fmtDateShort(d) + ' had their ' + age + 'th birthday between that date and one year earlier.', 'The latest they could have been born is exactly ' + age + ' years before: ' + fmtDateShort(latest) + '.', 'The earliest is one day after the date ' + (age + 1) + ' years before: ' + fmtDateShort(earliest) + '. So the date of birth falls somewhere in that range.'] };
+  }
+  function dobExactCalc(v) {
+    var d = parseISODate(v.asof), y = v.years, m = isNum(v.months) ? v.months : 0, dd = isNum(v.days) ? v.days : 0;
+    if (!d) return err('Enter a valid date for "as of".');
+    if (!q4Int(y) || y < 0 || y > 150 || !q4Int(m) || m < 0 || m > 11 || !q4Int(dd) || dd < 0 || dd > 31) return err('Enter years (0–150), months (0–11) and days (0–31) as whole numbers.');
+    var b = q4SubYMD(d, y, m, dd);
+    return { answers: [{ label: 'Date of birth:', value: fmtDateLong(b) }, { label: 'Day of the week born:', value: WEEKDAYS[b.getUTCDay()] }, { label: 'Total days alive:', value: commas(daysBetweenUTC(b, d)) }],
+      steps: ['Start at ' + fmtDateShort(d) + ' and subtract ' + y + ' years, ' + m + ' months and ' + dd + ' days.', 'Years and months are subtracted first (keeping the day of the month, or the last day if the month is shorter), then the days.', 'The result is ' + fmtDateShort(b) + ', which is ' + commas(daysBetweenUTC(b, d)) + ' days before the "as of" date.'] };
+  }
+  function decimalToTimeCalc(v) {
+    var x = v.x, u = v.unit;
+    if (!q4N(x) || x < 0 || x > 1e7) return err('Enter a decimal number of 0 or more.');
+    var secs = Math.round(x * (u === 'min' ? 60 : u === 'day' ? 86400 : 3600)), h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60;
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var days = Math.floor(h / 24);
+    return { answers: [{ label: 'Time (h:mm:ss):', value: h + ':' + p(m) + ':' + p(s) }, { label: 'In words:', value: h + ' hour' + (h === 1 ? '' : 's') + ', ' + m + ' minute' + (m === 1 ? '' : 's') + ', ' + s + ' second' + (s === 1 ? '' : 's') }, { label: 'Total minutes:', value: q4G(secs / 60) }, { label: 'Total seconds:', value: q4Commas(secs) }].concat(h >= 24 ? [{ label: 'As days and hours:', value: days + ' day' + (days === 1 ? '' : 's') + ' ' + (h % 24) + ' hour' + (h % 24 === 1 ? '' : 's') }] : []),
+      steps: ['Convert the decimal to seconds: ' + q4G(x) + ' ' + (u === 'min' ? 'minutes × 60' : u === 'day' ? 'days × 86,400' : 'hours × 3,600') + ' = ' + q4Commas(secs) + ' seconds.', 'Hours = ' + h + ', then the leftover ' + q4Commas(secs - h * 3600) + ' seconds make ' + m + ' minutes and ' + s + ' seconds.', 'Answer: ' + h + ':' + p(m) + ':' + p(s) + '.'] };
+  }
+  function hoursToDaysCalc(v) {
+    var h = v.hours;
+    if (!q4N(h) || h < 0) return err('Enter a number of hours of 0 or more.');
+    var d = Math.floor(h / 24), r = h - d * 24;
+    return { answers: [{ label: 'Days (decimal):', value: q4G(h / 24) }, { label: 'Days and hours:', value: d + ' day' + (d === 1 ? '' : 's') + ' and ' + q4G(r) + ' hour' + (r === 1 ? '' : 's') }, { label: 'Weeks:', value: q4G(h / 168) }, { label: 'Minutes:', value: q4Commas(q4G(h * 60)) }],
+      steps: ['There are 24 hours in a day, so days = hours ÷ 24 = ' + q4G(h) + ' ÷ 24 = ' + q4G(h / 24) + '.', 'Whole days = ' + d + ' and the remainder is ' + q4G(h) + ' − ' + d + ' × 24 = ' + q4G(r) + ' hours.', 'Weeks = hours ÷ 168 = ' + q4G(h / 168) + '.'] };
+  }
+  function minutesToHoursCalc(v) {
+    var m = v.min;
+    if (!q4N(m) || m < 0) return err('Enter a number of minutes of 0 or more.');
+    var h = Math.floor(m / 60), r = m - h * 60;
+    return { answers: [{ label: 'Hours (decimal):', value: q4G(m / 60) }, { label: 'Hours and minutes:', value: h + ' hour' + (h === 1 ? '' : 's') + ' ' + q4G(r) + ' minute' + (r === 1 ? '' : 's') }, { label: 'Days:', value: q4G(m / 1440) }, { label: 'Seconds:', value: q4Commas(q4G(m * 60)) }],
+      steps: ['There are 60 minutes in an hour, so hours = minutes ÷ 60 = ' + q4G(m) + ' ÷ 60 = ' + q4G(m / 60) + '.', 'Whole hours = ' + h + ' with ' + q4G(r) + ' minutes left over.', 'Days = minutes ÷ 1,440 = ' + q4G(m / 1440) + '.'] };
+  }
+
+  /* ---- conversions ---- */
+  function q4Convert(v, table, names, kind) {
+    var x = v.x, f = v.from, t = v.to;
+    if (!q4N(x)) return err('Enter a number to convert.');
+    if (!table[f] || !table[t]) return err('Choose both units.');
+    var base = x * table[f], r = base / table[t];
+    var all = Object.keys(table).filter(function (k) { return k !== f; }).slice(0, 5).map(function (k) { return q4G(base / table[k]) + ' ' + names[k]; });
+    return { answers: [{ label: q4G(x) + ' ' + names[f] + ' =', value: q4G(r) + ' ' + names[t] }, { label: '1 ' + names[t] + ' =', value: q4G(table[t] / table[f]) + ' ' + names[f] }],
+      steps: ['Convert to the base unit first: ' + q4G(x) + ' ' + names[f] + ' × ' + q4G(table[f]) + ' = ' + q4G(base) + ' ' + kind + '.', 'Then convert to the target unit: ' + q4G(base) + ' ÷ ' + q4G(table[t]) + ' = ' + q4G(r) + ' ' + names[t] + '.', 'Same value in other units: ' + all.join('; ') + '.'] };
+  }
+  var q4AccT = { ms2: 1, cms2: 0.01, kms2: 1000, fts2: 0.3048, ins2: 0.0254, mis2: 1609.344, g: 9.80665, kmhs: 1 / 3.6, mphs: 0.44704 };
+  var q4AccN = { ms2: 'm/s²', cms2: 'cm/s² (gal)', kms2: 'km/s²', fts2: 'ft/s²', ins2: 'in/s²', mis2: 'mi/s²', g: 'g (standard gravity)', kmhs: 'km/h per second', mphs: 'mph per second' };
+  function accelConvertCalc(v) { return q4Convert(v, q4AccT, q4AccN, 'm/s²'); }
+  var q4DenT = { kgm3: 1, gcm3: 1000, gml: 1000, kgl: 1000, gl: 1, tm3: 1000, lbft3: 16.01846337, lbin3: 27679.9047, lbgal: 119.826427, ozin3: 1729.99404, slugft3: 515.378819 };
+  var q4DenN = { kgm3: 'kg/m³', gcm3: 'g/cm³', gml: 'g/mL', kgl: 'kg/L', gl: 'g/L', tm3: 't/m³', lbft3: 'lb/ft³', lbin3: 'lb/in³', lbgal: 'lb/gal (US)', ozin3: 'oz/in³', slugft3: 'slug/ft³' };
+  function densityConvertCalc(v) { return q4Convert(v, q4DenT, q4DenN, 'kg/m³'); }
+
+  function ddToDmsCalc(v) {
+    var x = v.dd, k = v.kind;
+    if (!q4N(x)) return err('Enter the decimal degrees.');
+    var ax = Math.abs(x), d = Math.floor(ax), mfull = (ax - d) * 60, m = Math.floor(mfull + 1e-9), s = (mfull - m) * 60;
+    s = Math.round(s * 10000) / 10000; if (s >= 60) { s = 0; m += 1; } if (m >= 60) { m = 0; d += 1; }
+    var hemi = k === 'lat' ? (x < 0 ? 'S' : 'N') : k === 'lon' ? (x < 0 ? 'W' : 'E') : '';
+    var txt = (hemi || x >= 0 ? '' : '−') + d + '° ' + m + '′ ' + q4G(s) + '″' + (hemi ? ' ' + hemi : '');
+    return { answers: [{ label: 'Degrees, minutes, seconds:', value: txt }, { label: 'Degrees and decimal minutes:', value: (hemi || x >= 0 ? '' : '−') + d + '° ' + q4G(Math.round(mfull * 10000) / 10000) + '′' + (hemi ? ' ' + hemi : '') }],
+      steps: ['The whole number of degrees is ' + d + '.', 'Multiply the decimal part by 60 to get minutes: ' + q4G(ax - d) + ' × 60 = ' + q4G(Math.round(mfull * 10000) / 10000) + '. The whole number of minutes is ' + m + '.', 'Multiply the leftover decimal minutes by 60 to get seconds: ' + q4G(s) + '″. Result: ' + txt + '.'] };
+  }
+  function dmsToDdCalc(v) {
+    var d = v.d, m = isNum(v.m) ? v.m : 0, s = isNum(v.s) ? v.s : 0, h = v.hemi;
+    if (!q4N(d) || m < 0 || m >= 60 || s < 0 || s >= 60) return err('Enter degrees, minutes (0–59) and seconds (0–59.99).');
+    var sign = (h === 'S' || h === 'W' || d < 0) ? -1 : 1, dd = sign * (Math.abs(d) + m / 60 + s / 3600);
+    return { answers: [{ label: 'Decimal degrees:', value: q4G(Math.round(dd * 1e8) / 1e8) + '°' }, { label: 'Radians:', value: q4G(dd * Math.PI / 180) }],
+      steps: ['Decimal degrees = degrees + minutes ÷ 60 + seconds ÷ 3600.', '= ' + q4G(Math.abs(d)) + ' + ' + q4G(m) + ' ÷ 60 + ' + q4G(s) + ' ÷ 3600 = ' + q4G(Math.abs(dd)) + '.', sign < 0 ? 'South and west coordinates (and negative degrees) are written as negative numbers, so the answer is ' + q4G(Math.round(dd * 1e8) / 1e8) + '°.' : 'North and east coordinates are positive.'] };
+  }
+  function areaFtM(v) {
+    var x = v.x, dir = v.dir;
+    if (!q4N(x)) return err('Enter a number.');
+    var f = 0.09290304, r = dir === 'm2ft2' ? x / f : x * f;
+    return { answers: [dir === 'm2ft2' ? { label: q4G(x) + ' square meters =', value: q4G(r) + ' square feet' } : { label: q4G(x) + ' square feet =', value: q4G(r) + ' square meters' }, { label: 'Also in acres:', value: q4G((dir === 'm2ft2' ? x / f : x) / 43560) }, { label: 'Also in square yards:', value: q4G((dir === 'm2ft2' ? x / f : x) / 9) }],
+      steps: ['One square foot is exactly 0.09290304 square meters, because 1 foot = 0.3048 meters and 0.3048² = 0.09290304.', dir === 'm2ft2' ? 'Square feet = square meters ÷ 0.09290304 = ' + q4G(x) + ' ÷ 0.09290304 = ' + q4G(r) + '.' : 'Square meters = square feet × 0.09290304 = ' + q4G(x) + ' × 0.09290304 = ' + q4G(r) + '.', 'A quick estimate: 1 m² ≈ 10.764 ft², so multiply by about 10.76 to go from m² to ft².'] };
+  }
+  function fahrenheitCelsiusCalc(v) {
+    var x = v.x, dir = v.dir;
+    if (!q4N(x)) return err('Enter a temperature.');
+    var c = dir === 'c2f' ? x : (x - 32) * 5 / 9, f = dir === 'c2f' ? x * 9 / 5 + 32 : x, k = c + 273.15;
+    if (c < -273.15) return err('That is below absolute zero (−273.15 °C or −459.67 °F).');
+    return { answers: [dir === 'c2f' ? { label: q4G(x) + ' °C =', value: q4G(Math.round(f * 1e4) / 1e4) + ' °F' } : { label: q4G(x) + ' °F =', value: q4G(Math.round(c * 1e4) / 1e4) + ' °C' }, { label: 'Kelvin:', value: q4G(Math.round(k * 1e4) / 1e4) + ' K' }],
+      steps: [dir === 'c2f' ? '°F = °C × 9/5 + 32 = ' + q4G(x) + ' × 1.8 + 32 = ' + q4G(Math.round(f * 1e4) / 1e4) + '.' : '°C = (°F − 32) × 5/9 = (' + q4G(x) + ' − 32) × 0.5556 = ' + q4G(Math.round(c * 1e4) / 1e4) + '.', 'Kelvin = °C + 273.15 = ' + q4G(Math.round(k * 1e4) / 1e4) + ' K.', 'Handy checks: water freezes at 0 °C = 32 °F and boils at 100 °C = 212 °F; −40 is the same in both scales.'] };
+  }
+  function inchesCmCalc(v) {
+    var x = v.x, dir = v.dir;
+    if (!q4N(x)) return err('Enter a length.');
+    var inch = dir === 'cm2in' ? x / 2.54 : x, cm = dir === 'cm2in' ? x : x * 2.54, ft = Math.floor(inch / 12 + 1e-12), rem = inch - ft * 12;
+    return { answers: [dir === 'cm2in' ? { label: q4G(x) + ' cm =', value: q4G(Math.round(inch * 1e6) / 1e6) + ' inches' } : { label: q4G(x) + ' inches =', value: q4G(Math.round(cm * 1e6) / 1e6) + ' cm' }, { label: 'In millimeters:', value: q4G(cm * 10) + ' mm' }, { label: 'In feet and inches:', value: ft + ' ft ' + q4G(Math.round(rem * 1e4) / 1e4) + ' in' }, { label: 'In meters:', value: q4G(cm / 100) + ' m' }],
+      steps: ['One inch is exactly 2.54 centimeters.', dir === 'cm2in' ? 'Inches = centimeters ÷ 2.54 = ' + q4G(x) + ' ÷ 2.54 = ' + q4G(Math.round(inch * 1e6) / 1e6) + '.' : 'Centimeters = inches × 2.54 = ' + q4G(x) + ' × 2.54 = ' + q4G(Math.round(cm * 1e6) / 1e6) + '.', 'In feet and inches: ' + q4G(inch) + ' in ÷ 12 = ' + ft + ' ft with ' + q4G(Math.round(rem * 1e4) / 1e4) + ' in left over.'] };
+  }
+
+  /* ---- construction ---- */
+  function q4FtIn(total) {
+    var neg = total < 0, a = Math.abs(total), s16 = Math.round(a * 16), ft = Math.floor(s16 / 192), r16 = s16 - ft * 192, inch = Math.floor(r16 / 16), fr = r16 % 16, g = fr ? gcd(fr, 16) : 1;
+    return (neg ? '−' : '') + ft + '′ ' + inch + (fr ? ' ' + (fr / g) + '/' + (16 / g) : '') + '″';
+  }
+  function q4FiAnswers(t, steps) {
+    return { answers: [{ label: 'Result in feet and inches:', value: q4FtIn(t) }, { label: 'Total inches:', value: q4G(Math.round(t * 1e6) / 1e6) + ' in' }, { label: 'Decimal feet:', value: q4G(Math.round(t / 12 * 1e6) / 1e6) + ' ft' }, { label: 'Metric:', value: q4G(Math.round(t * 2.54 * 1e4) / 1e4) + ' cm (' + q4G(Math.round(t * 0.0254 * 1e5) / 1e5) + ' m)' }], steps: steps };
+  }
+  function feetInchesAddSub(v) {
+    var f1 = v.f1, i1 = v.i1, f2 = v.f2, i2 = v.i2, op = v.op;
+    if (![f1, i1, f2, i2].every(q4N) || f1 < 0 || i1 < 0 || f2 < 0 || i2 < 0) return err('Enter feet and inches of 0 or more for both measurements.');
+    var a = f1 * 12 + i1, b = f2 * 12 + i2, t = op === 'sub' ? a - b : a + b;
+    return q4FiAnswers(t, ['Change each length to inches (feet × 12 + inches): ' + q4G(f1) + '′ ' + q4G(i1) + '″ = ' + q4G(a) + ' in and ' + q4G(f2) + '′ ' + q4G(i2) + '″ = ' + q4G(b) + ' in.', (op === 'sub' ? 'Subtract: ' + q4G(a) + ' − ' + q4G(b) : 'Add: ' + q4G(a) + ' + ' + q4G(b)) + ' = ' + q4G(t) + ' inches.', 'Change back: ' + q4G(t) + ' ÷ 12 gives feet and the remainder is the inches, rounded to the nearest 1/16 inch: ' + q4FtIn(t) + '.']);
+  }
+  function feetInchesMulDiv(v) {
+    var f1 = v.f1, i1 = v.i1, n = v.n, op = v.op;
+    if (![f1, i1, n].every(q4N) || f1 < 0 || i1 < 0 || n <= 0) return err('Enter a length of 0 or more and a number above 0.');
+    var a = f1 * 12 + i1, t = op === 'div' ? a / n : a * n;
+    return q4FiAnswers(t, ['Change the length to inches: ' + q4G(f1) + '′ ' + q4G(i1) + '″ = ' + q4G(a) + ' in.', (op === 'div' ? 'Divide by ' + q4G(n) + ': ' + q4G(a) + ' ÷ ' + q4G(n) : 'Multiply by ' + q4G(n) + ': ' + q4G(a) + ' × ' + q4G(n)) + ' = ' + q4G(Math.round(t * 1e6) / 1e6) + ' inches.', 'Change back to feet and inches, rounded to the nearest 1/16 inch: ' + q4FtIn(t) + '.']);
+  }
+  function roadBaseCalc(v) {
+    var L = v.len, W = v.wid, D = v.depth, comp = isNum(v.comp) ? v.comp : 0, den = isNum(v.dens) && v.dens > 0 ? v.dens : 1.4, price = v.price;
+    if (!q4N(L) || !q4N(W) || !q4N(D) || L <= 0 || W <= 0 || D <= 0) return err('Enter the length, width and depth of the road or driveway.');
+    if (comp < 0 || comp > 50) return err('Enter a compaction allowance between 0% and 50%.');
+    var cuft = L * W * D / 12, cy = cuft / 27, cyAdj = cy * (1 + comp / 100), tons = cyAdj * den;
+    var answers = [{ label: 'Cubic yards needed:', value: q4G(Math.round(cyAdj * 100) / 100) }, { label: 'Tons needed:', value: q4G(Math.round(tons * 100) / 100) }, { label: 'Area covered:', value: q4Commas(Math.round(L * W)) + ' sq ft' }, { label: 'Dump truck loads (10 yd³):', value: q4G(Math.ceil(cyAdj / 10 * 10) / 10) }];
+    var steps = ['Volume = length × width × depth = ' + q4G(L) + ' × ' + q4G(W) + ' × (' + q4G(D) + ' ÷ 12) = ' + q4G(Math.round(cuft * 10) / 10) + ' cubic feet = ' + q4G(Math.round(cy * 100) / 100) + ' cubic yards.', 'Add ' + q4G(comp) + '% extra because the base gets compacted: ' + q4G(Math.round(cy * 100) / 100) + ' × ' + q4G(1 + comp / 100) + ' = ' + q4G(Math.round(cyAdj * 100) / 100) + ' cubic yards.', 'Crushed stone weighs about ' + q4G(den) + ' tons per cubic yard, so ' + q4G(Math.round(cyAdj * 100) / 100) + ' × ' + q4G(den) + ' = ' + q4G(Math.round(tons * 100) / 100) + ' tons.'];
+    if (q4N(price) && price > 0) { answers.push({ label: 'Estimated material cost:', value: usd(tons * price) }); steps.push('Cost = tons × price per ton = ' + q4G(Math.round(tons * 100) / 100) + ' × ' + usd(price) + ' = ' + usd(tons * price) + ' (delivery not included).'); }
+    return { answers: answers, steps: steps };
+  }
+
   var api = {
     percentOf: percentOf, percentIs: percentIs, percentChange: percentChange, percentUp: percentUp, percentDown: percentDown,
     fraction: fraction, linear: linear, quadratic: quadratic,
@@ -3963,7 +5123,10 @@
     dateDiffCalc: dateDiffCalc, dateAddCalc: dateAddCalc, ageCalc: ageCalc, militaryTimeCalc_to24: militaryTimeCalc_to24, militaryTimeCalc_to12: militaryTimeCalc_to12, timeZoneCalc: timeZoneCalc, sunriseSunsetCalc: sunriseSunsetCalc, bmiCalc: bmiCalc, heartRateCalc: heartRateCalc, dueDateCalc: dueDateCalc,
     acresToSqftCalc: acresToSqftCalc, amortizationCalc: amortizationCalc, annulusCalc: annulusCalc, areaCircle: areaCircle, areaConvert: areaConvert, areaEllipse: areaEllipse, areaParallelogram: areaParallelogram, areaRect: areaRect, areaTrapezoid: areaTrapezoid, areaTriangle: areaTriangle, aspectRatioResize: aspectRatioResize, aspectRatioSimplify: aspectRatioSimplify, businessDaysAdd: businessDaysAdd, businessDaysBetween: businessDaysBetween, cmToInchesCalc: cmToInchesCalc, cubeFromSide: cubeFromSide, cubeFromVolume: cubeFromVolume, cubeRootCalc: cubeRootCalc, cuftToCuydCalc: cuftToCuydCalc, cuydToCuftCalc: cuydToCuftCalc, dayOfWeekCalc: dayOfWeekCalc, daysUntilCalc: daysUntilCalc, decimalToFraction: decimalToFraction, feetToMetersCalc: feetToMetersCalc, finalGradeCalc: finalGradeCalc, gpaCalc: gpaCalc, heightCmToFtIn: heightCmToFtIn, heightFtInToCm: heightFtInToCm, houseAffordCalc: houseAffordCalc, inchesToCmCalc: inchesToCmCalc, kgToLbCalc: kgToLbCalc, lawCosSAS: lawCosSAS, lawCosSSS: lawCosSSS, lawSinesAAS: lawSinesAAS, lawSinesSSA: lawSinesSSA, lbToKgCalc: lbToKgCalc, lengthConvert: lengthConvert, metersToFeetCalc: metersToFeetCalc, paceFromTime: paceFromTime, percentDiffCalc: percentDiffCalc, percentErrorCalc: percentErrorCalc, randomNamePick: randomNamePick, rectangleCalc: rectangleCalc, rectangleFromArea: rectangleFromArea, sqftToAcresCalc: sqftToAcresCalc, sqrtCalc: sqrtCalc, squareCalc: squareCalc, squareFromArea: squareFromArea, temperatureConvert: temperatureConvert, timeFromPace: timeFromPace, timeUnitConvert: timeUnitConvert, trigFunctions: trigFunctions, volumeConvert: volumeConvert, weightedGradeCalc: weightedGradeCalc,
     speedConvert: speedConvert, weightConvert: weightConvert, pressureConvert: pressureConvert, energyConvert: energyConvert, powerConvert: powerConvert, forceConvert: forceConvert, dataStorageConvert: dataStorageConvert, bandwidthConvert: bandwidthConvert, angleConvert: angleConvert, cookingConvert: cookingConvert, fuelEconomyConvert: fuelEconomyConvert, shoeSizeConvert: shoeSizeConvert, randomNumberCalc: randomNumberCalc, diceRollCalc: diceRollCalc, coinFlipCalc: coinFlipCalc, wordCharCountCalc: wordCharCountCalc, battingAverageCalc: battingAverageCalc, eraCalc: eraCalc,
-    mortgagePayoffCalc: mortgagePayoffCalc, refinanceCalc: refinanceCalc, studentLoanCalc: studentLoanCalc, debtSnowballCalc: debtSnowballCalc, debtToIncomeCalc: debtToIncomeCalc, creditUtilCalc: creditUtilCalc, balloonCalc: balloonCalc, interestRateCalc: interestRateCalc, loanTermCalc: loanTermCalc, carLeaseCalc: carLeaseCalc, carAffordCalc: carAffordCalc, helocCalc: helocCalc, biweeklyCalc: biweeklyCalc, loanCompareCalc: loanCompareCalc, rentVsBuyCalc: rentVsBuyCalc, rentFromIncome: rentFromIncome, incomeFromRent: incomeFromRent, downPaymentCalc: downPaymentCalc, closingCostsCalc: closingCostsCalc, pmiCalc: pmiCalc, mortgagePointsCalc: mortgagePointsCalc, homeSaleCalc: homeSaleCalc, futureValueCalc: futureValueCalc, apyFromRate: apyFromRate, aprFromApy: aprFromApy, continuousCalc: continuousCalc, sinkingFundCalc: sinkingFundCalc, k401Calc: k401Calc, rothIraCalc: rothIraCalc, rothVsTradCalc: rothVsTradCalc, retirementCalc: retirementCalc, fireCalc: fireCalc, savingsRateCalc: savingsRateCalc, emergencyFundCalc: emergencyFundCalc, netWorthCalc: netWorthCalc, dividendCalc: dividendCalc, stockProfitCalc: stockProfitCalc, stockAverageCalc: stockAverageCalc, bondYieldCalc: bondYieldCalc, irrCalc: irrCalc, paybackCalc: paybackCalc, realRateCalc: realRateCalc, lumpVsAnnuityCalc: lumpVsAnnuityCalc, collegeCalc: collegeCalc, latteCalc: latteCalc, subscriptionCalc: subscriptionCalc, investFeeCalc: investFeeCalc, paycheckCalc: paycheckCalc, salaryFromAnnual: salaryFromAnnual, salaryFromHourly: salaryFromHourly, overtimeCalc: overtimeCalc, raiseFromPct: raiseFromPct, raiseFromNew: raiseFromNew, bonusTaxCalc: bonusTaxCalc, commissionFlat: commissionFlat, commissionTiered: commissionTiered, selfEmploymentCalc: selfEmploymentCalc, freelanceRateCalc: freelanceRateCalc, mileageCalc: mileageCalc, taxBracketCalc: taxBracketCalc, capitalGainsCalc: capitalGainsCalc, unitPriceCalc: unitPriceCalc, vatAdd: vatAdd, vatRemove: vatRemove, billSplitCalc: billSplitCalc, proratedRentCalc: proratedRentCalc, budget503020Calc: budget503020Calc, groceryBudgetCalc: groceryBudgetCalc, weddingBudgetCalc: weddingBudgetCalc, zeroBasedCalc: zeroBasedCalc, vacationBudgetCalc: vacationBudgetCalc, carOwnershipCalc: carOwnershipCalc, purchasingPowerCalc: purchasingPowerCalc, contributionMarginCalc: contributionMarginCalc, cogsCalc: cogsCalc, clvCalc: clvCalc
+    mortgagePayoffCalc: mortgagePayoffCalc, refinanceCalc: refinanceCalc, studentLoanCalc: studentLoanCalc, debtSnowballCalc: debtSnowballCalc, debtToIncomeCalc: debtToIncomeCalc, creditUtilCalc: creditUtilCalc, balloonCalc: balloonCalc, interestRateCalc: interestRateCalc, loanTermCalc: loanTermCalc, carLeaseCalc: carLeaseCalc, carAffordCalc: carAffordCalc, helocCalc: helocCalc, biweeklyCalc: biweeklyCalc, loanCompareCalc: loanCompareCalc, rentVsBuyCalc: rentVsBuyCalc, rentFromIncome: rentFromIncome, incomeFromRent: incomeFromRent, downPaymentCalc: downPaymentCalc, closingCostsCalc: closingCostsCalc, pmiCalc: pmiCalc, mortgagePointsCalc: mortgagePointsCalc, homeSaleCalc: homeSaleCalc, futureValueCalc: futureValueCalc, apyFromRate: apyFromRate, aprFromApy: aprFromApy, continuousCalc: continuousCalc, sinkingFundCalc: sinkingFundCalc, k401Calc: k401Calc, rothIraCalc: rothIraCalc, rothVsTradCalc: rothVsTradCalc, retirementCalc: retirementCalc, fireCalc: fireCalc, savingsRateCalc: savingsRateCalc, emergencyFundCalc: emergencyFundCalc, netWorthCalc: netWorthCalc, dividendCalc: dividendCalc, stockProfitCalc: stockProfitCalc, stockAverageCalc: stockAverageCalc, bondYieldCalc: bondYieldCalc, irrCalc: irrCalc, paybackCalc: paybackCalc, realRateCalc: realRateCalc, lumpVsAnnuityCalc: lumpVsAnnuityCalc, collegeCalc: collegeCalc, latteCalc: latteCalc, subscriptionCalc: subscriptionCalc, investFeeCalc: investFeeCalc, paycheckCalc: paycheckCalc, salaryFromAnnual: salaryFromAnnual, salaryFromHourly: salaryFromHourly, overtimeCalc: overtimeCalc, raiseFromPct: raiseFromPct, raiseFromNew: raiseFromNew, bonusTaxCalc: bonusTaxCalc, commissionFlat: commissionFlat, commissionTiered: commissionTiered, selfEmploymentCalc: selfEmploymentCalc, freelanceRateCalc: freelanceRateCalc, mileageCalc: mileageCalc, taxBracketCalc: taxBracketCalc, capitalGainsCalc: capitalGainsCalc, unitPriceCalc: unitPriceCalc, vatAdd: vatAdd, vatRemove: vatRemove, billSplitCalc: billSplitCalc, proratedRentCalc: proratedRentCalc, budget503020Calc: budget503020Calc, groceryBudgetCalc: groceryBudgetCalc, weddingBudgetCalc: weddingBudgetCalc, zeroBasedCalc: zeroBasedCalc, vacationBudgetCalc: vacationBudgetCalc, carOwnershipCalc: carOwnershipCalc, purchasingPowerCalc: purchasingPowerCalc, contributionMarginCalc: contributionMarginCalc, cogsCalc: cogsCalc, clvCalc: clvCalc,
+    ddbDepreciationCalc: ddbDepreciationCalc, realEstateDepCalc: realEstateDepCalc, fvAnnuityCalc: fvAnnuityCalc, pvAnnuityCalc: pvAnnuityCalc, emiCalc: emiCalc, equalPrincipalCalc: equalPrincipalCalc, equivalentRateCalc: equivalentRateCalc, loanAffordCalc: loanAffordCalc, pitiCalc: pitiCalc, investmentCalc: investmentCalc, layawayCalc: layawayCalc, marginFromPrice: marginFromPrice, priceFromMargin: priceFromMargin, markdownCalc: markdownCalc, profitCalc: profitCalc, sellingPriceCalc: sellingPriceCalc, grossPayHourly: grossPayHourly, grossPaySalary: grossPaySalary, timeCardCalc: timeCardCalc, liquidityCalc: liquidityCalc, profitabilityCalc: profitabilityCalc, debtRatioCalc: debtRatioCalc, stockRatiosCalc: stockRatiosCalc, gstAdd: gstAdd, gstRemove: gstRemove, deferredAnnuityCalc: deferredAnnuityCalc, pvCashFlowsCalc: pvCashFlowsCalc, fvCashFlowsCalc: fvCashFlowsCalc,
+    cubicEquationCalc: cubicEquationCalc, diffSquaresAB: diffSquaresAB, diffSquaresN: diffSquaresN, dotProductCalc: dotProductCalc, inequalityCalc: inequalityCalc, largeExponentCalc: largeExponentCalc, percentToleranceCalc: percentToleranceCalc, simplifyRadicalsCalc: simplifyRadicalsCalc, absoluteValueCalc: absoluteValueCalc, absoluteDifferenceCalc: absoluteDifferenceCalc, pascalsTriangleCalc: pascalsTriangleCalc, combWithRepCalc: combWithRepCalc, multifactorialCalc: multifactorialCalc, circularPermCalc: circularPermCalc, commonFactorsCalc: commonFactorsCalc, factorsCalc: factorsCalc, multiplesCalc: multiplesCalc, lcdCalc: lcdCalc, euclidCalc: euclidCalc, goldenRatioCalc: goldenRatioCalc, decimalToPercentCalc: decimalToPercentCalc, percentToDecimalCalc: percentToDecimalCalc, mixedToDecimalCalc: mixedToDecimalCalc, mixedToImproperCalc: mixedToImproperCalc, improperToMixedCalc: improperToMixedCalc, compareFractionsCalc: compareFractionsCalc, equivalentFractionsCalc: equivalentFractionsCalc, orderFractionsCalc: orderFractionsCalc, expandedFormCalc: expandedFormCalc, placeValueCalc: placeValueCalc, roundToMultipleCalc: roundToMultipleCalc, longAdditionCalc: longAdditionCalc, longSubtractionCalc: longSubtractionCalc, diamondProblemCalc: diamondProblemCalc, inverseTrigCalc: inverseTrigCalc, sumListCalc: sumListCalc,
+    hemisphereCalc: hemisphereCalc, frustumPyramidCalc: frustumPyramidCalc, descriptiveStatsCalc: descriptiveStatsCalc, votePercentCalc: votePercentCalc, oddsFromProbCalc: oddsFromProbCalc, probFromOddsCalc: probFromOddsCalc, passwordGenCalc: passwordGenCalc, pinGenCalc: pinGenCalc, lotteryGenCalc: lotteryGenCalc, displacementCalc: displacementCalc, elasticPECalc: elasticPECalc, hookesForce: hookesForce, hookesConstant: hookesConstant, hookesStretch: hookesStretch, impulseForceCalc: impulseForceCalc, impulseMomentumCalc: impulseMomentumCalc, uamVat: uamVat, uamVvt: uamVvt, uamVas: uamVas, uamVva: uamVva, avgVelDs: avgVelDs, avgVelVv: avgVelVv, wavelengthFromSpeed: wavelengthFromSpeed, frequencyFromWavelength: frequencyFromWavelength, weightCalc: weightCalc, centripetalLinear: centripetalLinear, centripetalAngular: centripetalAngular, dobRangeCalc: dobRangeCalc, dobExactCalc: dobExactCalc, decimalToTimeCalc: decimalToTimeCalc, hoursToDaysCalc: hoursToDaysCalc, minutesToHoursCalc: minutesToHoursCalc, accelConvertCalc: accelConvertCalc, densityConvertCalc: densityConvertCalc, ddToDmsCalc: ddToDmsCalc, dmsToDdCalc: dmsToDdCalc, areaFtM: areaFtM, fahrenheitCelsiusCalc: fahrenheitCelsiusCalc, inchesCmCalc: inchesCmCalc, feetInchesAddSub: feetInchesAddSub, feetInchesMulDiv: feetInchesMulDiv, roadBaseCalc: roadBaseCalc
   };
   root.CalcMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

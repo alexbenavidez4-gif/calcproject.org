@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decimal Degrees to DMS Converter (and Back)</title>
+<meta name="description" content="Free decimal degrees to degrees, minutes, seconds converter. Convert GPS coordinates both ways, with N/S and E/W hemispheres and the steps.">
+<link rel="canonical" href="https://calcproject.org/decimal-degrees-to-dms-converter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Decimal Degrees to DMS Converter (and Back)">
+<meta property="og:description" content="Free decimal degrees to degrees, minutes, seconds converter. Convert GPS coordinates both ways, with N/S and E/W hemispheres and the steps.">
+<meta property="og:url" content="https://calcproject.org/decimal-degrees-to-dms-converter.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Decimal Degrees to DMS Converter", "url": "https://calcproject.org/decimal-degrees-to-dms-converter.html", "description": "Free decimal degrees to degrees, minutes, seconds converter. Convert GPS coordinates both ways, with N/S and E/W hemispheres and the steps.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Converters & Utilities", "item": "https://calcproject.org/unit-converters-utilities-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Decimal Degrees to DMS Converter", "item": "https://calcproject.org/decimal-degrees-to-dms-converter.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I convert decimal degrees to DMS?", "acceptedAnswer": {"@type": "Answer", "text": "Take the whole number as degrees, multiply the decimal by 60 for minutes, and multiply the remaining decimal by 60 for seconds."}}, {"@type": "Question", "name": "How many minutes and seconds are in a degree?", "acceptedAnswer": {"@type": "Answer", "text": "60 minutes in a degree and 60 seconds in a minute, so 3,600 seconds in a degree."}}, {"@type": "Question", "name": "Why are some coordinates negative?", "acceptedAnswer": {"@type": "Answer", "text": "In decimal form, south latitude and west longitude are written as negative numbers."}}, {"@type": "Question", "name": "Which format does Google Maps use?", "acceptedAnswer": {"@type": "Answer", "text": "It accepts both and shows decimal degrees by default when you copy coordinates."}}, {"@type": "Question", "name": "What symbols are used?", "acceptedAnswer": {"@type": "Answer", "text": "Degrees °, minutes ′ (prime) and seconds ″ (double prime)."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a> &rsaquo; <span>Decimal Degrees to DMS Converter</span></nav>
+  <span class="eyebrow">Converter &middot; Every step shown</span>
+  <h1>Decimal Degrees to DMS Converter</h1>
+  <p class="lead">Choose a direction. Enter decimal degrees to get degrees, minutes and seconds, or enter DMS to get decimal degrees.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="dd2dms" data-tid="dd2dms">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Decimal Degrees to DMS</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="dd2dms-mode">Convert</label><select id="dd2dms-mode" class="mode-sel"><option value="dd">Decimal degrees to DMS</option><option value="dms">DMS to decimal degrees</option></select></div><div class="field" data-mode="dd"><label for="dd2dms-dd-dd">Decimal degrees</label><input type="number" id="dd2dms-dd-dd" data-f="dd" step="any" inputmode="decimal" value="29.4241" autocomplete="off"></div><div class="field" data-mode="dd"><label for="dd2dms-dd-kind">This is a</label><select id="dd2dms-dd-kind" data-f="kind"><option value="lat" selected>Latitude (N/S)</option><option value="lon">Longitude (E/W)</option><option value="none">Plain angle</option></select></div><div class="field" data-mode="dms"><label for="dd2dms-dms-d">Degrees</label><input type="number" id="dd2dms-dms-d" data-f="d" step="any" inputmode="decimal" value="29" autocomplete="off"></div><div class="field" data-mode="dms"><label for="dd2dms-dms-m">Minutes</label><input type="number" id="dd2dms-dms-m" data-f="m" step="any" inputmode="decimal" value="25" autocomplete="off"></div><div class="field" data-mode="dms"><label for="dd2dms-dms-s">Seconds</label><input type="number" id="dd2dms-dms-s" data-f="s" step="any" inputmode="decimal" value="26.76" autocomplete="off"></div><div class="field" data-mode="dms"><label for="dd2dms-dms-hemi">Hemisphere</label><select id="dd2dms-dms-hemi" data-f="hemi"><option value="N" selected>North</option><option value="S">South</option><option value="E">East</option><option value="W">West</option></select></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> GPS coordinates come in two styles. <strong>29.4241° N is 29° 25′ 26.76″ N, and 98° 29′ 36.96″ W is −98.4936° in decimal degrees.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Decimal to DMS:</strong> degrees = whole part. Minutes = decimal part × 60 (take the whole part). Seconds = remaining decimal × 60.</p><p><strong>DMS to decimal:</strong> decimal degrees = degrees + minutes ÷ 60 + seconds ÷ 3600. South latitudes and west longitudes are negative in decimal form.</p><p><strong>Example:</strong> 29.4241: 0.4241 × 60 = 25.446′, then 0.446 × 60 = 26.76″, so 29° 25′ 26.76″. Related: <a href="angle-converter.html">angle converter</a>, <a href="midpoint-calculator.html">midpoint calculator</a> and <a href="distance-formula-calculator.html">distance formula calculator</a>.</p><p><strong>How do I convert decimal degrees to DMS?</strong><br>Take the whole number as degrees, multiply the decimal by 60 for minutes, and multiply the remaining decimal by 60 for seconds.</p><p><strong>How many minutes and seconds are in a degree?</strong><br>60 minutes in a degree and 60 seconds in a minute, so 3,600 seconds in a degree.</p><p><strong>Why are some coordinates negative?</strong><br>In decimal form, south latitude and west longitude are written as negative numbers.</p><p><strong>Which format does Google Maps use?</strong><br>It accepts both and shows decimal degrees by default when you copy coordinates.</p><p><strong>What symbols are used?</strong><br>Degrees °, minutes ′ (prime) and seconds ″ (double prime).</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="angle-converter.html"><strong>Angle Converter</strong><span>Convert between degrees, radians, gradians, and more.</span></a><a class="calc-card" href="midpoint-calculator.html"><strong>Midpoint Calculator</strong><span>Midpoint between two points, in 2D or 3D.</span></a><a class="calc-card" href="distance-formula-calculator.html"><strong>Distance Formula Calculator</strong><span>Distance between two points, in 2D or 3D.</span></a><a class="calc-card" href="time-zone-converter.html"><strong>Time Zone Converter</strong><span>Convert a time between two UTC offsets.</span></a></div>
+    <p class="cat-more"><a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

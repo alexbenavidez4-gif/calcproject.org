@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pascal's Triangle Calculator</title>
+<meta name="description" content="Free Pascal&#x27;s triangle generator. Build up to 20 rows, see any row&#x27;s binomial coefficients, the row sum and how the triangle is made.">
+<link rel="canonical" href="https://calcproject.org/pascals-triangle-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Pascal&#x27;s Triangle Calculator">
+<meta property="og:description" content="Free Pascal&#x27;s triangle generator. Build up to 20 rows, see any row&#x27;s binomial coefficients, the row sum and how the triangle is made.">
+<meta property="og:url" content="https://calcproject.org/pascals-triangle-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pascal's Triangle Calculator", "url": "https://calcproject.org/pascals-triangle-calculator.html", "description": "Free Pascal's triangle generator. Build up to 20 rows, see any row's binomial coefficients, the row sum and how the triangle is made.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Math Tools", "item": "https://calcproject.org/math-tools.html"}, {"@type": "ListItem", "position": 3, "name": "Pascal's Triangle Calculator", "item": "https://calcproject.org/pascals-triangle-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Pascal's triangle?", "acceptedAnswer": {"@type": "Answer", "text": "A triangle of numbers where each number is the sum of the two above it. It lists binomial coefficients."}}, {"@type": "Question", "name": "How do I find a specific row?", "acceptedAnswer": {"@type": "Answer", "text": "Row n (starting at 0) has entries C(n, 0), C(n, 1), … C(n, n). The calculator shows every row up to the one you choose."}}, {"@type": "Question", "name": "What is the sum of a row?", "acceptedAnswer": {"@type": "Answer", "text": "Row n adds up to 2^n. Row 5 sums to 32."}}, {"@type": "Question", "name": "How is it related to the binomial theorem?", "acceptedAnswer": {"@type": "Answer", "text": "The numbers in row n are the coefficients when you expand (a + b)^n."}}, {"@type": "Question", "name": "Who discovered it?", "acceptedAnswer": {"@type": "Answer", "text": "It is named after Blaise Pascal, but it was known earlier in India, Persia and China."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="math-tools.html">Math Tools</a> &rsaquo; <span>Pascal's Triangle Calculator</span></nav>
+  <span class="eyebrow">Math &middot; Every step shown</span>
+  <h1>Pascal's Triangle Calculator</h1>
+  <p class="lead">Choose how many rows to build. The calculator lists each row of Pascal's triangle and shows the last row and its sum.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="pascal" data-tid="pascal">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Pascal's Triangle</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="pascal-s-rows">Number of rows (1 to 20)</label><input type="number" id="pascal-s-rows" data-f="rows" step="any" inputmode="decimal" value="6" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Each number in Pascal's triangle is the sum of the two above it. <strong>Row 5 is 1 5 10 10 5 1 and adds up to 32 (2^5).</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Rule:</strong> start with 1 at the top. Each entry below is the sum of the two entries directly above it, and every row starts and ends with 1.</p><p><strong>Uses:</strong> row n (counting from 0) lists the binomial coefficients C(n, k), which are the coefficients in (a + b)^n. For example (a + b)⁴ = 1a⁴ + 4a³b + 6a²b² + 4ab³ + 1b⁴. The sum of row n is 2^n.</p><p>Entry k of row n equals C(n, k) = n! ÷ (k! (n − k)!), which you can find with the <a href="permutations-combinations-calculator.html">combinations calculator</a>. Shallow diagonals add up to <a href="fibonacci-calculator.html">Fibonacci numbers</a>.</p><p><strong>What is Pascal's triangle?</strong><br>A triangle of numbers where each number is the sum of the two above it. It lists binomial coefficients.</p><p><strong>How do I find a specific row?</strong><br>Row n (starting at 0) has entries C(n, 0), C(n, 1), … C(n, n). The calculator shows every row up to the one you choose.</p><p><strong>What is the sum of a row?</strong><br>Row n adds up to 2^n. Row 5 sums to 32.</p><p><strong>How is it related to the binomial theorem?</strong><br>The numbers in row n are the coefficients when you expand (a + b)^n.</p><p><strong>Who discovered it?</strong><br>It is named after Blaise Pascal, but it was known earlier in India, Persia and China.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="permutations-combinations-calculator.html"><strong>Permutations &amp; Combinations Calculator</strong><span>Count arrangements or selections from a group.</span></a><a class="calc-card" href="fibonacci-calculator.html"><strong>Fibonacci Sequence Calculator</strong><span>Find any term in the Fibonacci sequence.</span></a><a class="calc-card" href="binomial-distribution-calculator.html"><strong>Binomial Distribution Calculator</strong><span>The chance of exactly k successes in n trials.</span></a><a class="calc-card" href="factorial-calculator.html"><strong>Factorial Calculator</strong><span>Multiply a number by every whole number below it.</span></a></div>
+    <p class="cat-more"><a href="math-tools.html">Math Tools &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

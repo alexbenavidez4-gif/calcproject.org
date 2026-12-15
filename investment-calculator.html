@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investment Calculator: Growth With Monthly Deposits</title>
+<meta name="description" content="Free investment calculator. See how a starting balance and monthly deposits grow at your expected return, with an inflation-adjusted value and steps.">
+<link rel="canonical" href="https://calcproject.org/investment-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Investment Calculator: Growth With Monthly Deposits">
+<meta property="og:description" content="Free investment calculator. See how a starting balance and monthly deposits grow at your expected return, with an inflation-adjusted value and steps.">
+<meta property="og:url" content="https://calcproject.org/investment-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Investment Calculator", "url": "https://calcproject.org/investment-calculator.html", "description": "Free investment calculator. See how a starting balance and monthly deposits grow at your expected return, with an inflation-adjusted value and steps.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Personal Finance & Budgeting", "item": "https://calcproject.org/personal-finance-budgeting-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Investment Calculator", "item": "https://calcproject.org/investment-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What return should I assume?", "acceptedAnswer": {"@type": "Answer", "text": "Long-term US stock market returns have averaged roughly 7% to 10% a year before inflation, but bonds and savings accounts earn less. A conservative guess is usually wiser."}}, {"@type": "Question", "name": "Is the future value guaranteed?", "acceptedAnswer": {"@type": "Answer", "text": "No. Actual returns vary every year. This calculator uses a constant rate to show the pattern of compound growth."}}, {"@type": "Question", "name": "Why adjust for inflation?", "acceptedAnswer": {"@type": "Answer", "text": "A dollar buys less in the future. Dividing by cumulative inflation shows what the balance could buy in today's terms."}}, {"@type": "Question", "name": "Are deposits made at the start or end of the month?", "acceptedAnswer": {"@type": "Answer", "text": "This calculator assumes deposits at the end of each month. Deposits at the start would add slightly more growth."}}, {"@type": "Question", "name": "Does it include taxes and fees?", "acceptedAnswer": {"@type": "Answer", "text": "No. Taxes and fund fees reduce real returns, so lower the rate you enter to account for them."}}]}</script>
+</head>
+<body data-sheet-my="My money results" data-sheet-kind="Money results" data-sheet-foot="Free money calculators with steps at CalcProject.org">
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> &rsaquo; <span>Investment Calculator</span></nav>
+  <span class="eyebrow">Personal finance &middot; Every step shown</span>
+  <h1>Investment Calculator</h1>
+  <p class="lead">Enter what you have now, what you will add each month, the return you expect and how long you will invest. The calculator shows the future value and how much is growth.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="investment" data-tid="investment">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Investment</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="investment-s-start">Starting amount ($)</label><input type="number" id="investment-s-start" data-f="start" step="any" inputmode="decimal" value="5000" autocomplete="off"></div><div class="field"><label for="investment-s-monthly">Monthly contribution ($)</label><input type="number" id="investment-s-monthly" data-f="monthly" step="any" inputmode="decimal" value="300" autocomplete="off"></div><div class="field"><label for="investment-s-rate">Expected return (% per year)</label><input type="number" id="investment-s-rate" data-f="rate" step="any" inputmode="decimal" value="7" autocomplete="off"></div><div class="field"><label for="investment-s-years">Years to invest</label><input type="number" id="investment-s-years" data-f="years" step="any" inputmode="decimal" value="20" autocomplete="off"></div><div class="field"><label for="investment-s-infl">Inflation (% per year, optional)</label><input type="number" id="investment-s-infl" data-f="infl" step="any" inputmode="decimal" value="2.5" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Regular contributions plus compound growth do most of the work over long periods. <strong>Starting with $5,000 and adding $300 a month at 7% for 20 years grows to $176,471.69 from $77,000.00 invested, or about $107,695.55 in today's dollars at 2.5% inflation.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Formula:</strong> FV = start × (1 + i)^n + monthly × ((1 + i)^n − 1) ÷ i, with i the monthly return and n the number of months. The inflation line divides the result by (1 + inflation)^years.</p><p><strong>Example:</strong> at 7% a year (0.5833% a month) for 240 months, $5,000 grows to $20,194 and the $300 deposits grow to $156,278, for $176,472 in total.</p><h3>Time is the biggest lever</h3><p>$5,000 start, $300 a month, 7% return.</p><div class="tbl-wrap"><table class="chart-tbl"><thead><tr><th>Years</th><th>Future value</th><th>You contributed</th></tr></thead><tbody><tr><td>10 years</td><td>$61,973.75</td><td>$41,000.00</td></tr><tr><td>20 years</td><td>$176,471.69</td><td>$77,000.00</td></tr><tr><td>30 years</td><td>$406,573.79</td><td>$113,000.00</td></tr><tr><td>40 years</td><td>$869,001.08</td><td>$149,000.00</td></tr></tbody></table></div><p>Returns are not guaranteed and real markets move up and down, so treat this as an estimate. To see the effect of fees, use the <a href="investment-fee-calculator.html">investment fee calculator</a>; for goals, see the <a href="savings-goal-calculator.html">savings goal</a> and <a href="retirement-calculator.html">retirement calculators</a>.</p><p><strong>What return should I assume?</strong><br>Long-term US stock market returns have averaged roughly 7% to 10% a year before inflation, but bonds and savings accounts earn less. A conservative guess is usually wiser.</p><p><strong>Is the future value guaranteed?</strong><br>No. Actual returns vary every year. This calculator uses a constant rate to show the pattern of compound growth.</p><p><strong>Why adjust for inflation?</strong><br>A dollar buys less in the future. Dividing by cumulative inflation shows what the balance could buy in today's terms.</p><p><strong>Are deposits made at the start or end of the month?</strong><br>This calculator assumes deposits at the end of each month. Deposits at the start would add slightly more growth.</p><p><strong>Does it include taxes and fees?</strong><br>No. Taxes and fund fees reduce real returns, so lower the rate you enter to account for them.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="compound-interest-calculator.html"><strong>Compound Interest Calculator</strong><span>Growth of savings with compound interest and monthly deposits.</span></a><a class="calc-card" href="future-value-calculator.html"><strong>Future Value Calculator</strong><span>Future value of a starting balance plus monthly deposits.</span></a><a class="calc-card" href="investment-fee-calculator.html"><strong>Investment Fee Calculator</strong><span>How different fees change your final balance.</span></a><a class="calc-card" href="retirement-calculator.html"><strong>Retirement Calculator</strong><span>Whether your savings will last through retirement.</span></a></div>
+    <p class="cat-more"><a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators are for planning and education, not financial, tax or legal advice. Results are estimates based on the numbers you enter. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

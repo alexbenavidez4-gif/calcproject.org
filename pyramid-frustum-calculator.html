@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pyramid Frustum Calculator: Volume and Surface Area</title>
+<meta name="description" content="Free square pyramid frustum calculator. Find volume, slant height, lateral and total surface area from the base side, top side and height.">
+<link rel="canonical" href="https://calcproject.org/pyramid-frustum-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Pyramid Frustum Calculator: Volume and Surface Area">
+<meta property="og:description" content="Free square pyramid frustum calculator. Find volume, slant height, lateral and total surface area from the base side, top side and height.">
+<meta property="og:url" content="https://calcproject.org/pyramid-frustum-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pyramid Frustum Calculator", "url": "https://calcproject.org/pyramid-frustum-calculator.html", "description": "Free square pyramid frustum calculator. Find volume, slant height, lateral and total surface area from the base side, top side and height.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Geometry & Shapes", "item": "https://calcproject.org/geometry-shapes-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Pyramid Frustum Calculator", "item": "https://calcproject.org/pyramid-frustum-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a frustum of a pyramid?", "acceptedAnswer": {"@type": "Answer", "text": "The solid left when a pyramid is cut by a plane parallel to its base and the top piece is removed."}}, {"@type": "Question", "name": "What is the volume formula?", "acceptedAnswer": {"@type": "Answer", "text": "V = (h ÷ 3)(A₁ + A₂ + √(A₁A₂)), where A₁ and A₂ are the areas of the two parallel faces."}}, {"@type": "Question", "name": "What is the slant height?", "acceptedAnswer": {"@type": "Answer", "text": "The height of one of the trapezoid-shaped side faces, measured along the face. For a square frustum it is √(h² + ((a − b) ÷ 2)²)."}}, {"@type": "Question", "name": "What if the top side is 0?", "acceptedAnswer": {"@type": "Answer", "text": "Then the frustum is a full pyramid and the volume reduces to a²h ÷ 3."}}, {"@type": "Question", "name": "Does it work for other bases?", "acceptedAnswer": {"@type": "Answer", "text": "This calculator is for square bases. For circular frustums use the conical frustum calculator."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> &rsaquo; <span>Pyramid Frustum Calculator</span></nav>
+  <span class="eyebrow">Geometry &middot; Every step shown</span>
+  <h1>Pyramid Frustum Calculator</h1>
+  <p class="lead">Enter the side of the bottom square, the side of the top square and the height. The calculator gives the volume and surface areas of the truncated pyramid.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="pyrfrustum" data-tid="pyrfrustum">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Pyramid Frustum</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="pyrfrustum-s-a">Bottom side a</label><input type="number" id="pyrfrustum-s-a" data-f="a" step="any" inputmode="decimal" value="10" autocomplete="off"></div><div class="field"><label for="pyrfrustum-s-b">Top side b</label><input type="number" id="pyrfrustum-s-b" data-f="b" step="any" inputmode="decimal" value="6" autocomplete="off"></div><div class="field"><label for="pyrfrustum-s-h">Height h</label><input type="number" id="pyrfrustum-s-h" data-f="h" step="any" inputmode="decimal" value="8" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> A frustum is what remains when the top of a pyramid is cut off parallel to the base. <strong>A square frustum with bottom side 10, top side 6 and height 8 has a volume of 522.66667, a slant height of 8.246211 and a total surface area of 399.87876.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Formulas:</strong> volume = (h ÷ 3)(A₁ + A₂ + √(A₁A₂)) where A₁ = a² and A₂ = b². Slant height s = √(h² + ((a − b) ÷ 2)²). Lateral area = 2(a + b)s. Total surface area = lateral area + A₁ + A₂.</p><p><strong>Example:</strong> a = 10, b = 6, h = 8. A₁ = 100, A₂ = 36, √(A₁A₂) = 60. Volume = (8 ÷ 3) × (100 + 36 + 60) = 522.67. Slant height = √(8² + 2²) = √68 = 8.246.</p><p>Set the top side to 0 to get a complete pyramid. See the <a href="pyramid-calculator.html">pyramid calculator</a>, <a href="conical-frustum-calculator.html">conical frustum calculator</a> and the <a href="rectangular-prism-calculator.html">rectangular prism calculator</a>.</p><p><strong>What is a frustum of a pyramid?</strong><br>The solid left when a pyramid is cut by a plane parallel to its base and the top piece is removed.</p><p><strong>What is the volume formula?</strong><br>V = (h ÷ 3)(A₁ + A₂ + √(A₁A₂)), where A₁ and A₂ are the areas of the two parallel faces.</p><p><strong>What is the slant height?</strong><br>The height of one of the trapezoid-shaped side faces, measured along the face. For a square frustum it is √(h² + ((a − b) ÷ 2)²).</p><p><strong>What if the top side is 0?</strong><br>Then the frustum is a full pyramid and the volume reduces to a²h ÷ 3.</p><p><strong>Does it work for other bases?</strong><br>This calculator is for square bases. For circular frustums use the conical frustum calculator.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="pyramid-calculator.html"><strong>Pyramid Calculator</strong><span>Volume and surface area of a square pyramid.</span></a><a class="calc-card" href="conical-frustum-calculator.html"><strong>Conical Frustum Calculator</strong><span>Volume and surface area of a cone with the tip cut off.</span></a><a class="calc-card" href="rectangular-prism-calculator.html"><strong>Rectangular Prism Calculator</strong><span>Volume and surface area of a box shape.</span></a><a class="calc-card" href="cube-calculator.html"><strong>Cube Calculator</strong><span>Volume, surface area and diagonals of a cube.</span></a></div>
+    <p class="cat-more"><a href="geometry-shapes-calculators.html">Geometry &amp; Shapes &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

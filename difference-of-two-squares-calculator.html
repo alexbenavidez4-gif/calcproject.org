@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Difference of Two Squares Calculator</title>
+<meta name="description" content="Free difference of two squares calculator. Factor a² − b² into (a − b)(a + b), or write a whole number as the difference of two squares, with steps.">
+<link rel="canonical" href="https://calcproject.org/difference-of-two-squares-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Difference of Two Squares Calculator">
+<meta property="og:description" content="Free difference of two squares calculator. Factor a² − b² into (a − b)(a + b), or write a whole number as the difference of two squares, with steps.">
+<meta property="og:url" content="https://calcproject.org/difference-of-two-squares-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Difference of Two Squares Calculator", "url": "https://calcproject.org/difference-of-two-squares-calculator.html", "description": "Free difference of two squares calculator. Factor a² − b² into (a − b)(a + b), or write a whole number as the difference of two squares, with steps.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Math Tools", "item": "https://calcproject.org/math-tools.html"}, {"@type": "ListItem", "position": 3, "name": "Difference of Two Squares Calculator", "item": "https://calcproject.org/difference-of-two-squares-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference of two squares?", "acceptedAnswer": {"@type": "Answer", "text": "An expression of the form a² − b², a perfect square minus another perfect square. It factors into (a − b)(a + b)."}}, {"@type": "Question", "name": "Does a sum of two squares factor the same way?", "acceptedAnswer": {"@type": "Answer", "text": "No. a² + b² does not factor over the real numbers."}}, {"@type": "Question", "name": "Which whole numbers are a difference of two squares?", "acceptedAnswer": {"@type": "Answer", "text": "Every odd number, and every multiple of 4. Numbers that are 2 more than a multiple of 4 (2, 6, 10, 14 …) are not."}}, {"@type": "Question", "name": "How is this used in algebra?", "acceptedAnswer": {"@type": "Answer", "text": "To factor polynomials, simplify fractions, solve equations and rationalize denominators."}}, {"@type": "Question", "name": "Can a and b be decimals or negatives?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The identity holds for any numbers."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="math-tools.html">Math Tools</a> &rsaquo; <span>Difference of Two Squares Calculator</span></nav>
+  <span class="eyebrow">Math &middot; Every step shown</span>
+  <h1>Difference of Two Squares Calculator</h1>
+  <p class="lead">Pick a mode: factor a² − b² from two numbers, or find ways to write a whole number as x² − y².</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="diffsq" data-tid="diffsq">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Difference of Two Squares</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="diffsq-mode">What do you want to do?</label><select id="diffsq-mode" class="mode-sel"><option value="ab">Factor a² − b²</option><option value="n">Write a number as x² − y²</option></select></div><div class="field" data-mode="ab"><label for="diffsq-ab-a">a</label><input type="number" id="diffsq-ab-a" data-f="a" step="any" inputmode="decimal" value="12" autocomplete="off"></div><div class="field" data-mode="ab"><label for="diffsq-ab-b">b</label><input type="number" id="diffsq-ab-b" data-f="b" step="any" inputmode="decimal" value="5" autocomplete="off"></div><div class="field" data-mode="n"><label for="diffsq-n-n">Whole number</label><input type="number" id="diffsq-n-n" data-f="n" step="any" inputmode="decimal" value="45" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> The difference of two squares is one of the most useful factoring patterns. <strong>12² − 5² = 119, which factors as (7) × (17), and 45 can be written as 23² − 22² (among 3 ways).</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Identity:</strong> a² − b² = (a − b)(a + b). It works for any numbers and for algebraic terms: x² − 49 = (x − 7)(x + 7) and 4x² − 9 = (2x − 3)(2x + 3).</p><p><strong>Writing a number as x² − y²:</strong> split it into two factors p × q of the same parity (both odd or both even). Then x = (p + q) ÷ 2 and y = (q − p) ÷ 2. Numbers that leave a remainder of 2 when divided by 4 cannot be written this way.</p><p><strong>Mental math trick:</strong> 51 × 49 = (50 + 1)(50 − 1) = 50² − 1 = 2,499. See also the <a href="factoring-calculator.html">factoring calculator</a> and the <a href="foil-calculator.html">FOIL calculator</a>.</p><p><strong>What is the difference of two squares?</strong><br>An expression of the form a² − b², a perfect square minus another perfect square. It factors into (a − b)(a + b).</p><p><strong>Does a sum of two squares factor the same way?</strong><br>No. a² + b² does not factor over the real numbers.</p><p><strong>Which whole numbers are a difference of two squares?</strong><br>Every odd number, and every multiple of 4. Numbers that are 2 more than a multiple of 4 (2, 6, 10, 14 …) are not.</p><p><strong>How is this used in algebra?</strong><br>To factor polynomials, simplify fractions, solve equations and rationalize denominators.</p><p><strong>Can a and b be decimals or negatives?</strong><br>Yes. The identity holds for any numbers.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="factoring-calculator.html"><strong>Factoring Calculator</strong><span>Factor a quadratic expression into two binomials.</span></a><a class="calc-card" href="foil-calculator.html"><strong>FOIL Method Calculator</strong><span>Expand (ax + b)(cx + d) into a trinomial.</span></a><a class="calc-card" href="completing-the-square-calculator.html"><strong>Completing the Square Calculator</strong><span>Rewrite a quadratic in vertex form.</span></a><a class="calc-card" href="quadratic-formula-calculator.html"><strong>Quadratic Formula Calculator</strong><span>Roots, discriminant, and vertex of a quadratic.</span></a></div>
+    <p class="cat-more"><a href="math-tools.html">Math Tools &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

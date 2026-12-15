@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diamond Problem Calculator (Factoring Diamond)</title>
+<meta name="description" content="Free diamond problem calculator. Enter the product (top) and the sum (bottom) to find the two numbers in the left and right corners, with steps.">
+<link rel="canonical" href="https://calcproject.org/diamond-problem-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Diamond Problem Calculator (Factoring Diamond)">
+<meta property="og:description" content="Free diamond problem calculator. Enter the product (top) and the sum (bottom) to find the two numbers in the left and right corners, with steps.">
+<meta property="og:url" content="https://calcproject.org/diamond-problem-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Diamond Problem Calculator", "url": "https://calcproject.org/diamond-problem-calculator.html", "description": "Free diamond problem calculator. Enter the product (top) and the sum (bottom) to find the two numbers in the left and right corners, with steps.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Math Tools", "item": "https://calcproject.org/math-tools.html"}, {"@type": "ListItem", "position": 3, "name": "Diamond Problem Calculator", "item": "https://calcproject.org/diamond-problem-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the diamond problem?", "acceptedAnswer": {"@type": "Answer", "text": "A puzzle in algebra: given a product (top) and a sum (bottom), find the two numbers on the left and right."}}, {"@type": "Question", "name": "How is it used in factoring?", "acceptedAnswer": {"@type": "Answer", "text": "To factor x² + bx + c, find two numbers that multiply to c and add to b. For ax² + bx + c you use the product a × c."}}, {"@type": "Question", "name": "What if there are no whole numbers?", "acceptedAnswer": {"@type": "Answer", "text": "Then the trinomial does not factor over the integers. The calculator still gives the decimal solutions."}}, {"@type": "Question", "name": "What if the discriminant is negative?", "acceptedAnswer": {"@type": "Answer", "text": "No real numbers have that product and sum. The calculator reports it."}}, {"@type": "Question", "name": "Is this the same as the \"X method\"?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The diamond, the X method and \"sum and product\" are the same idea."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="math-tools.html">Math Tools</a> &rsaquo; <span>Diamond Problem Calculator</span></nav>
+  <span class="eyebrow">Math &middot; Every step shown</span>
+  <h1>Diamond Problem Calculator</h1>
+  <p class="lead">Enter the number at the top of the diamond (the product) and at the bottom (the sum). The calculator finds the two side numbers.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="diamond" data-tid="diamond">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Diamond Problem</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="diamond-s-prod">Product (top)</label><input type="number" id="diamond-s-prod" data-f="prod" step="any" inputmode="decimal" value="-12" autocomplete="off"></div><div class="field"><label for="diamond-s-sum">Sum (bottom)</label><input type="number" id="diamond-s-sum" data-f="sum" step="any" inputmode="decimal" value="1" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> The diamond problem finds two numbers with a given product and sum. <strong>For a product of −12 and a sum of 1 the numbers are -3 and 4.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Method:</strong> the two numbers x and y satisfy x × y = product and x + y = sum. They are the solutions of t² − (sum)t + (product) = 0, so t = (sum ± √(sum² − 4 × product)) ÷ 2.</p><p><strong>Example:</strong> product −12, sum 1: t = (1 ± √(1 + 48)) ÷ 2 = (1 ± 7) ÷ 2, so t = 4 or −3. Check: 4 × (−3) = −12 and 4 + (−3) = 1.</p><p>This is used to factor trinomials like x² + x − 12 = (x + 4)(x − 3), and to split the middle term when a ≠ 1. See the <a href="factoring-calculator.html">factoring calculator</a>, <a href="quadratic-formula-calculator.html">quadratic formula calculator</a> and <a href="difference-of-two-squares-calculator.html">difference of two squares</a>.</p><p><strong>What is the diamond problem?</strong><br>A puzzle in algebra: given a product (top) and a sum (bottom), find the two numbers on the left and right.</p><p><strong>How is it used in factoring?</strong><br>To factor x² + bx + c, find two numbers that multiply to c and add to b. For ax² + bx + c you use the product a × c.</p><p><strong>What if there are no whole numbers?</strong><br>Then the trinomial does not factor over the integers. The calculator still gives the decimal solutions.</p><p><strong>What if the discriminant is negative?</strong><br>No real numbers have that product and sum. The calculator reports it.</p><p><strong>Is this the same as the "X method"?</strong><br>Yes. The diamond, the X method and "sum and product" are the same idea.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="factoring-calculator.html"><strong>Factoring Calculator</strong><span>Factor a quadratic expression into two binomials.</span></a><a class="calc-card" href="quadratic-formula-calculator.html"><strong>Quadratic Formula Calculator</strong><span>Roots, discriminant, and vertex of a quadratic.</span></a><a class="calc-card" href="difference-of-two-squares-calculator.html"><strong>Difference of Two Squares Calculator</strong><span>Factor a² − b² or write a number as a difference of squares.</span></a><a class="calc-card" href="completing-the-square-calculator.html"><strong>Completing the Square Calculator</strong><span>Rewrite a quadratic in vertex form.</span></a></div>
+    <p class="cat-more"><a href="math-tools.html">Math Tools &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impulse Calculator: J = F·t and Change in Momentum</title>
+<meta name="description" content="Free impulse calculator. Find impulse from force and time (J = Ft) or from mass and velocity change (J = m·Δv), plus the average force.">
+<link rel="canonical" href="https://calcproject.org/impulse-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Impulse Calculator: J = F·t and Change in Momentum">
+<meta property="og:description" content="Free impulse calculator. Find impulse from force and time (J = Ft) or from mass and velocity change (J = m·Δv), plus the average force.">
+<meta property="og:url" content="https://calcproject.org/impulse-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Impulse Calculator", "url": "https://calcproject.org/impulse-calculator.html", "description": "Free impulse calculator. Find impulse from force and time (J = Ft) or from mass and velocity change (J = m·Δv), plus the average force.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Physics & Chemistry Calculators", "item": "https://calcproject.org/physics-chemistry-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Impulse Calculator", "item": "https://calcproject.org/impulse-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is impulse?", "acceptedAnswer": {"@type": "Answer", "text": "The product of force and the time it acts. It equals the change in an object's momentum."}}, {"@type": "Question", "name": "What are the units of impulse?", "acceptedAnswer": {"@type": "Answer", "text": "Newton-seconds (N·s), which are the same as kg·m/s."}}, {"@type": "Question", "name": "How is impulse related to momentum?", "acceptedAnswer": {"@type": "Answer", "text": "The impulse-momentum theorem: J = Δp = m·Δv."}}, {"@type": "Question", "name": "Why do airbags reduce injury?", "acceptedAnswer": {"@type": "Answer", "text": "They increase the time over which the momentum changes, which lowers the average force for the same impulse."}}, {"@type": "Question", "name": "Can impulse be negative?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A negative impulse acts opposite to the chosen positive direction, slowing the object down."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry Calculators</a> &rsaquo; <span>Impulse Calculator</span></nav>
+  <span class="eyebrow">Science &middot; Every step shown</span>
+  <h1>Impulse Calculator</h1>
+  <p class="lead">Pick a method: force times time, or mass times change in velocity. The calculator gives impulse in N·s.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="impulse" data-tid="impulse">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Impulse</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="impulse-mode">How do you want to calculate it?</label><select id="impulse-mode" class="mode-sel"><option value="f">From force and time (J = F·t)</option><option value="m">From mass and velocity change</option></select></div><div class="field" data-mode="f"><label for="impulse-f-f">Force F (N)</label><input type="number" id="impulse-f-f" data-f="f" step="any" inputmode="decimal" value="50" autocomplete="off"></div><div class="field" data-mode="f"><label for="impulse-f-t">Time t (s)</label><input type="number" id="impulse-f-t" data-f="t" step="any" inputmode="decimal" value="0.2" autocomplete="off"></div><div class="field" data-mode="m"><label for="impulse-m-m">Mass m (kg)</label><input type="number" id="impulse-m-m" data-f="m" step="any" inputmode="decimal" value="0.15" autocomplete="off"></div><div class="field" data-mode="m"><label for="impulse-m-vi">Initial velocity (m/s)</label><input type="number" id="impulse-m-vi" data-f="vi" step="any" inputmode="decimal" value="0" autocomplete="off"></div><div class="field" data-mode="m"><label for="impulse-m-vf">Final velocity (m/s)</label><input type="number" id="impulse-m-vf" data-f="vf" step="any" inputmode="decimal" value="40" autocomplete="off"></div><div class="field" data-mode="m"><label for="impulse-m-t">Contact time (s, optional)</label><input type="number" id="impulse-m-t" data-f="t" step="any" inputmode="decimal" value="0.01" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Impulse is the push delivered over time, and it equals the change in momentum. <strong>A 0.15 kg ball hit from rest to 40 m/s gets an impulse of 6 N·s, and over 0.01 s that is an average force of 600 N.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Formulas:</strong> J = F × Δt = Δp = m(v_f − v_i). Average force = J ÷ Δt.</p><p><strong>Example:</strong> a 0.15 kg ball goes from 0 to 40 m/s: J = 0.15 × 40 = 6 N·s. If the contact lasts 0.01 s, the average force is 6 ÷ 0.01 = 600 N. A force of 50 N for 0.2 s gives J = 10 N·s.</p><p>Longer contact time means a smaller force for the same impulse, which is why airbags and crumple zones work. See the <a href="momentum-calculator.html">momentum calculator</a>, <a href="force-calculator.html">force calculator</a> and <a href="velocity-calculator.html">velocity calculator</a>.</p><p><strong>What is impulse?</strong><br>The product of force and the time it acts. It equals the change in an object's momentum.</p><p><strong>What are the units of impulse?</strong><br>Newton-seconds (N·s), which are the same as kg·m/s.</p><p><strong>How is impulse related to momentum?</strong><br>The impulse-momentum theorem: J = Δp = m·Δv.</p><p><strong>Why do airbags reduce injury?</strong><br>They increase the time over which the momentum changes, which lowers the average force for the same impulse.</p><p><strong>Can impulse be negative?</strong><br>Yes. A negative impulse acts opposite to the chosen positive direction, slowing the object down.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="momentum-calculator.html"><strong>Momentum Calculator</strong><span>Solve for momentum, mass, or velocity.</span></a><a class="calc-card" href="force-calculator.html"><strong>Force Calculator</strong><span>Newton's second law: solve for force, mass, or acceleration.</span></a><a class="calc-card" href="velocity-calculator.html"><strong>Velocity Calculator</strong><span>Final velocity from initial velocity, acceleration, and time.</span></a><a class="calc-card" href="kinetic-energy-calculator.html"><strong>Kinetic Energy Calculator</strong><span>Solve for kinetic energy, mass, or speed.</span></a></div>
+    <p class="cat-more"><a href="physics-chemistry-calculators.html">Physics &amp; Chemistry Calculators &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

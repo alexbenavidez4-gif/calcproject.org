@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euclid's Algorithm Calculator: GCD With Steps</title>
+<meta name="description" content="Free Euclid&#x27;s algorithm calculator. Find the GCD of two numbers step by step, plus the LCM and the Bézout coefficients from the extended algorithm.">
+<link rel="canonical" href="https://calcproject.org/euclids-algorithm-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Euclid&#x27;s Algorithm Calculator: GCD With Steps">
+<meta property="og:description" content="Free Euclid&#x27;s algorithm calculator. Find the GCD of two numbers step by step, plus the LCM and the Bézout coefficients from the extended algorithm.">
+<meta property="og:url" content="https://calcproject.org/euclids-algorithm-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Euclid's Algorithm Calculator", "url": "https://calcproject.org/euclids-algorithm-calculator.html", "description": "Free Euclid's algorithm calculator. Find the GCD of two numbers step by step, plus the LCM and the Bézout coefficients from the extended algorithm.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Math Tools", "item": "https://calcproject.org/math-tools.html"}, {"@type": "ListItem", "position": 3, "name": "Euclid's Algorithm Calculator", "item": "https://calcproject.org/euclids-algorithm-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Euclid's algorithm?", "acceptedAnswer": {"@type": "Answer", "text": "A method for finding the greatest common divisor of two numbers by repeatedly replacing the larger with the remainder of dividing the larger by the smaller."}}, {"@type": "Question", "name": "Why does it work?", "acceptedAnswer": {"@type": "Answer", "text": "Any number that divides both a and b also divides the remainder a mod b, so the pair (b, a mod b) has the same GCD as (a, b)."}}, {"@type": "Question", "name": "What is Bézout's identity?", "acceptedAnswer": {"@type": "Answer", "text": "The GCD of a and b can be written as a·x + b·y for some integers x and y. The extended algorithm finds them."}}, {"@type": "Question", "name": "Is it faster than prime factorization?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, especially for large numbers, because it never needs to factor them."}}, {"@type": "Question", "name": "How do I get the LCM from the GCD?", "acceptedAnswer": {"@type": "Answer", "text": "LCM(a, b) = a × b ÷ GCD(a, b)."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="math-tools.html">Math Tools</a> &rsaquo; <span>Euclid's Algorithm Calculator</span></nav>
+  <span class="eyebrow">Math &middot; Every step shown</span>
+  <h1>Euclid's Algorithm Calculator</h1>
+  <p class="lead">Enter two positive whole numbers. The calculator runs the Euclidean algorithm, shows each division step, and gives the GCD, LCM and extended coefficients.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="euclid" data-tid="euclid">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Euclid's Algorithm</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="euclid-s-a">First number</label><input type="number" id="euclid-s-a" data-f="a" step="any" inputmode="decimal" value="48" autocomplete="off"></div><div class="field"><label for="euclid-s-b">Second number</label><input type="number" id="euclid-s-b" data-f="b" step="any" inputmode="decimal" value="18" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Euclid's algorithm finds the greatest common divisor by repeated division. <strong>GCD(48, 18) = 6, LCM = 144, and 6 = 48 × (−1) + 18 × 3.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Algorithm:</strong> divide the larger number by the smaller and keep the remainder. Replace the larger number with the smaller and the smaller with the remainder. Repeat until the remainder is 0; the last non-zero remainder is the GCD.</p><p><strong>Example:</strong> 48 = 2 × 18 + 12; 18 = 1 × 12 + 6; 12 = 2 × 6 + 0. The last non-zero remainder is 6, so GCD(48, 18) = 6.</p><p><strong>Extended algorithm:</strong> working backwards expresses the GCD as a combination of the original numbers (Bézout's identity). That is used for modular inverses in cryptography. For prime-factor methods and LCM, see the <a href="gcf-lcm-calculator.html">GCF and LCM calculator</a> and <a href="modulo-calculator.html">modulo calculator</a>.</p><p><strong>What is Euclid's algorithm?</strong><br>A method for finding the greatest common divisor of two numbers by repeatedly replacing the larger with the remainder of dividing the larger by the smaller.</p><p><strong>Why does it work?</strong><br>Any number that divides both a and b also divides the remainder a mod b, so the pair (b, a mod b) has the same GCD as (a, b).</p><p><strong>What is Bézout's identity?</strong><br>The GCD of a and b can be written as a·x + b·y for some integers x and y. The extended algorithm finds them.</p><p><strong>Is it faster than prime factorization?</strong><br>Yes, especially for large numbers, because it never needs to factor them.</p><p><strong>How do I get the LCM from the GCD?</strong><br>LCM(a, b) = a × b ÷ GCD(a, b).</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="gcf-lcm-calculator.html"><strong>GCF &amp; LCM Calculator</strong><span>Greatest common factor and least common multiple.</span></a><a class="calc-card" href="prime-factorization-calculator.html"><strong>Prime Factorization Calculator</strong><span>Break a number down into its prime factors.</span></a><a class="calc-card" href="modulo-calculator.html"><strong>Modulo Calculator</strong><span>The remainder after division.</span></a><a class="calc-card" href="common-factors-calculator.html"><strong>Common Factors Calculator</strong><span>List every factor shared by two or more numbers.</span></a></div>
+    <p class="cat-more"><a href="math-tools.html">Math Tools &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

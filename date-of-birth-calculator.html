@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date of Birth Calculator: Find a Birth Date From Age</title>
+<meta name="description" content="Free date of birth calculator. Find the birth date, or the possible range of birth dates, of someone from their age on a given date.">
+<link rel="canonical" href="https://calcproject.org/date-of-birth-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Date of Birth Calculator: Find a Birth Date From Age">
+<meta property="og:description" content="Free date of birth calculator. Find the birth date, or the possible range of birth dates, of someone from their age on a given date.">
+<meta property="og:url" content="https://calcproject.org/date-of-birth-calculator.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Date of Birth Calculator", "url": "https://calcproject.org/date-of-birth-calculator.html", "description": "Free date of birth calculator. Find the birth date, or the possible range of birth dates, of someone from their age on a given date.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Time, Date & Health", "item": "https://calcproject.org/time-date-health-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Date of Birth Calculator", "item": "https://calcproject.org/date-of-birth-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I find a date of birth from an age?", "acceptedAnswer": {"@type": "Answer", "text": "Subtract the age from the current date. With only whole years you get a range of one year, because the birthday may not have happened yet."}}, {"@type": "Question", "name": "Why is it a range?", "acceptedAnswer": {"@type": "Answer", "text": "Someone aged 30 could have turned 30 yesterday or be a day short of 31, so the birth date falls anywhere in a 365-day window."}}, {"@type": "Question", "name": "How do I get an exact date?", "acceptedAnswer": {"@type": "Answer", "text": "Enter the age in years, months and days. This calculator subtracts all three from the \"as of\" date."}}, {"@type": "Question", "name": "What if the date is February 29?", "acceptedAnswer": {"@type": "Answer", "text": "Years without a February 29 use February 28."}}, {"@type": "Question", "name": "Can I use a past date as the \"as of\" date?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. For example, the age of someone on a historical date."}}]}</script>
+</head>
+<body>
+<div class="site-header">
+  <div class="site-header-inner">
+    <a href="/" class="brand" aria-label="CalcProject.org home">
+      <img src="logo-header.png" alt="CalcProject.org logo" width="52" height="52">
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/">Calculators</a>
+      <a href="advanced-tools.html">Electrical</a>
+      <a href="math-tools.html">Math</a>
+      <a href="guides.html">Guides</a>
+      <a href="about.html">About &amp; Contact</a>
+    </nav>
+  </div>
+</div>
+
+<header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> &rsaquo; <span>Date of Birth Calculator</span></nav>
+  <span class="eyebrow">Time & date &middot; Every step shown</span>
+  <h1>Date of Birth Calculator</h1>
+  <p class="lead">Enter an age and the date it applies to. Give whole years for a range of possible birth dates, or years, months and days for the exact date.</p>
+</header>
+
+<main class="calc-main">
+  <section class="ticket static" id="dob" data-tid="dob">
+    <div class="ticket-head">
+      <div><h2>Enter your numbers</h2><p>Press Solve with steps to see the answer and how to get it.</p></div>
+      <span class="stamp">Job: Date of Birth</span>
+    </div>
+    <div class="ticket-body">
+      <div class="calc-inputs">
+        <div class="field"><label for="dob-mode">What do you know?</label><select id="dob-mode" class="mode-sel"><option value="range">I know their age in years</option><option value="exact">I know years, months and days</option></select></div><div class="field" data-mode="range"><label for="dob-range-age">Age (whole years)</label><input type="number" id="dob-range-age" data-f="age" step="any" inputmode="decimal" value="30" autocomplete="off"></div><div class="field" data-mode="range"><label for="dob-range-asof">Age on this date</label><input type="date" id="dob-range-asof" data-f="asof" value="2026-12-14" autocomplete="off"></div><div class="field" data-mode="exact"><label for="dob-exact-years">Years</label><input type="number" id="dob-exact-years" data-f="years" step="any" inputmode="decimal" value="30" autocomplete="off"></div><div class="field" data-mode="exact"><label for="dob-exact-months">Months</label><input type="number" id="dob-exact-months" data-f="months" step="any" inputmode="decimal" value="2" autocomplete="off"></div><div class="field" data-mode="exact"><label for="dob-exact-days">Days</label><input type="number" id="dob-exact-days" data-f="days" step="any" inputmode="decimal" value="5" autocomplete="off"></div><div class="field" data-mode="exact"><label for="dob-exact-asof">Age on this date</label><input type="date" id="dob-exact-asof" data-f="asof" value="2026-12-14" autocomplete="off"></div>
+        <button class="calc-btn" type="button" data-solve>Solve with steps</button>
+        <button class="btn-outline save-ticket-btn" type="button" data-save>Save or print results</button>
+      </div>
+      <div class="receipt-wrap"><div class="receipt" data-receipt><div class="label">Your answer</div><p style="margin:8px 0 0;font-family:Inter,sans-serif;font-size:.88rem;color:#5B5B57">Press <strong>Solve with steps</strong> to see the answer and every step.</p></div></div>
+      <div class="steps-note" data-steps style="display:none"></div>
+      <div class="quick-answer"><strong>Quick answer:</strong> Working back from an age gives a date of birth. <strong>Someone who is 30 on December 14, 2026 was born between December 15, 1995 and December 14, 1996. If they are exactly 30 years, 2 months and 5 days old, they were born on October 9, 1996.</strong></div>
+      <details class="formula-note" open><summary>How it works, examples and FAQ</summary><p><strong>Method:</strong> subtract the age from the "as of" date. A person aged N on a date was born between N + 1 years earlier (plus one day) and exactly N years earlier. With years, months and days given, subtract all three for the exact date.</p><p><strong>Example:</strong> age 30 on 2026-12-14. Latest birth date = 1996-12-14 (they just turned 30). Earliest = 1995-12-15 (they are about to turn 31).</p><p>If the month or day does not exist in the earlier year (such as February 29), the last day of the month is used. See the <a href="age-calculator.html">age calculator</a> for the reverse, the <a href="date-difference-calculator.html">date difference calculator</a> and the <a href="day-of-the-week-calculator.html">day of the week calculator</a>.</p><p><strong>How do I find a date of birth from an age?</strong><br>Subtract the age from the current date. With only whole years you get a range of one year, because the birthday may not have happened yet.</p><p><strong>Why is it a range?</strong><br>Someone aged 30 could have turned 30 yesterday or be a day short of 31, so the birth date falls anywhere in a 365-day window.</p><p><strong>How do I get an exact date?</strong><br>Enter the age in years, months and days. This calculator subtracts all three from the "as of" date.</p><p><strong>What if the date is February 29?</strong><br>Years without a February 29 use February 28.</p><p><strong>Can I use a past date as the "as of" date?</strong><br>Yes. For example, the age of someone on a historical date.</p></details>
+    </div>
+  </section>
+
+  <article class="content-card">
+    <h2>More calculators</h2>
+    <div class="card-grid"><a class="calc-card" href="age-calculator.html"><strong>Age Calculator</strong><span>Exact age in years, months, and days from a birth date.</span></a><a class="calc-card" href="date-difference-calculator.html"><strong>Date Difference Calculator</strong><span>Days, weeks, and years/months/days between two dates.</span></a><a class="calc-card" href="day-of-the-week-calculator.html"><strong>Day of the Week Calculator</strong><span>Find what weekday any date falls on, plus day of the year and week number.</span></a><a class="calc-card" href="add-subtract-days-calculator.html"><strong>Add/Subtract Days from a Date</strong><span>Find the date a number of days before or after another.</span></a></div>
+    <p class="cat-more"><a href="time-date-health-calculators.html">Time, Date &amp; Health &rarr;</a> &nbsp; <a href="/">All calculators &rarr;</a></p>
+    <p class="disclaimer">These calculators show the method as well as the answer. Answers are rounded for display. Results are for learning and planning; check anything important with a professional or a second source. If a result ever looks wrong, tell us on the <a href="about.html">Contact page</a> with the numbers you entered.</p>
+  </article>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p class="foot-links"><a href="measuring-area-calculators.html">Measuring &amp; Area</a> <a href="paint-walls-insulation-calculators.html">Paint, Walls &amp; Insulation</a> <a href="flooring-tile-stairs-calculators.html">Flooring, Tile &amp; Stairs</a> <a href="concrete-masonry-calculators.html">Concrete &amp; Masonry</a> <a href="yard-garden-calculators.html">Yard &amp; Garden</a> <a href="decks-fences-exterior-calculators.html">Decks, Fences &amp; Exterior</a> <a href="advanced-tools.html">Electrical &amp; Cooling</a> <a href="math-tools.html">Math Tools</a> <a href="money-time-conversion-calculators.html">Money, Time &amp; Conversions</a> <a href="financial-business-calculators.html">Financial &amp; Business</a> <a href="personal-finance-budgeting-calculators.html">Personal Finance &amp; Budgeting</a> <a href="geometry-shapes-calculators.html">Geometry &amp; Shapes</a> <a href="statistics-probability-calculators.html">Statistics &amp; Probability</a> <a href="physics-chemistry-calculators.html">Physics &amp; Chemistry</a> <a href="time-date-health-calculators.html">Time, Date &amp; Health</a> <a href="unit-converters-utilities-calculators.html">Converters &amp; Utilities</a></p>
+  <p>Results are for learning and checking your work. Always double-check anything important.</p>
+  <p><a href="/">All calculators</a> &middot; <a href="guides.html">Guides</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p>
+</footer>
+<dialog id="save-dialog" aria-labelledby="sd-title">
+  <div class="sd-inner">
+    <h2 id="sd-title">Save or print your results</h2>
+    <p class="sd-on" id="sd-on"></p>
+    <label for="project-name">Name this sheet <span>(optional)</span></label>
+    <input type="text" id="project-name" maxlength="60" placeholder="e.g. Algebra homework, Chapter 4" autocomplete="off">
+    <p class="sd-tip">On a phone, choose <strong>Save as PDF</strong> on the next screen to keep a copy.</p>
+    <div class="sd-actions">
+      <button type="button" class="btn-outline" id="sd-cancel">Cancel</button>
+      <button type="button" class="calc-btn" id="sd-print">Print or save</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="math-engine.js"></script>
+<script src="math-page.js"></script>
+</body>
+</html>

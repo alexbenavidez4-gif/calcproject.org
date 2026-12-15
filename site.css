@@ -370,8 +370,8 @@ details.formula-note[open] summary{ margin-bottom:10px; }
 details.formula-note p, details.formula-note li{ color:var(--graphite); }
 details.formula-note code{ font-family:'IBM Plex Mono',monospace; background:rgba(22,50,74,0.08); padding:1px 6px; border-radius:2px; font-size:0.9em; }
 .receipt .err{ color:#a3260c; font-weight:600; font-size:0.9rem; margin-top:8px; }
-.receipt .result-line span:last-child{ text-align:right; word-break:break-word; padding-left:12px; }
-.receipt .total .amount{ text-align:right; word-break:break-word; padding-left:12px; }
+.receipt .result-line span:last-child{ text-align:right; overflow-wrap:anywhere; padding-left:12px; flex-shrink:0; max-width:62%; }
+.receipt .total .amount{ text-align:right; overflow-wrap:anywhere; padding-left:12px; flex-shrink:0; max-width:62%; }
 @media print{
     .ps-steps{ margin:8px 0 0; padding-left:18px; font-size:9.5pt; }
     .ps-steps li{ margin-bottom:2px; }
