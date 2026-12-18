@@ -3733,7 +3733,7 @@
     if (tax < 0 || tax > 50) return err('Enter a tax rate between 0 and 50.');
     var amt = miles * rate / 100, save = amt * tax / 100;
     var ans = [{ label: 'Mileage reimbursement or deduction:', value: usd(amt) }, { label: 'Rate used:', value: fmt(rate) + ' cents per mile' }, { label: 'Tax savings if deducted at ' + fmt(tax) + '%:', value: usd(save) }, { label: 'Average per month (if over a year):', value: usd(amt / 12) }];
-    var steps = ['Amount = miles × rate = ' + fmt(miles) + ' × $' + fmt(rate / 100) + ' = ' + usd(amt) + '.', 'The IRS 2026 standard rates are 72.5 cents (business), 20.5 cents (medical, and certain military moves) and 14 cents (charity).', 'If you can deduct it, the tax savings are about ' + usd(amt) + ' × ' + fmt(tax) + '% = ' + usd(save) + '. Commuting miles do not count as business miles.', 'Keep a log of the date, miles and purpose of each trip.'];
+    var steps = ['Amount = miles × rate = ' + fmt(miles) + ' × $' + fmt(rate / 100) + ' = ' + usd(amt) + '.', 'The IRS 2026 standard rates are 72.5 cents (business, January to June) and 76 cents (business, July to December), 20.5 cents then 23.5 cents (medical, and certain military moves) and 14 cents (charity). Use the rate for the dates you drove.', 'If you can deduct it, the tax savings are about ' + usd(amt) + ' × ' + fmt(tax) + '% = ' + usd(save) + '. Commuting miles do not count as business miles.', 'Keep a log of the date, miles and purpose of each trip.'];
     return { answers: ans, steps: steps };
   }
 

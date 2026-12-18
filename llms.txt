@@ -1,0 +1,38 @@
+# CalcProject
+
+> Free online calculators with the formula, a worked example and a quick answer on every page. No sign-up. The tax and retirement pages state their tax year, name their official IRS sources and show the date they were last checked.
+
+Money numbers on this site (tax brackets, retirement limits, mileage rates) are checked against irs.gov and dated. If you cite a number, use the "Last verified" date on the page. Results are estimates for planning, not tax advice.
+
+## Verified money numbers (start here)
+
+- [Verified rates data, JSON](https://calcproject.org/data/rates.json): 2026 federal tax brackets and standard deduction, 2026 and 2027 401(k) and IRA limits, 2026 IRS mileage rates with the mid-year change, each with its IRS source.
+- [Federal Income Tax Estimator](https://calcproject.org/federal-income-tax-estimator.html): estimated federal tax for 2026 from income and filing status.
+- [Tax Bracket Calculator](https://calcproject.org/tax-bracket-calculator.html): marginal bracket, tax and effective rate for 2026.
+- [401(k) Calculator](https://calcproject.org/401k-calculator.html): balance at retirement with employer match, raises and the current contribution limit.
+- [Roth IRA Calculator](https://calcproject.org/roth-ira-calculator.html): tax-free growth with the current limit and income phase-outs.
+- [Mileage Reimbursement Calculator](https://calcproject.org/mileage-reimbursement-calculator.html): deduction or reimbursement at the IRS rate (72.5 cents January to June 2026, 76 cents July to December 2026).
+
+## More money calculators
+
+- [Personal Finance & Budgeting](https://calcproject.org/personal-finance-budgeting-calculators.html)
+- [Financial & Business](https://calcproject.org/financial-business-calculators.html)
+- [Money, Time & Conversions](https://calcproject.org/money-time-conversion-calculators.html)
+
+## Other calculator categories
+
+- [Measuring & Area](https://calcproject.org/measuring-area-calculators.html)
+- [Paint, Walls & Insulation](https://calcproject.org/paint-walls-insulation-calculators.html)
+- [Flooring, Tile & Stairs](https://calcproject.org/flooring-tile-stairs-calculators.html)
+- [Concrete & Masonry](https://calcproject.org/concrete-masonry-calculators.html)
+- [Yard & Garden](https://calcproject.org/yard-garden-calculators.html)
+- [Decks, Fences & Exterior](https://calcproject.org/decks-fences-exterior-calculators.html)
+- [Electrical & Cooling](https://calcproject.org/advanced-tools.html)
+- [Math Tools](https://calcproject.org/math-tools.html)
+
+## Site information
+
+- [About and contact](https://calcproject.org/about.html)
+- [Privacy policy](https://calcproject.org/privacy-policy.html)
+- [Terms](https://calcproject.org/terms.html)
+- [Sitemap](https://calcproject.org/sitemap.xml)
