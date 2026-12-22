@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voltage Drop Formula and Chart: Wire Size by Distance</title>
+<link rel="canonical" href="https://calcproject.org/voltage-drop-guide.html">
+<meta name="description" content="Voltage drop formula, a chart by wire gauge and distance, and a worked example. Learn the 3 percent rule and when to go up a wire size for a long run.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Voltage Drop Formula and Chart: Wire Size by Distance">
+<meta property="og:description" content="Voltage drop formula, a chart by wire gauge and distance, and a worked example. Learn the 3 percent rule and when to go up a wire size for a long run.">
+<meta property="og:url" content="https://calcproject.org/voltage-drop-guide.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
+<style>
+  :root{
+    --navy:#16324A; --navy-deep:#0F2436; --cyan:#7FB3C7; --chalk:#F3F1E8;
+    --orange:#E4572E; --yellow:#F4B942; --graphite:#2A2A28; --graphite-soft:#5B5B57;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--navy); color:var(--chalk); font-family:'Inter',sans-serif; line-height:1.65; }
+  h1,h2{ font-family:'Bebas Neue',sans-serif; letter-spacing:0.03em; }
+  .ruler{
+    height:34px; margin:0 auto; max-width:760px; position:relative;
+    background-image:
+      repeating-linear-gradient(90deg, var(--cyan) 0, var(--cyan) 1px, transparent 1px, transparent 12px),
+      repeating-linear-gradient(90deg, var(--chalk) 0, var(--chalk) 2px, transparent 2px, transparent 60px);
+    background-position:0 100%, 0 100%; background-repeat:repeat-x; background-size:12px 12px, 60px 24px; opacity:0.55;
+  }
+  header{ padding:56px 24px 32px; text-align:center; }
+  .eyebrow{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em;
+    text-transform:uppercase; color:var(--yellow); border:1px solid var(--yellow); padding:4px 10px;
+    border-radius:2px; margin-bottom:18px;
+  }
+  header h1{ font-size:clamp(2rem,5vw,3rem); color:var(--chalk); max-width:700px; margin:0 auto; }
+  .back-link{
+    display:inline-block; margin-top:18px; font-family:'IBM Plex Mono',monospace; font-size:12px;
+    letter-spacing:0.06em; text-transform:uppercase; text-decoration:none; color:var(--chalk); opacity:0.75;
+  }
+  .back-link:hover{color:var(--yellow); opacity:1;}
+  main{max-width:720px; margin:0 auto; padding:48px 24px 80px;}
+  .doc{
+    background:var(--chalk); color:var(--graphite); border-radius:6px; padding:40px clamp(20px,5vw,48px);
+    box-shadow:0 24px 60px rgba(0,0,0,0.28);
+  }
+  .doc h2{ color:var(--navy); font-size:1.5rem; margin:32px 0 12px; }
+  .doc h2:first-child{margin-top:0;}
+  .doc p, .doc li{ font-size:1rem; color:var(--graphite); }
+  .doc a{color:var(--navy); text-decoration:underline;}
+  .callout{
+    background:rgba(228,87,46,0.08); border-left:3px solid var(--orange); padding:14px 18px;
+    margin:20px 0; font-size:0.95rem; border-radius:0 4px 4px 0;
+  }
+  .hero-img{ width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:6px; display:block; margin-bottom:24px; box-shadow:0 24px 60px rgba(0,0,0,0.28); }
+  footer{ text-align:center; padding:0 20px 60px; color:var(--cyan); font-size:0.85rem; }
+  .quick{background:#fff;border:2px solid var(--navy);border-radius:6px;padding:16px 20px;margin:0 0 24px;}
+  .quick p{margin:4px 0;}
+  .calc{background:rgba(22,50,74,0.07);border-radius:6px;padding:18px 20px;margin:16px 0 24px;}
+  .calc label{display:block;font-weight:600;font-size:0.95rem;margin:10px 0 4px;color:var(--navy);}
+  .calc select{width:100%;max-width:240px;padding:10px 12px;font-size:1rem;border:1.5px solid #b9b6a8;border-radius:4px;background:#fff;font-family:inherit;}
+  .calc input{width:100%;max-width:240px;padding:10px 12px;font-size:1rem;border:1.5px solid #b9b6a8;border-radius:4px;background:#fff;font-family:inherit;}
+  .calc button{margin-top:14px;background:var(--navy);color:var(--chalk);border:0;border-radius:4px;padding:11px 22px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;}
+  .calc button:hover{background:var(--navy-deep);}
+  .out{margin-top:14px;font-size:1.05rem;color:var(--navy);}
+  .out b{font-family:'IBM Plex Mono',monospace;}
+  .doc table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.95rem;}
+  .doc th,.doc td{padding:8px 10px;border-bottom:1px solid #cfccbc;text-align:left;}
+  .doc th{background:rgba(22,50,74,0.09);color:var(--navy);font-weight:600;}
+  .doc h3{font-size:1.05rem;color:var(--navy);margin:20px 0 6px;font-family:'Inter',sans-serif;}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Voltage Drop Formula and Chart: Wire Size by Distance", "description": "Voltage drop formula, a chart by wire gauge and distance, and a worked example. Learn the 3 percent rule and when to go up a wire size for a long run.", "url": "https://calcproject.org/voltage-drop-guide.html", "mainEntityOfPage": "https://calcproject.org/voltage-drop-guide.html", "image": "https://calcproject.org/logo-large.png", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/", "logo": {"@type": "ImageObject", "url": "https://calcproject.org/logo-large.png"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://calcproject.org/guides.html"}, {"@type": "ListItem", "position": 3, "name": "Voltage Drop Formula and Chart: Wire Size by Distance", "item": "https://calcproject.org/voltage-drop-guide.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is voltage drop?", "acceptedAnswer": {"@type": "Answer", "text": "Voltage drop is the voltage lost as electricity pushes through a wire. The longer the wire and the more current it carries, the more voltage is lost before the power reaches your light, tool or appliance."}}, {"@type": "Question", "name": "How do you calculate voltage drop?", "acceptedAnswer": {"@type": "Answer", "text": "Multiply 2 times the one-way distance in feet, times the wire's resistance per 1,000 feet divided by 1,000, times the amps. Divide the result by the circuit voltage to get a percent. The 2 is there because current has to travel out and back."}}, {"@type": "Question", "name": "How much voltage drop is acceptable?", "acceptedAnswer": {"@type": "Answer", "text": "The National Electrical Code recommends, but does not require, no more than 3 percent drop on a branch circuit and 5 percent for the feeder and branch circuit together. Staying at or under 3 percent keeps motors cooler and lights steady."}}, {"@type": "Question", "name": "How far can I run 12 gauge wire?", "acceptedAnswer": {"@type": "Answer", "text": "For copper 12 AWG at 120 volts, about 62 feet one way at 15 amps and about 46 feet one way at 20 amps keeps the drop at 3 percent or less. Past that, go up a wire size."}}, {"@type": "Question", "name": "Does thicker wire reduce voltage drop?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A lower gauge number means thicker wire, and thicker wire has less resistance. Going from 12 AWG to 10 AWG cuts the drop on the same run by about 37 percent."}}, {"@type": "Question", "name": "Is aluminum wire worse for voltage drop?", "acceptedAnswer": {"@type": "Answer", "text": "Aluminum has higher resistance than copper at the same gauge, so the same run loses more voltage. The wire size calculator has a copper or aluminum switch so you can compare both."}}]}</script>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">Electrical &middot; Wire</span>
+  <h1>Voltage Drop Formula and Chart: Wire Size by Distance</h1>
+  <a class="back-link" href="guides.html">&larr; All Guides</a>
+</header>
+
+<div class="ruler" role="presentation"></div>
+
+<main>
+  <div class="doc">
+    <div class="quick">
+      <p><strong>Quick answer:</strong> voltage drop in volts = <strong>2 &times; one-way feet &times; (ohms per 1,000 ft &divide; 1,000) &times; amps</strong>.</p>
+      <p><strong>Target:</strong> keep it at or under <strong>3 percent</strong> of the circuit voltage. If it is higher, use the next thicker wire.</p>
+    </div>
+
+    <p>Wire has a little resistance, and every foot of it eats a little voltage. On a short run in a house you never notice. On a long run to a garage, shed, well pump or backyard outlet, the loss adds up, and lights dim and motors run hot. The <a href="wire-size-calculator.html">wire size calculator</a> does the math for you. This guide shows what it is doing, so you can check it and understand the result.</p>
+
+    <div class="callout"><strong>Safety first:</strong> these are planning estimates, not electrical advice. Wire must also be rated for the amps on the breaker. Code differs by location, so check with your local building department and use a licensed electrician for the real work.</div>
+
+    <h2>Quick Voltage Drop Calculator</h2>
+    <p>Enter your amps, voltage and one-way distance. It uses copper wire and the same numbers as our <a href="wire-size-calculator.html">wire size calculator</a>.</p>
+    <div class="calc" id="vd">
+      <label for="vd-a">Load in amps</label>
+      <input id="vd-a" type="number" inputmode="decimal" min="1" max="145" step="1" value="20">
+      <label for="vd-v">Circuit voltage</label>
+      <input id="vd-v" type="number" inputmode="decimal" min="12" max="480" step="1" value="120">
+      <label for="vd-l">One-way distance in feet</label>
+      <input id="vd-l" type="number" inputmode="decimal" min="1" max="2000" step="1" value="100">
+      <label for="vd-g">Wire gauge (copper)</label>
+      <select id="vd-g"><option>14</option><option selected>12</option><option>10</option><option>8</option><option>6</option><option>4</option><option>3</option><option>2</option><option>1</option><option>1/0</option><option>2/0</option></select>
+      <button type="button" id="vd-go">Calculate drop</button>
+      <div class="out" id="vd-out" role="status" aria-live="polite"></div>
+    </div>
+
+    <h2>The Voltage Drop Formula</h2>
+    <p>Here is the whole formula in plain words:</p>
+    <p><strong>Drop (volts) = 2 &times; one-way distance &times; resistance per foot &times; amps</strong></p>
+    <p>Wire resistance is listed in ohms per 1,000 feet, so divide by 1,000 to get ohms per foot. The 2 is there because power travels out to the load and back again. Then turn volts into a percent:</p>
+    <p><strong>Drop percent = drop in volts &divide; circuit voltage &times; 100</strong></p>
+    <p>These are the copper resistance values the calculator uses:</p>
+    <table>
+      <thead><tr><th>Wire gauge (copper)</th><th>Ohms per 1,000 ft</th><th>Amp rating</th></tr></thead>
+      <tbody>
+        <tr><td>14 AWG</td><td>3.07</td><td>15 A</td></tr>
+        <tr><td>12 AWG</td><td>1.93</td><td>20 A</td></tr>
+        <tr><td>10 AWG</td><td>1.21</td><td>30 A</td></tr>
+        <tr><td>8 AWG</td><td>0.764</td><td>40 A</td></tr>
+        <tr><td>6 AWG</td><td>0.491</td><td>55 A</td></tr>
+      </tbody>
+    </table>
+    <p>A lower gauge number is thicker wire. Thicker wire has less resistance, so it loses less voltage.</p>
+
+    <h2>Worked Example: 20 Amps, 100 Feet</h2>
+    <p>Say you are running a 20 amp, 120 volt circuit 100 feet out to a workshop. You are thinking about 12 AWG copper.</p>
+    <ul>
+      <li>Resistance per foot: 1.93 &divide; 1,000 = 0.00193 ohms.</li>
+      <li>Drop: 2 &times; 100 &times; 0.00193 &times; 20 = <strong>7.72 volts</strong>.</li>
+      <li>Percent: 7.72 &divide; 120 = <strong>6.4 percent</strong>.</li>
+      <li>Voltage at the shop: 120 &minus; 7.72 = about 112.3 volts.</li>
+    </ul>
+    <p>That is more than double the 3 percent target. Here is the same run with thicker wire:</p>
+    <table>
+      <thead><tr><th>Wire (copper)</th><th>Drop in volts</th><th>Drop percent</th><th>Under 3 percent?</th></tr></thead>
+      <tbody>
+        <tr><td>12 AWG</td><td>7.72 V</td><td>6.4%</td><td>No</td></tr>
+        <tr><td>10 AWG</td><td>4.84 V</td><td>4.0%</td><td>No</td></tr>
+        <tr><td>8 AWG</td><td>3.06 V</td><td>2.5%</td><td>Yes</td></tr>
+        <tr><td>6 AWG</td><td>1.96 V</td><td>1.6%</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <strong>8 AWG copper</strong>. It is also rated for well over 20 amps, so it passes both checks. Notice that the wire that is fine for the breaker (12 AWG for 20 amps) is not the wire that is fine for the distance.</p>
+
+    <h2>Voltage Drop Chart for 120 Volt Circuits</h2>
+    <p>These are percent drops on a 120 volt copper circuit. Anything over 3 percent is worth sizing up.</p>
+    <h3>At 15 amps</h3>
+    <table>
+      <thead><tr><th>One-way distance</th><th>14 AWG</th><th>12 AWG</th><th>10 AWG</th><th>8 AWG</th></tr></thead>
+      <tbody>
+        <tr><td>25 ft</td><td>1.9%</td><td>1.2%</td><td>0.8%</td><td>0.5%</td></tr>
+        <tr><td>50 ft</td><td>3.8%</td><td>2.4%</td><td>1.5%</td><td>1.0%</td></tr>
+        <tr><td>100 ft</td><td>7.7%</td><td>4.8%</td><td>3.0%</td><td>1.9%</td></tr>
+        <tr><td>150 ft</td><td>11.5%</td><td>7.2%</td><td>4.5%</td><td>2.9%</td></tr>
+      </tbody>
+    </table>
+    <h3>At 20 amps</h3>
+    <table>
+      <thead><tr><th>One-way distance</th><th>12 AWG</th><th>10 AWG</th><th>8 AWG</th><th>6 AWG</th></tr></thead>
+      <tbody>
+        <tr><td>25 ft</td><td>1.6%</td><td>1.0%</td><td>0.6%</td><td>0.4%</td></tr>
+        <tr><td>50 ft</td><td>3.2%</td><td>2.0%</td><td>1.3%</td><td>0.8%</td></tr>
+        <tr><td>100 ft</td><td>6.4%</td><td>4.0%</td><td>2.5%</td><td>1.6%</td></tr>
+        <tr><td>150 ft</td><td>9.6%</td><td>6.0%</td><td>3.8%</td><td>2.5%</td></tr>
+      </tbody>
+    </table>
+    <p>The 14 AWG wire at 15 amps and 12 AWG wire at 20 amps cross the 3 percent line at about 39 and 47 feet. At 100 feet and 15 amps, 10 AWG sits right on the line at 3.0 percent, just over it if you carry more decimals.</p>
+
+    <h2>How Much Drop Is Okay?</h2>
+    <p>The National Electrical Code recommends, but does not require, these limits:</p>
+    <ul>
+      <li><strong>3 percent</strong> on a branch circuit (the run from the breaker to the outlet or load).</li>
+      <li><strong>5 percent</strong> total, counting the feeder and the branch circuit together.</li>
+    </ul>
+    <p>A small drop does no harm. A big one shows up as dim lights, motors that run hot or struggle to start, and tools that act weak. Your local inspector may have the final say, so ask before you buy wire.</p>
+
+    <h2>Ways to Fix Too Much Voltage Drop</h2>
+    <ul>
+      <li><strong>Use thicker wire.</strong> This is the usual fix. Move down one or two gauge numbers.</li>
+      <li><strong>Shorten the run.</strong> Even a few feet helps, because drop grows with every foot.</li>
+      <li><strong>Lower the load.</strong> Fewer amps means less drop.</li>
+      <li><strong>Use a higher voltage.</strong> The same watts at 240 volts pull half the amps, and the percent is figured on a bigger number. A 30 amp, 240 volt load on 8 AWG copper over 100 feet loses about 4.6 volts, which is 1.9 percent.</li>
+    </ul>
+    <p>Not sure how many amps your gear pulls? Use the <a href="watts-amps-calculator.html">watts to amps calculator</a>. To check that everything on one breaker adds up, try the <a href="circuit-load-calculator.html">circuit load calculator</a>.</p>
+
+    <h2>Common Questions</h2>
+    <h3>What is voltage drop?</h3>
+    <p>Voltage drop is the voltage lost as electricity pushes through a wire. The longer the wire and the more current it carries, the more voltage is lost before the power reaches your light, tool or appliance.</p>
+    <h3>How do you calculate voltage drop?</h3>
+    <p>Multiply 2 times the one-way distance in feet, times the wire's resistance per 1,000 feet divided by 1,000, times the amps. Divide the result by the circuit voltage to get a percent. The 2 is there because current has to travel out and back.</p>
+    <h3>How much voltage drop is acceptable?</h3>
+    <p>The National Electrical Code recommends, but does not require, no more than 3 percent drop on a branch circuit and 5 percent for the feeder and branch circuit together. Staying at or under 3 percent keeps motors cooler and lights steady.</p>
+    <h3>How far can I run 12 gauge wire?</h3>
+    <p>For copper 12 AWG at 120 volts, about 62 feet one way at 15 amps and about 46 feet one way at 20 amps keeps the drop at 3 percent or less. Past that, go up a wire size.</p>
+    <h3>Does thicker wire reduce voltage drop?</h3>
+    <p>Yes. A lower gauge number means thicker wire, and thicker wire has less resistance. Going from 12 AWG to 10 AWG cuts the drop on the same run by about 37 percent.</p>
+    <h3>Is aluminum wire worse for voltage drop?</h3>
+    <p>Aluminum has higher resistance than copper at the same gauge, so the same run loses more voltage. The wire size calculator has a copper or aluminum switch so you can compare both.</p>
+
+    <p>Ready to size your own run? Open the <a href="wire-size-calculator.html">wire size and voltage drop calculator</a>. Related: <a href="electricity-cost-calculator.html">what it costs to run an appliance</a>.</p>
+    <p style="font-size:0.85rem;color:#5B5B57;margin-top:28px;">Last reviewed: December 22, 2026. Figures use typical copper wire resistance and amp ratings, the same as our wire size calculator. This is general information, not electrical advice. Always follow your local code and a licensed electrician.</p>
+  </div>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p><a href="guides.html">More Guides</a> &middot; <a href="/">Calculators</a> &middot; <a href="about.html">About</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a></p>
+</footer>
+
+<script>
+(function(){
+  var OHMS={'14':3.07,'12':1.93,'10':1.21,'8':0.764,'6':0.491,'4':0.308,'3':0.245,'2':0.194,'1':0.154,'1/0':0.122,'2/0':0.0967};
+  var AMPS={'14':15,'12':20,'10':30,'8':40,'6':55,'4':70,'3':85,'2':95,'1':110,'1/0':125,'2/0':145};
+  var ORDER=['14','12','10','8','6','4','3','2','1','1/0','2/0'];
+  function drop(g,a,l){ return 2*l*(OHMS[g]/1000)*a; }
+  function r(x,d){ return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString(); }
+  function go(){
+    var a=parseFloat(document.getElementById('vd-a').value);
+    var v=parseFloat(document.getElementById('vd-v').value);
+    var l=parseFloat(document.getElementById('vd-l').value);
+    var g=document.getElementById('vd-g').value;
+    var out=document.getElementById('vd-out');
+    if(isNaN(a)||isNaN(v)||isNaN(l)||a<=0||v<=0||l<=0){ out.textContent='Enter amps, voltage and distance.'; return; }
+    var vd=drop(g,a,l), pct=vd/v*100, rated=a<=AMPS[g], best=null;
+    for(var i=0;i<ORDER.length;i++){ var x=ORDER[i]; if(a<=AMPS[x] && drop(x,a,l)/v*100<=3){ best=x; break; } }
+    out.innerHTML='Drop: <b>'+r(vd,2)+' V</b> ('+r(pct,1)+'%). Voltage at the load: <b>'+r(v-vd,1)+' V</b>.<br>'
+      +(rated?'Wire is rated for '+r(a,1)+' amps.':'<b>This wire is too small for '+r(a,1)+' amps.</b>')
+      +'<br>Smallest copper wire for 3% or less: <b>'+(best?best+' AWG':'larger than 2/0')+'</b>.';
+  }
+  document.getElementById('vd-go').addEventListener('click',go);
+  ['vd-a','vd-v','vd-l'].forEach(function(id){ document.getElementById(id).addEventListener('keydown',function(e){ if(e.key==='Enter') go(); }); });
+  document.getElementById('vd-g').addEventListener('change',go);
+  go();
+})();
+</script>
+</body>
+</html>
