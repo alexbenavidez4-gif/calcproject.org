@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watts to Amps Formula, Chart and Examples</title>
+<link rel="canonical" href="https://calcproject.org/watts-to-amps-guide.html">
+<meta name="description" content="Watts to amps formula with a quick chart for 120 and 240 volt circuits, worked examples, and what a 15 or 20 amp breaker can safely handle. Free and simple.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Watts to Amps Formula, Chart and Examples">
+<meta property="og:description" content="Watts to amps formula with a quick chart for 120 and 240 volt circuits, worked examples, and what a 15 or 20 amp breaker can safely handle. Free and simple.">
+<meta property="og:url" content="https://calcproject.org/watts-to-amps-guide.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
+<style>
+  :root{
+    --navy:#16324A; --navy-deep:#0F2436; --cyan:#7FB3C7; --chalk:#F3F1E8;
+    --orange:#E4572E; --yellow:#F4B942; --graphite:#2A2A28; --graphite-soft:#5B5B57;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--navy); color:var(--chalk); font-family:'Inter',sans-serif; line-height:1.65; }
+  h1,h2{ font-family:'Bebas Neue',sans-serif; letter-spacing:0.03em; }
+  .ruler{
+    height:34px; margin:0 auto; max-width:760px; position:relative;
+    background-image:
+      repeating-linear-gradient(90deg, var(--cyan) 0, var(--cyan) 1px, transparent 1px, transparent 12px),
+      repeating-linear-gradient(90deg, var(--chalk) 0, var(--chalk) 2px, transparent 2px, transparent 60px);
+    background-position:0 100%, 0 100%; background-repeat:repeat-x; background-size:12px 12px, 60px 24px; opacity:0.55;
+  }
+  header{ padding:56px 24px 32px; text-align:center; }
+  .eyebrow{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em;
+    text-transform:uppercase; color:var(--yellow); border:1px solid var(--yellow); padding:4px 10px;
+    border-radius:2px; margin-bottom:18px;
+  }
+  header h1{ font-size:clamp(2rem,5vw,3rem); color:var(--chalk); max-width:700px; margin:0 auto; }
+  .back-link{
+    display:inline-block; margin-top:18px; font-family:'IBM Plex Mono',monospace; font-size:12px;
+    letter-spacing:0.06em; text-transform:uppercase; text-decoration:none; color:var(--chalk); opacity:0.75;
+  }
+  .back-link:hover{color:var(--yellow); opacity:1;}
+  main{max-width:720px; margin:0 auto; padding:48px 24px 80px;}
+  .doc{
+    background:var(--chalk); color:var(--graphite); border-radius:6px; padding:40px clamp(20px,5vw,48px);
+    box-shadow:0 24px 60px rgba(0,0,0,0.28);
+  }
+  .doc h2{ color:var(--navy); font-size:1.5rem; margin:32px 0 12px; }
+  .doc h2:first-child{margin-top:0;}
+  .doc p, .doc li{ font-size:1rem; color:var(--graphite); }
+  .doc a{color:var(--navy); text-decoration:underline;}
+  .callout{
+    background:rgba(228,87,46,0.08); border-left:3px solid var(--orange); padding:14px 18px;
+    margin:20px 0; font-size:0.95rem; border-radius:0 4px 4px 0;
+  }
+  .hero-img{ width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:6px; display:block; margin-bottom:24px; box-shadow:0 24px 60px rgba(0,0,0,0.28); }
+  footer{ text-align:center; padding:0 20px 60px; color:var(--cyan); font-size:0.85rem; }
+  .quick{background:#fff;border:2px solid var(--navy);border-radius:6px;padding:16px 20px;margin:0 0 24px;}
+  .quick p{margin:4px 0;}
+  .calc{background:rgba(22,50,74,0.07);border-radius:6px;padding:18px 20px;margin:16px 0 24px;}
+  .calc label{display:block;font-weight:600;font-size:0.95rem;margin:10px 0 4px;color:var(--navy);}
+  .calc input{width:100%;max-width:240px;padding:10px 12px;font-size:1rem;border:1.5px solid #b9b6a8;border-radius:4px;background:#fff;font-family:inherit;}
+  .calc button{margin-top:14px;background:var(--navy);color:var(--chalk);border:0;border-radius:4px;padding:11px 22px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;}
+  .calc button:hover{background:var(--navy-deep);}
+  .out{margin-top:14px;font-size:1.05rem;color:var(--navy);}
+  .out b{font-family:'IBM Plex Mono',monospace;}
+  .doc table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.95rem;}
+  .doc th,.doc td{padding:8px 10px;border-bottom:1px solid #cfccbc;text-align:left;}
+  .doc th{background:rgba(22,50,74,0.09);color:var(--navy);font-weight:600;}
+  .doc h3{font-size:1.05rem;color:var(--navy);margin:20px 0 6px;font-family:'Inter',sans-serif;}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Watts to Amps Formula, Chart and Examples", "description": "Watts to amps formula with a quick chart for 120 and 240 volt circuits, worked examples, and what a 15 or 20 amp breaker can safely handle. Free and simple.", "url": "https://calcproject.org/watts-to-amps-guide.html", "mainEntityOfPage": "https://calcproject.org/watts-to-amps-guide.html", "image": "https://calcproject.org/logo-large.png", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/", "logo": {"@type": "ImageObject", "url": "https://calcproject.org/logo-large.png"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://calcproject.org/guides.html"}, {"@type": "ListItem", "position": 3, "name": "Watts to Amps Formula, Chart and Examples", "item": "https://calcproject.org/watts-to-amps-guide.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you convert watts to amps?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the watts by the volts. Amps = watts ÷ volts. A 1,500 watt device on a 120 volt outlet pulls 12.5 amps."}}, {"@type": "Question", "name": "How many amps is 1,500 watts?", "acceptedAnswer": {"@type": "Answer", "text": "At 120 volts, 1,500 watts is 12.5 amps. At 240 volts it is 6.25 amps."}}, {"@type": "Question", "name": "How many watts can a 15 amp circuit handle?", "acceptedAnswer": {"@type": "Answer", "text": "A 15 amp, 120 volt circuit tops out at 1,800 watts. For anything that runs 3 hours or more, plan on 80 percent of that, which is 1,440 watts."}}, {"@type": "Question", "name": "How many watts can a 20 amp circuit handle?", "acceptedAnswer": {"@type": "Answer", "text": "A 20 amp, 120 volt circuit tops out at 2,400 watts, or 1,920 watts for loads that run 3 hours or more."}}, {"@type": "Question", "name": "How many amps is 1,000 watts?", "acceptedAnswer": {"@type": "Answer", "text": "At 120 volts, 1,000 watts is about 8.33 amps. At 240 volts it is about 4.17 amps."}}, {"@type": "Question", "name": "How do you convert amps to watts?", "acceptedAnswer": {"@type": "Answer", "text": "Multiply the amps by the volts. Watts = amps × volts. A 20 amp load at 120 volts is 2,400 watts."}}, {"@type": "Question", "name": "Do motors and compressors use more amps than the formula says?", "acceptedAnswer": {"@type": "Answer", "text": "They can. Motors, pumps and air conditioners often pull a burst of extra current when they start, and their real draw depends on the motor. For those, trust the amps printed on the nameplate and use the generator size calculator for start-up watts."}}]}</script>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">Electrical &middot; Power</span>
+  <h1>Watts to Amps Formula, Chart and Examples</h1>
+  <a class="back-link" href="guides.html">&larr; All Guides</a>
+</header>
+
+<div class="ruler" role="presentation"></div>
+
+<main>
+  <div class="doc">
+    <div class="quick">
+      <p><strong>Quick answer:</strong> amps = <strong>watts &divide; volts</strong>. A 1,500 watt heater on a 120 volt outlet pulls <strong>12.5 amps</strong>.</p>
+      <p><strong>Going the other way:</strong> watts = <strong>amps &times; volts</strong>.</p>
+    </div>
+
+    <p>Appliances are labeled in watts. Breakers are labeled in amps. To know whether something will trip the breaker, you have to turn one into the other. It is one step of division. The <a href="watts-amps-calculator.html">watts to amps calculator</a> does it for you, and this guide shows how it works and what to do with the answer.</p>
+
+    <h2>Quick Watts to Amps Calculator</h2>
+    <div class="calc" id="wa">
+      <label for="wa-w">Watts</label>
+      <input id="wa-w" type="number" inputmode="decimal" min="1" step="1" value="1500">
+      <label for="wa-v">Volts</label>
+      <input id="wa-v" type="number" inputmode="decimal" min="1" step="1" value="120">
+      <button type="button" id="wa-go">Convert to amps</button>
+      <div class="out" id="wa-out" role="status" aria-live="polite"></div>
+    </div>
+
+    <h2>The Formula</h2>
+    <p>Watts, volts and amps are tied together by one rule:</p>
+    <p><strong>Watts = Volts &times; Amps</strong></p>
+    <p>Move things around and you get the two versions you actually use:</p>
+    <ul>
+      <li><strong>Amps = Watts &divide; Volts</strong></li>
+      <li><strong>Watts = Amps &times; Volts</strong></li>
+    </ul>
+    <p>In the US, regular outlets are 120 volts. Large appliances like dryers, ovens and window air conditioners often use 240 volts. Check the label if you are not sure.</p>
+
+    <h2>Worked Example: Space Heater, TV and Lamp</h2>
+    <p>Say you plug a 1,500 watt space heater, a 100 watt TV and a 60 watt lamp into one 15 amp circuit.</p>
+    <ul>
+      <li>Add the watts: 1,500 + 100 + 60 = <strong>1,660 watts</strong>.</li>
+      <li>Divide by the volts: 1,660 &divide; 120 = <strong>13.83 amps</strong>.</li>
+      <li>Compare to the breaker: a 15 amp breaker at 120 volts is 1,800 watts, so you are using about <strong>92 percent</strong> of it.</li>
+    </ul>
+    <p>It will probably not trip, but it is close. A heater can run for hours, and for loads that run 3 hours or more the usual guideline is to stay at 80 percent of the breaker, which is 12 amps on a 15 amp circuit. At 13.83 amps this setup is over that line. Move the heater to its own circuit or turn something off.</p>
+
+    <h2>Watts to Amps Chart</h2>
+    <h3>At 120 volts</h3>
+    <table>
+      <thead><tr><th>Watts</th><th>Amps</th></tr></thead>
+      <tbody>
+        <tr><td>100 W</td><td>0.83 A</td></tr>
+        <tr><td>500 W</td><td>4.17 A</td></tr>
+        <tr><td>750 W</td><td>6.25 A</td></tr>
+        <tr><td>1,000 W</td><td>8.33 A</td></tr>
+        <tr><td>1,500 W</td><td>12.5 A</td></tr>
+        <tr><td>1,800 W</td><td>15 A</td></tr>
+        <tr><td>2,400 W</td><td>20 A</td></tr>
+      </tbody>
+    </table>
+    <h3>At 240 volts</h3>
+    <table>
+      <thead><tr><th>Watts</th><th>Amps</th></tr></thead>
+      <tbody>
+        <tr><td>1,000 W</td><td>4.17 A</td></tr>
+        <tr><td>2,000 W</td><td>8.33 A</td></tr>
+        <tr><td>3,000 W</td><td>12.5 A</td></tr>
+        <tr><td>4,000 W</td><td>16.67 A</td></tr>
+        <tr><td>5,000 W</td><td>20.83 A</td></tr>
+        <tr><td>7,200 W</td><td>30 A</td></tr>
+      </tbody>
+    </table>
+    <p>Notice that the same watts at 240 volts pull half the amps. That is why big appliances use 240 volts.</p>
+
+    <h2>How Many Watts Can a Breaker Handle?</h2>
+    <p>Multiply the breaker amps by the volts. The second column is 80 percent, the guideline for anything that runs 3 hours or more.</p>
+    <table>
+      <thead><tr><th>Breaker</th><th>Max watts</th><th>80% (long use)</th></tr></thead>
+      <tbody>
+        <tr><td>15 A at 120 V</td><td>1,800 W</td><td>1,440 W</td></tr>
+        <tr><td>20 A at 120 V</td><td>2,400 W</td><td>1,920 W</td></tr>
+        <tr><td>30 A at 240 V</td><td>7,200 W</td><td>5,760 W</td></tr>
+      </tbody>
+    </table>
+    <p>To add up everything on one circuit, use the <a href="circuit-load-calculator.html">circuit load calculator</a>. It checks the total against your breaker for you.</p>
+
+    <div class="callout"><strong>Safety note:</strong> these are planning estimates, not electrical advice. Motors and compressors can pull extra current at start-up. Never replace a breaker with a larger one to stop it tripping, because the wire may not handle it. Check local code and use a licensed electrician for wiring work.</div>
+
+    <h2>What To Do Next</h2>
+    <ul>
+      <li>Planning a long cord or a run out to a shed? Check the <a href="voltage-drop-guide.html">voltage drop guide</a> and the <a href="wire-size-calculator.html">wire size calculator</a>.</li>
+      <li>Want to know what a device costs to run? Try the <a href="electricity-cost-calculator.html">electricity cost calculator</a>.</li>
+      <li>Planning for a power outage? The <a href="generator-size-calculator.html">generator size calculator</a> adds up running and start-up watts.</li>
+    </ul>
+
+    <h2>Common Questions</h2>
+    <h3>How do you convert watts to amps?</h3>
+    <p>Divide the watts by the volts. Amps = watts &divide; volts. A 1,500 watt device on a 120 volt outlet pulls 12.5 amps.</p>
+    <h3>How many amps is 1,500 watts?</h3>
+    <p>At 120 volts, 1,500 watts is 12.5 amps. At 240 volts it is 6.25 amps.</p>
+    <h3>How many watts can a 15 amp circuit handle?</h3>
+    <p>A 15 amp, 120 volt circuit tops out at 1,800 watts. For anything that runs 3 hours or more, plan on 80 percent of that, which is 1,440 watts.</p>
+    <h3>How many watts can a 20 amp circuit handle?</h3>
+    <p>A 20 amp, 120 volt circuit tops out at 2,400 watts, or 1,920 watts for loads that run 3 hours or more.</p>
+    <h3>How many amps is 1,000 watts?</h3>
+    <p>At 120 volts, 1,000 watts is about 8.33 amps. At 240 volts it is about 4.17 amps.</p>
+    <h3>How do you convert amps to watts?</h3>
+    <p>Multiply the amps by the volts. Watts = amps &times; volts. A 20 amp load at 120 volts is 2,400 watts.</p>
+    <h3>Do motors and compressors use more amps than the formula says?</h3>
+    <p>They can. Motors, pumps and air conditioners often pull a burst of extra current when they start, and their real draw depends on the motor. For those, trust the amps printed on the nameplate and use the generator size calculator for start-up watts.</p>
+
+    <p>Run your own numbers with the <a href="watts-amps-calculator.html">watts to amps calculator</a>.</p>
+    <p style="font-size:0.85rem;color:#5B5B57;margin-top:28px;">Last reviewed: December 22, 2026. Formulas are the standard watts, volts and amps relationship and match our watts to amps calculator. This is general information, not electrical advice.</p>
+  </div>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p><a href="guides.html">More Guides</a> &middot; <a href="/">Calculators</a> &middot; <a href="about.html">About</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a></p>
+</footer>
+
+<script>
+(function(){
+  function r(x,d){ return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString(); }
+  function go(){
+    var w=parseFloat(document.getElementById('wa-w').value), v=parseFloat(document.getElementById('wa-v').value);
+    var out=document.getElementById('wa-out');
+    if(isNaN(w)||isNaN(v)||w<=0||v<=0){ out.textContent='Enter watts and volts.'; return; }
+    var a=w/v;
+    out.innerHTML='<b>'+r(a,2)+' amps</b>.<br>On a 15 amp breaker that is '+r(a/15*100,0)+'% of the limit; on a 20 amp breaker, '+r(a/20*100,0)+'%.';
+  }
+  document.getElementById('wa-go').addEventListener('click',go);
+  ['wa-w','wa-v'].forEach(function(id){ document.getElementById(id).addEventListener('keydown',function(e){ if(e.key==='Enter') go(); }); });
+  go();
+})();
+</script>
+</body>
+</html>
