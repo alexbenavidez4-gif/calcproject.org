@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3049181732703221"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L7VM2GPNKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-L7VM2GPNKZ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ohm's Law Formula, Chart and Examples</title>
+<link rel="canonical" href="https://calcproject.org/ohms-law-guide.html">
+<meta name="description" content="Ohm's law formula made simple: V = I × R, the power formulas, a quick chart, worked examples with real numbers, and a free mini calculator. Easy to follow.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CalcProject">
+<meta property="og:title" content="Ohm's Law Formula, Chart and Examples">
+<meta property="og:description" content="Ohm's law formula made simple: V = I × R, the power formulas, a quick chart, worked examples with real numbers, and a free mini calculator. Easy to follow.">
+<meta property="og:url" content="https://calcproject.org/ohms-law-guide.html">
+<meta property="og:image" content="https://calcproject.org/logo-large.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
+<style>
+  :root{
+    --navy:#16324A; --navy-deep:#0F2436; --cyan:#7FB3C7; --chalk:#F3F1E8;
+    --orange:#E4572E; --yellow:#F4B942; --graphite:#2A2A28; --graphite-soft:#5B5B57;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--navy); color:var(--chalk); font-family:'Inter',sans-serif; line-height:1.65; }
+  h1,h2{ font-family:'Bebas Neue',sans-serif; letter-spacing:0.03em; }
+  .ruler{
+    height:34px; margin:0 auto; max-width:760px; position:relative;
+    background-image:
+      repeating-linear-gradient(90deg, var(--cyan) 0, var(--cyan) 1px, transparent 1px, transparent 12px),
+      repeating-linear-gradient(90deg, var(--chalk) 0, var(--chalk) 2px, transparent 2px, transparent 60px);
+    background-position:0 100%, 0 100%; background-repeat:repeat-x; background-size:12px 12px, 60px 24px; opacity:0.55;
+  }
+  header{ padding:56px 24px 32px; text-align:center; }
+  .eyebrow{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em;
+    text-transform:uppercase; color:var(--yellow); border:1px solid var(--yellow); padding:4px 10px;
+    border-radius:2px; margin-bottom:18px;
+  }
+  header h1{ font-size:clamp(2rem,5vw,3rem); color:var(--chalk); max-width:700px; margin:0 auto; }
+  .back-link{
+    display:inline-block; margin-top:18px; font-family:'IBM Plex Mono',monospace; font-size:12px;
+    letter-spacing:0.06em; text-transform:uppercase; text-decoration:none; color:var(--chalk); opacity:0.75;
+  }
+  .back-link:hover{color:var(--yellow); opacity:1;}
+  main{max-width:720px; margin:0 auto; padding:48px 24px 80px;}
+  .doc{
+    background:var(--chalk); color:var(--graphite); border-radius:6px; padding:40px clamp(20px,5vw,48px);
+    box-shadow:0 24px 60px rgba(0,0,0,0.28);
+  }
+  .doc h2{ color:var(--navy); font-size:1.5rem; margin:32px 0 12px; }
+  .doc h2:first-child{margin-top:0;}
+  .doc p, .doc li{ font-size:1rem; color:var(--graphite); }
+  .doc a{color:var(--navy); text-decoration:underline;}
+  .callout{
+    background:rgba(228,87,46,0.08); border-left:3px solid var(--orange); padding:14px 18px;
+    margin:20px 0; font-size:0.95rem; border-radius:0 4px 4px 0;
+  }
+  footer{ text-align:center; padding:0 20px 60px; color:var(--cyan); font-size:0.85rem; }
+  .quick{background:#fff;border:2px solid var(--navy);border-radius:6px;padding:16px 20px;margin:0 0 24px;}
+  .quick p{margin:4px 0;}
+  .calc{background:rgba(22,50,74,0.07);border-radius:6px;padding:18px 20px;margin:16px 0 24px;}
+  .calc label{display:block;font-weight:600;font-size:0.95rem;margin:10px 0 4px;color:var(--navy);}
+  .calc input{width:100%;max-width:240px;padding:10px 12px;font-size:1rem;border:1.5px solid #b9b6a8;border-radius:4px;background:#fff;font-family:inherit;}
+  .calc button{margin-top:14px;background:var(--navy);color:var(--chalk);border:0;border-radius:4px;padding:11px 22px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;}
+  .calc button:hover{background:var(--navy-deep);}
+  .calc .hint{font-size:0.9rem;color:var(--graphite-soft);margin:0 0 6px;}
+  .out{margin-top:14px;font-size:1.05rem;color:var(--navy);}
+  .out b{font-family:'IBM Plex Mono',monospace;}
+  .doc table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.95rem;}
+  .doc th,.doc td{padding:8px 10px;border-bottom:1px solid #cfccbc;text-align:left;}
+  .doc th{background:rgba(22,50,74,0.09);color:var(--navy);font-weight:600;}
+  .doc h3{font-size:1.05rem;color:var(--navy);margin:20px 0 6px;font-family:'Inter',sans-serif;}
+  .tri{display:block;margin:12px auto 8px;max-width:260px;width:100%;height:auto;}
+  .tri-cap{text-align:center;font-size:0.9rem;color:var(--graphite-soft);margin:0 0 16px;}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Ohm's Law Formula, Chart and Examples", "description": "Ohm's law formula made simple: V = I × R, the power formulas, a quick chart, worked examples with real numbers, and a free mini calculator. Easy to follow.", "url": "https://calcproject.org/ohms-law-guide.html", "mainEntityOfPage": "https://calcproject.org/ohms-law-guide.html", "image": "https://calcproject.org/logo-large.png", "dateModified": "2026-12-25", "author": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/"}, "publisher": {"@type": "Organization", "name": "CalcProject", "url": "https://calcproject.org/", "logo": {"@type": "ImageObject", "url": "https://calcproject.org/logo-large.png"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://calcproject.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://calcproject.org/guides.html"}, {"@type": "ListItem", "position": 3, "name": "Ohm's Law Formula, Chart and Examples", "item": "https://calcproject.org/ohms-law-guide.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Ohm's law?", "acceptedAnswer": {"@type": "Answer", "text": "Ohm's law says voltage equals current times resistance. In symbols, V = I × R. Voltage is in volts, current is in amps, and resistance is in ohms."}}, {"@type": "Question", "name": "How do you find current with Ohm's law?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the voltage by the resistance. I = V ÷ R. A 12 volt supply across a 4 ohm load gives 3 amps."}}, {"@type": "Question", "name": "How do you find resistance with Ohm's law?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the voltage by the current. R = V ÷ I. If 120 volts pushes 12.5 amps through a heater, its resistance is 9.6 ohms."}}, {"@type": "Question", "name": "What is the Ohm's law formula for power?", "acceptedAnswer": {"@type": "Answer", "text": "Power in watts is volts times amps: P = V × I. Using Ohm's law you can also write it as P = I² × R or P = V² ÷ R."}}, {"@type": "Question", "name": "What are the units in Ohm's law?", "acceptedAnswer": {"@type": "Answer", "text": "Voltage is measured in volts (V), current in amps (A), and resistance in ohms (Ω). Power is measured in watts (W)."}}, {"@type": "Question", "name": "Does Ohm's law work for every device?", "acceptedAnswer": {"@type": "Answer", "text": "It works well for simple resistive loads like heaters, incandescent bulbs and resistors. Motors, LEDs, and devices with power supplies do not behave like a fixed resistance, so use the nameplate amps for those."}}, {"@type": "Question", "name": "What happens to current if resistance goes up?", "acceptedAnswer": {"@type": "Answer", "text": "If the voltage stays the same, current goes down. Doubling the resistance cuts the current in half."}}]}</script>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">Electrical &middot; Basics</span>
+  <h1>Ohm's Law Formula, Chart and Examples</h1>
+  <a class="back-link" href="guides.html">&larr; All Guides</a>
+</header>
+
+<div class="ruler" role="presentation"></div>
+
+<main>
+  <div class="doc">
+    <div class="quick">
+      <p><strong>Quick answer:</strong> Ohm's law is <strong>V = I &times; R</strong>. Volts equal amps times ohms.</p>
+      <p>Cover the one you want in the triangle below. <strong>I = V &divide; R</strong> and <strong>R = V &divide; I</strong>. Example: 12 volts across 4 ohms is <strong>3 amps</strong>.</p>
+    </div>
+
+    <p>Ohm's law is the first rule of electricity, and the one you will use most. It ties together three things: how hard the power pushes (volts), how much flows (amps), and how much the wire or device fights back (ohms). Know any two, and you can find the third. The <a href="ohms-law-calculator.html">Ohm's law calculator</a> does it for you, and this guide shows how it works.</p>
+
+    <h2>The Three Parts, in Plain Words</h2>
+    <ul>
+      <li><strong>Voltage (V)</strong> is the push. Think of water pressure. Measured in volts.</li>
+      <li><strong>Current (I)</strong> is the flow. Think of how much water comes out. Measured in amps.</li>
+      <li><strong>Resistance (R)</strong> is the squeeze. Think of a narrow pipe. Measured in ohms (&Omega;).</li>
+    </ul>
+    <p>More push means more flow. More squeeze means less flow. That is the whole idea.</p>
+
+    <h2>Quick Ohm's Law Calculator</h2>
+    <div class="calc" id="ol">
+      <p class="hint">Fill in any two boxes and leave the third empty.</p>
+      <label for="ol-v">Voltage (volts)</label>
+      <input id="ol-v" type="number" inputmode="decimal" min="0" step="any" value="120">
+      <label for="ol-i">Current (amps)</label>
+      <input id="ol-i" type="number" inputmode="decimal" min="0" step="any" value="12.5">
+      <label for="ol-r">Resistance (ohms)</label>
+      <input id="ol-r" type="number" inputmode="decimal" min="0" step="any" value="">
+      <button type="button" id="ol-go">Solve</button>
+      <div class="out" id="ol-out" role="status" aria-live="polite"></div>
+    </div>
+
+    <h2>The Formula Triangle</h2>
+    <svg class="tri" viewBox="0 0 260 230" role="img" aria-label="Ohm's law triangle with V on top and I and R on the bottom">
+      <polygon points="130,10 250,215 10,215" fill="#ffffff" stroke="#16324A" stroke-width="3"/>
+      <line x1="55" y1="135" x2="205" y2="135" stroke="#16324A" stroke-width="2"/>
+      <line x1="130" y1="135" x2="130" y2="215" stroke="#16324A" stroke-width="2"/>
+      <text x="130" y="115" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="42" font-weight="600" fill="#E4572E">V</text>
+      <text x="92" y="193" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="42" font-weight="600" fill="#16324A">I</text>
+      <text x="168" y="193" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="42" font-weight="600" fill="#16324A">R</text>
+    </svg>
+    <p class="tri-cap">Cover the one you want to find.</p>
+    <ul>
+      <li>Cover <strong>V</strong>: you see I next to R, so <strong>V = I &times; R</strong>.</li>
+      <li>Cover <strong>I</strong>: you see V over R, so <strong>I = V &divide; R</strong>.</li>
+      <li>Cover <strong>R</strong>: you see V over I, so <strong>R = V &divide; I</strong>.</li>
+    </ul>
+
+    <h2>Worked Example: A 1,500 Watt Space Heater</h2>
+    <p>A space heater is labeled 1,500 watts and plugs into a 120 volt outlet. How much resistance does it have inside?</p>
+    <ul>
+      <li>First find the amps. Watts &divide; volts = 1,500 &divide; 120 = <strong>12.5 amps</strong>.</li>
+      <li>Now use Ohm's law. R = V &divide; I = 120 &divide; 12.5 = <strong>9.6 ohms</strong>.</li>
+      <li>Check it the other way. 12.5 amps &times; 9.6 ohms = 120 volts. &#10003;</li>
+    </ul>
+    <p>On a 15 amp circuit, that heater uses 12.5 of the 15 amps. That is why it should not share a circuit with much else. The <a href="watts-to-amps-guide.html">watts to amps guide</a> explains breaker limits in more detail.</p>
+
+    <h2>Second Example: A Resistor for an LED</h2>
+    <p>You want to run an LED from a 12 volt supply. The LED uses about 2 volts and wants 20 milliamps (0.02 amps). The resistor has to take up the other 10 volts.</p>
+    <ul>
+      <li>Volts the resistor must drop: 12 &minus; 2 = <strong>10 volts</strong>.</li>
+      <li>R = V &divide; I = 10 &divide; 0.02 = <strong>500 ohms</strong>.</li>
+      <li>Heat in the resistor: P = I&sup2; &times; R = 0.02&sup2; &times; 500 = <strong>0.2 watts</strong>.</li>
+    </ul>
+    <p>A common 1/4 watt (0.25 W) resistor can handle 0.2 watts, but it will run warm. A 1/2 watt resistor gives more room.</p>
+
+    <h2>The Power Formulas</h2>
+    <p>Power is how fast energy is used, in watts. The basic rule is <strong>P = V &times; I</strong>. Swap in Ohm's law and you get two more. All of them give the same answer for the same circuit.</p>
+    <table>
+      <thead><tr><th>To find</th><th>If you know</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>Voltage (V)</td><td>Current and resistance</td><td>V = I &times; R</td></tr>
+        <tr><td>Voltage (V)</td><td>Power and current</td><td>V = P &divide; I</td></tr>
+        <tr><td>Current (I)</td><td>Voltage and resistance</td><td>I = V &divide; R</td></tr>
+        <tr><td>Current (I)</td><td>Power and voltage</td><td>I = P &divide; V</td></tr>
+        <tr><td>Resistance (R)</td><td>Voltage and current</td><td>R = V &divide; I</td></tr>
+        <tr><td>Resistance (R)</td><td>Voltage and power</td><td>R = V&sup2; &divide; P</td></tr>
+        <tr><td>Power (P)</td><td>Voltage and current</td><td>P = V &times; I</td></tr>
+        <tr><td>Power (P)</td><td>Current and resistance</td><td>P = I&sup2; &times; R</td></tr>
+        <tr><td>Power (P)</td><td>Voltage and resistance</td><td>P = V&sup2; &divide; R</td></tr>
+      </tbody>
+    </table>
+    <p>Check with the heater: V&sup2; &divide; R = 120&sup2; &divide; 9.6 = 14,400 &divide; 9.6 = 1,500 watts. It matches the label.</p>
+
+    <h2>Ohm's Law Chart at 120 Volts</h2>
+    <p>This chart shows how current drops as resistance goes up, with the supply held at 120 volts.</p>
+    <table>
+      <thead><tr><th>Resistance</th><th>Current</th><th>Power</th></tr></thead>
+      <tbody>
+        <tr><td>6 &Omega;</td><td>20 A</td><td>2,400 W</td></tr>
+        <tr><td>8 &Omega;</td><td>15 A</td><td>1,800 W</td></tr>
+        <tr><td>10 &Omega;</td><td>12 A</td><td>1,440 W</td></tr>
+        <tr><td>12 &Omega;</td><td>10 A</td><td>1,200 W</td></tr>
+        <tr><td>20 &Omega;</td><td>6 A</td><td>720 W</td></tr>
+        <tr><td>24 &Omega;</td><td>5 A</td><td>600 W</td></tr>
+        <tr><td>60 &Omega;</td><td>2 A</td><td>240 W</td></tr>
+      </tbody>
+    </table>
+    <p>Double the resistance and the current is cut in half. That is the pattern to remember.</p>
+
+    <div class="callout"><strong>Safety note:</strong> these are planning estimates, not electrical advice. Ohm's law fits simple heating loads and resistors well. It does not describe motors, LEDs, or anything with a power supply, so use the amps printed on the label for those. Household wiring can hurt or kill. Check local code and use a licensed electrician for any wiring work.</div>
+
+    <h2>What To Do Next</h2>
+    <ul>
+      <li>Want to turn watts into amps for a breaker check? Try the <a href="watts-amps-calculator.html">watts to amps calculator</a>.</li>
+      <li>Running power to a shed or a long cord? Read the <a href="voltage-drop-guide.html">voltage drop guide</a>. Long wire adds resistance, so Ohm's law is behind it.</li>
+      <li>Adding up several devices on one circuit? Use the <a href="circuit-load-calculator.html">circuit load calculator</a>.</li>
+    </ul>
+
+    <h2>Common Questions</h2>
+    <h3>What is Ohm's law?</h3>
+    <p>Voltage equals current times resistance. In symbols, V = I &times; R. Voltage is in volts, current is in amps, and resistance is in ohms.</p>
+    <h3>How do you find current with Ohm's law?</h3>
+    <p>Divide the voltage by the resistance. I = V &divide; R. A 12 volt supply across a 4 ohm load gives 3 amps.</p>
+    <h3>How do you find resistance with Ohm's law?</h3>
+    <p>Divide the voltage by the current. R = V &divide; I. If 120 volts pushes 12.5 amps through a heater, its resistance is 9.6 ohms.</p>
+    <h3>What is the Ohm's law formula for power?</h3>
+    <p>Power in watts is volts times amps: P = V &times; I. Using Ohm's law you can also write it as P = I&sup2; &times; R or P = V&sup2; &divide; R.</p>
+    <h3>What are the units in Ohm's law?</h3>
+    <p>Voltage is measured in volts (V), current in amps (A), and resistance in ohms (&Omega;). Power is measured in watts (W).</p>
+    <h3>Does Ohm's law work for every device?</h3>
+    <p>It works well for simple resistive loads like heaters, incandescent bulbs and resistors. Motors, LEDs, and devices with power supplies do not behave like a fixed resistance, so use the nameplate amps for those.</p>
+    <h3>What happens to current if resistance goes up?</h3>
+    <p>If the voltage stays the same, current goes down. Doubling the resistance cuts the current in half.</p>
+
+    <p>Run your own numbers with the <a href="ohms-law-calculator.html">Ohm's law calculator</a>.</p>
+    <p style="font-size:0.85rem;color:#5B5B57;margin-top:28px;">Last reviewed: December 25, 2026. Formulas are the standard Ohm's law and power relationships and match our Ohm's law calculator. This is general information, not electrical advice.</p>
+  </div>
+</main>
+
+<div class="ruler" role="presentation"></div>
+
+<footer>
+  <p><a href="guides.html">More Guides</a> &middot; <a href="/">Calculators</a> &middot; <a href="about.html">About</a> &middot; <a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a></p>
+</footer>
+
+<script>
+(function(){
+  function r(x,d){ return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString(); }
+  function val(id){ var s=document.getElementById(id).value.trim(); return s===''?null:parseFloat(s); }
+  function go(){
+    var v=val('ol-v'), i=val('ol-i'), res=val('ol-r');
+    var out=document.getElementById('ol-out');
+    var given=[v,i,res].filter(function(x){return x!==null && !isNaN(x);}).length;
+    if(given!==2 || [v,i,res].some(function(x){return x!==null && (isNaN(x)||x<0);})){ out.textContent='Fill in exactly two boxes with positive numbers, and leave the third empty.'; return; }
+    if(v===null){ v=i*res; }
+    else if(i===null){ if(res===0){ out.textContent='Resistance cannot be zero.'; return; } i=v/res; }
+    else { if(i===0){ out.textContent='Current cannot be zero.'; return; } res=v/i; }
+    out.innerHTML='Voltage <b>'+r(v,4)+' V</b>, current <b>'+r(i,4)+' A</b>, resistance <b>'+r(res,4)+' &Omega;</b>.<br>Power: <b>'+r(v*i,2)+' W</b>.';
+  }
+  document.getElementById('ol-go').addEventListener('click',go);
+  ['ol-v','ol-i','ol-r'].forEach(function(id){ document.getElementById(id).addEventListener('keydown',function(e){ if(e.key==='Enter') go(); }); });
+  go();
+})();
+</script>
+</body>
+</html>
