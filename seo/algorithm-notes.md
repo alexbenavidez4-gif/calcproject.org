@@ -1,25 +1,43 @@
 # Algorithm notes: calcproject.org
 
-## (a) Current status (2026-12-23)
+## (a) Current status (2026-12-27)
 - No Google core or spam update is rolling out now.
-- December 2026 core update: Dec 2 to Dec 18. Done. https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X
-- December 2026 spam update: Dec 8 to Dec 9. Done. https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z
-- January 2027 core update: announced Dec 16, coming in January, no day yet. Looks at how content is evaluated, including freshness. https://status.search.google.com/incidents/fU879N8NogSGvAqh2dqp
-- Ranking changes between Nov 10 and Dec 18 overlap two core updates. Do not blame our own edits without checking the dates.
+- December 2026 core update: Dec 2 to Dec 18. Done. December spam update: Dec 8 to 9. Done.
+- January 2027 core update: announced, no start date yet. Content assessment, including freshness. https://status.search.google.com/incidents/fU879N8NogSGvAqh2dqp
+- No new confirmed Google or Bing change found since 2026-12-23. One item missed last time is added to the log (rater guidelines, Dec 10).
 
 ## (b) Recommended actions
-- HIGH, Site Agent: RISK. Many pages added fast (41 on Nov 14, 90 on Dec 14, about 440 calculators total, two guides on Dec 22). Google's scaled content abuse policy covers mass pages with little value. No violation or penalty is known. Do not publish held calculators; check that live pages have unique, useful text; prefer improving over adding. https://developers.google.com/search/docs/essentials/spam-policies
-- MEDIUM, Site Agent: before January, refresh pages with dated figures (tax, mileage, retirement) and only change "Last reviewed" when something was really checked. https://developers.google.com/search/updates/core-updates
-- MEDIUM, Alex: switch off the old CalcProject tasks so two writers do not publish at once.
+- HIGH, Alex: switch off 'CalcProject Content Writer' before Tue 12-29, so only the Site Agent writes.
+- HIGH, Site Agent: record a first baseline in seo/rank-history.md (Ubersuggest domain_overview and domain_keywords work without a project).
+- HIGH, Site Agent: RISK (unchanged). Very many pages added quickly. Improve and verify existing pages before adding more; do not publish held calculators. https://developers.google.com/search/docs/essentials/spam-policies
+- MEDIUM, Site Agent: never make old pages look new. Change a date or 'Last reviewed' only after a real check or change. Raters now score faked dates Low (rater guidelines are not a direct ranking signal). https://searchenginejournal.com/googles-rater-guidelines-add-guidance-on-old-pages-fake-dates/601118
 
 ## (c) Log of confirmed changes (newest first; never delete)
 - 2026-12-18 Google: December core update finished (started Dec 2). Confirmed. https://status.search.google.com/summary
 - 2026-12-16 Google: January 2027 core update preannounced (content, freshness). Confirmed. https://status.search.google.com/summary
 - 2026-12-15 Bing: temporary AI grounding preference opened in Bing Webmaster Tools. Reported by Search Engine Roundtable, matches Bing's Oct 30 post. https://www.seroundtable.com/bing-webmaster-tools-temporary-ai-preferences-42774.html
 - 2026-12-09 Google: December spam update finished (started Dec 8). Confirmed. https://status.search.google.com/summary
+- 2026-12-10 Google: Search Quality Rater Guidelines updated; faked dates rated Low/Lowest, old but honest pages can still rate well. Trade press reporting on Google's document. https://searchenginejournal.com/googles-rater-guidelines-add-guidance-on-old-pages-fake-dates/601118
 - 2026-11-24 Google: November core update finished (started Nov 10). Confirmed. https://status.search.google.com/summary
 - 2026-11-23 Google: FAQ added on the back button hijacking spam policy. https://developers.google.com/search/updates
 - 2026-10-30 Bing: separate AI training and AI grounding controls replace NoArchive/NoCache from 2027-02-01. No site of ours uses those tags. https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/
 
 ## (d) Unconfirmed, watch only (do not act)
 - Rumor/opinion: Google may tighten the site reputation abuse policy around paid "AI visibility" placements. Does not apply to our sites today. https://www.seroundtable.com/google-ai-visibility-site-reputation-abuse-42837.html
+- 2026-12-27 Statement, not a policy change: John Mueller (Dec 22) suggested content marketing alone will not carry a new site in a competitive niche; show lasting value. https://www.seroundtable.com/google-on-content-marketing-in-competitive-niches-42822.html
+- 2026-12-27 Reported: Google notified some ad platforms that AI agents / agentic browsers are prohibited. AdSense not named. Until clear, do not have agents operate AdSense account screens. https://www.seroundtable.com/google-ads-ai-agents-block-42835.html
+
+## Earlier status and actions (kept)
+
+### 2026-12-23
+#### (a) Current status (2026-12-23)
+- No Google core or spam update is rolling out now.
+- December 2026 core update: Dec 2 to Dec 18. Done. https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X
+- December 2026 spam update: Dec 8 to Dec 9. Done. https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z
+- January 2027 core update: announced Dec 16, coming in January, no day yet. Looks at how content is evaluated, including freshness. https://status.search.google.com/incidents/fU879N8NogSGvAqh2dqp
+- Ranking changes between Nov 10 and Dec 18 overlap two core updates. Do not blame our own edits without checking the dates.
+
+#### (b) Recommended actions
+- HIGH, Site Agent: RISK. Many pages added fast (41 on Nov 14, 90 on Dec 14, about 440 calculators total, two guides on Dec 22). Google's scaled content abuse policy covers mass pages with little value. No violation or penalty is known. Do not publish held calculators; check that live pages have unique, useful text; prefer improving over adding. https://developers.google.com/search/docs/essentials/spam-policies
+- MEDIUM, Site Agent: before January, refresh pages with dated figures (tax, mileage, retirement) and only change "Last reviewed" when something was really checked. https://developers.google.com/search/updates/core-updates
+- MEDIUM, Alex: switch off the old CalcProject tasks so two writers do not publish at once.
