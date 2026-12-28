@@ -33,6 +33,7 @@ var CPCore = (function () {
   function show(row, sys) {
     var val = row[1], unit = row[2], d = row[3] === undefined ? 0 : row[3];
     if (typeof val === 'string') return val;
+    if (unit === '%' && row[3] === undefined && isFinite(val)) return val.toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
     if (unit === '$') return (val < 0 ? '-$' : '$') + fmt(Math.abs(val), typeof row[3] === 'number' ? row[3] : 2);
     if (U[unit]) {
       var metric = sys === 'metric';
