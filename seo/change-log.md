@@ -23,7 +23,7 @@
 - PR: https://github.com/alexbenavidez4-gif/calcproject.org/pull/8
 - Note: no Quick wins or Recovery Plan existed yet, so the topic came from Ubersuggest.
 
-## 2026-12-28 (Site Agent) - https://github.com/alexbenavidez4-gif/calcproject.org/pull/9 (awaiting merge)
+## 2026-12-28 (Site Agent) - https://github.com/alexbenavidez4-gif/calcproject.org/pull/9 (merged 2026-12-28)
 - drywall-sheet-sizes-guide.html (REFRESH): quick answer, size and weight chart, thickness table, worked example, FAQ + FAQ data, new meta description, Last reviewed. URL, title, H1 kept. Target: drywall sheet sizes / dimensions of a sheet of drywall.
 - drywall, deck, roofing, wallpaper, siding, npv calculators: worked example corrected to the calculator's own result (verified by running): 8>10 sheets, 35>38 boards, 60>57 bundles, 7>13 rolls, 92>90 panels, $9,890.64>$9,890.65. No math changed.
 - calc.js: percent results show up to 2 decimals (were whole numbers, e.g. 12.68% shown as 13%).

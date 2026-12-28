@@ -34,4 +34,4 @@
 - 2026-12-22: Voltage drop formula and chart (voltage-drop-guide.html), PR #6
 - 2026-12-22: Watts to amps formula and chart (watts-to-amps-guide.html)
 - 2026-12-25: Ohm's law formula, chart and examples (ohms-law-guide.html), PR #8
-- 2026-12-28: Drywall sheet sizes guide refresh; example and percent fixes. Applied 2026-12-28, https://github.com/alexbenavidez4-gif/calcproject.org/pull/9 (awaiting merge)
+- 2026-12-28: Drywall sheet sizes guide refresh; example and percent fixes. Applied 2026-12-28, https://github.com/alexbenavidez4-gif/calcproject.org/pull/9 (merged 2026-12-28)
