@@ -1,5 +1,18 @@
 # Cross-site playbook (newest first; never delete)
 
+## 2026-12-30
+Still no change on any site can be shown to have moved rankings: each has at most one comparable measurement.
+
+### Lessons from the other sites
+- 2BuyAndSell and CasaEme: without a browser, searching Gmail for sc-noreply@google.com gives Search Console alerts and an occasional click total. A weak substitute. (Strong, operational)
+- FuelHaulers: its closest-to-page-one searches are very specific names and addresses. Very specific phrases may be easier first wins. (Weak, one reading)
+
+### Shared priorities to Jan 13
+1. Get waiting changes merged, then count results from the merge date.
+2. Improve thin or near-copy pages before adding new ones.
+3. Honest dates and checked facts ahead of the January core update.
+4. Add a second rank measurement, so changes can start to be judged.
+
 ## 2026-12-27
 Still no proven cause of any ranking change: only one measurement per site at most.
 
